@@ -1,5 +1,5 @@
 {
-  "version": "0.4.0",
+  "version": "0.4.1",
   "autor": "Lucas Mateo Tabares Franco",
   "nota": "Nada inventado como dato real: cada parámetro lleva fuente y etiqueta medido/literatura/extrapolado/balance de juego.",
   "parametros": [
@@ -434,6 +434,54 @@
       "etiqueta": "extrapolado",
       "fuente": "Curvas de edad café 18-36 y plátano 9-12 meses de los libros del autor",
       "uso_en_juego": "cada lote con etapa, cosecha y sanidad propias"
+    },
+    {
+      "id": "distancia_cafe",
+      "valor": "amplia 2x2=2500/ha, estándar 2x1=5000/ha, densa 1,5x1=6667/ha",
+      "unidad": "plantas/ha",
+      "etiqueta": "literatura",
+      "fuente": "Densidad estándar La Catalina 5000/ha en libros del autor; amplia/densa rangos cafeteros coherentes",
+      "uso_en_juego": "plantas/casilla, costo, rendimiento, jornales y presión sanitaria por distancia"
+    },
+    {
+      "id": "distancia_platano",
+      "valor": "amplia 3x3=1111/ha, estándar 3x2=1667/ha, densa 2x2=2500/ha",
+      "unidad": "plantas/ha",
+      "etiqueta": "extrapolado",
+      "fuente": "El cultivo del plátano, libros del autor; esquemas jugables de densidad",
+      "uso_en_juego": "flujo mensual, costo, deshoje/jornales y sigatoka/picudo por distancia"
+    },
+    {
+      "id": "distancia_asocio",
+      "valor": "barreras 14 m 357 plátano/ha, mateado 278/ha, denso café 6667/ha",
+      "unidad": "esquema",
+      "etiqueta": "literatura",
+      "fuente": "Barreras Cenicafé 12-16 m y mateado La Catalina 278/ha en libros del autor",
+      "uso_en_juego": "competencia y penalización café: barreras 0,92/0,90, estándar 0,75/0,72, denso 0,68/0,64"
+    },
+    {
+      "id": "capital_inicial",
+      "valor": 50000,
+      "unidad": "$ juego",
+      "etiqueta": "balance de juego",
+      "fuente": "Balance pedido por Lucas: experimentar sin asfixia pese a terreno inicial 0,08 ha",
+      "uso_en_juego": "caja inicial cómoda para tierra e infraestructura"
+    },
+    {
+      "id": "cupo_credito_inicial",
+      "valor": 60000,
+      "unidad": "$ juego",
+      "etiqueta": "balance de juego",
+      "fuente": "Balance jugable con interés 1,5%/mes ya etiquetado",
+      "uso_en_juego": "crédito claro desde el inicio, disponible visible en HUD/panel"
+    },
+    {
+      "id": "ritmo_turbo",
+      "valor": "pausa, normal 1 mes/1,6 s, rápido 0,8 s, turbo ~0,27 s",
+      "unidad": "velocidad",
+      "etiqueta": "balance de juego",
+      "fuente": "Ritmo Xbox pedido por Lucas: meses como minutos, paso a paso opcional",
+      "uso_en_juego": "Menu/teclas P-1-2-3/botones; X/Espacio avanza un mes"
     }
   ]
 }

@@ -5,13 +5,13 @@ de una vereda y construyes caminos, casas, bodega, beneficio, vivero, parcelas d
 plátano y asocio café+plátano, sombra y riego; aplicas ácidos húmicos y fertilización;
 controlas broca y roya; y sobrevives al clima, al precio del café y al crédito.
 
-**Autor: Lucas Mateo Tabares Franco** · v0.4.0 salto de escala: tierra, clima ENSO, altitud, vivero y vista 3D (2026-12-13) · Licencia MIT
+**Autor: Lucas Mateo Tabares Franco** · v0.4.1 Paso 5: distancia de siembra, capital/crédito inicial y ritmo turbo (2026-12-13) · Licencia MIT
 
 📄 **Descripción completa v0.3.0 (PDF, 21 páginas, con capturas):**
 [`Simulacion-de-Cultivos-descripcion-completa-v0.3.0.pdf`](Simulacion-de-Cultivos-descripcion-completa-v0.3.0.pdf)
 — documento para pedir opinión a otra IA sin contexto previo: concepto, mecánicas,
 20 herramientas, 46 parámetros con fuente/etiqueta, arquitectura Xbox, límites,
-roadmap y preguntas de crítica. La v0.3.1 añadió el Paso 1, la v0.3.2 el Paso 2, la v0.3.3 el Paso 3 y la v0.4.0 el salto de escala descritos abajo.
+roadmap y preguntas de crítica. La v0.3.1 añadió el Paso 1, la v0.3.2 el Paso 2, la v0.3.3 el Paso 3, la v0.4.0 el salto de escala y la v0.4.1 el Paso 5 descritos abajo.
 
 ## Cómo jugar ya (sin instalar nada)
 
@@ -28,7 +28,8 @@ roadmap y preguntas de crítica. La v0.3.1 añadió el Paso 1, la v0.3.2 el Paso
 | Construir / aplicar | **A** | Enter | Tocar la casilla |
 | Demoler | **B** | Herramienta Demoler + Enter | Herramienta Demoler + tocar |
 | Avanzar mes | **X** | Espacio | Botón «Avanzar mes» |
-| Pausa / 1x / 2x | **Menu** alterna, **View** pausa | P / 1 / 2 | Botones ⏸ Pausa · ▶ 1x · ⏩ 2x |
+| Pausa / Normal / Rápido / Turbo | **Menu** alterna, **View** pausa | P / 1 / 2 / 3 | Botones ⏸ · ▶ Normal · ⏩ Rápido · 🚀 Turbo |
+| Distancia de siembra | **Stick derecho** alterna amplia/estándar/densa | F | Botones 📐 Amplia · Estándar · Densa |
 | Cambiar herramienta | **LB / RB** | Q / E | Tocar la paleta |
 | Cambiar capa | **Y** | C | Botón «Capa» |
 | Zoom | **LT / RT** | - / + | Botones zoom |
@@ -38,7 +39,10 @@ texto grande y cursor de alto contraste.
 
 ## Mecánicas (simulación por meses, mandato de 6 años)
 
-- **Presupuesto y crédito:** caja inicial, crédito hasta $20.000 con interés 1,5 %/mes, abonos.
+- **Capital y crédito v0.4.1:** capital inicial cómodo **$50.000** y cupo de
+  crédito **$60.000** al 1,5 %/mes desde el principio, con disponible visible
+  en panel/HUD, para comprar hectáreas e infraestructura sin asfixia pese al
+  terreno inicial de ~400 árboles. Botón crédito +$10.000, abono $5.000.
 - **Construcción:** caminos (conectividad +15 % rendimiento), casas (mano de obra),
   bodega (menos pérdidas), beneficio (café +35 %), vivero (siembras más baratas y sanas),
   sombra, riego.
@@ -88,9 +92,9 @@ texto grande y cursor de alto contraste.
 - **Terreno v0.3.0:** cada casilla tiene altitud, pendiente, pH, humedad y aptitud café/plátano; quebrada y bosque protector no son construibles y protegen agua/suelo vecino.
 - **Labores v0.3.0:** zoqueo de cafetal adulto, poda, deshoje selectivo, trampa de broca permanente y encalado según pH.
 - **Capas v0.3.0:** normal, suelo, sanidad, humedad y aptitud, con minimapa y zoom.
-- **Ritmo v0.3.1:** la partida arranca en **pausa** para planear; **1x** avanza
-  1 mes cada 1,6 s y **2x** el doble, además de avanzar mes a mes. Así esperar
-  plátano (9–12 meses) y café (18–36 meses) no se vuelve tedioso.
+- **Ritmo v0.4.1:** pausa para planear; **Normal** 1 mes cada 1,6 s,
+  **Rápido** cada 0,8 s y **Turbo** cada ~0,27 s (meses como minutos),
+  además de avanzar mes a mes con X/Espacio si prefieres paso a paso.
 - **Misiones guiadas v0.3.1 (primeros 10 minutos):** llegar a 3 parcelas con
   plátano/asocio (flujo temprano), 3 con café/asocio (futuro), aplicar 2 labores
   de manejo cultural (deshoje 8–9 hojas, poda, trampa o encalado) y sembrar
@@ -113,11 +117,21 @@ texto grande y cursor de alto contraste.
   e interés del crédito 1,5 %/mes, más lo ya pagado entre meses (labores, abonos,
   construcción, abono a deuda) y acumulado. Si la caja baja, el juego explica
   el rubro mayor y si es mes sin cosecha de café.
-- **Objetivos:** 25 cargas, caja ≥ $30.000 y suelo promedio ≥ 55 → victoria.
+- **Distancia de siembra v0.4.1:** al elegir café, plátano o asocio se
+  selecciona **amplia / estándar / densa** (botones, tecla F o stick derecho).
+  Café: 2×2=2500, 2×1=5000 y 1,5×1=6667 plantas/ha. Plátano: 3×3=1111,
+  3×2=1667 y 2×2=2500/ha. Asocio: barreras cada 14 m (357 plátano/ha,
+  café 0,92/0,90), mateado estándar 278/ha (café 0,75/0,72 La Catalina) y
+  denso con más competencia (0,68/0,64). La distancia cambia plantas/casilla,
+  costo inicial, consumo de vivero, rendimiento, jornales, competencia por
+  suelo/nutrientes y presión de broca/roya/sigatoka/picudo: denso sube el
+  techo pero exige insumos, agua, manejo y cosecha; amplio abarata y alivia
+  sanidad con menor techo por casilla.
+- **Objetivos:** 25 cargas, caja ≥ $90.000 y suelo promedio ≥ 55 → victoria.
   Quiebra o fin del mandato sin metas → derrota. Guardado automático local.
 
 
-## Datos de tus libros (54 parámetros en v0.4.0)
+## Datos de tus libros (60 parámetros en v0.4.1)
 
 Orden de Lucas (2026-12-13): el juego usa los datos de cultivos de sus libros.
 Cada parámetro vive en `datos-libros.json` / `datos.js`, se muestra dentro del juego
@@ -174,6 +188,20 @@ los libros del autor constan cero ensayos de humatos contra sigatoka/Foc en plá
 | ph_objetivo_cafe | 5.5 pH | extrapolado | Regulación del pH y encalado, libro del autor; objetivo jugable para suelos ácidos cafeteros | penalización si pH se aleja del objetivo |
 | encalado_efecto_ph | 0.4 unidades pH/aplicación | balance de juego | Balance jugable; dosis real depende de análisis de suelo y libro de pH del autor | encalar acerca pH al objetivo |
 | capas_mapa | suelo, sanidad, humedad, aptitud capas | balance de juego | Interfaz de decisión agronómica del juego | capas visuales con mando/teclado |
+| area_inicial_ha | 0.08 ha | balance de juego | Arranque acotado pedido por Lucas; 0,08 ha x 5000 café/ha = 400 árboles | zona inicial habilitada y capacidad de 400 árboles |
+| precio_tierra_ha | 12000 $/ha juego | balance de juego | Balance jugable de expansión; no es precio real de tierra | comprar casilla de 0,1 ha cuesta según aptitud/pendiente |
+| clima_nino | lluvia x0,55, +1,5 °C fase ENSO | extrapolado | El Niño tiende a seco/cálido en zona andina cafetera; magnitud jugable | más estrés hídrico, plátano sensible sin riego |
+| clima_nina | lluvia x1,45, humedad alta fase ENSO | extrapolado | La Niña tiende a lluviosa/húmeda en zona andina; magnitud jugable | más roya/sigatoka y riesgo en laderas |
+| altitud_efecto_cafe | óptimo 1200-1800 m s. n. m. m s. n. m. | literatura | El cultivo científico del café, libros del autor | fuera del rango baja desarrollo/productividad del café |
+| altitud_efecto_platano | óptimo 0-1600 m s. n. m. m s. n. m. | literatura | El cultivo del plátano, libros del autor | sobre 1600 m el plátano se frena por frío |
+| vivero_material | colinos café/plátano con calidad plantas/mes | balance de juego | Vivero y dosis húmicos de libros del autor; producción mensual jugable | inventario de siembra, calidad inicial del lote |
+| lotes_edades | joven, levante, producción, adulto etapa | extrapolado | Curvas de edad café 18-36 y plátano 9-12 meses de los libros del autor | cada lote con etapa, cosecha y sanidad propias |
+| distancia_cafe | amplia 2x2=2500/ha, estándar 2x1=5000/ha, densa 1,5x1=6667/ha plantas/ha | literatura | Densidad estándar La Catalina 5000/ha en libros del autor; amplia/densa rangos cafeteros coherentes | plantas/casilla, costo, rendimiento, jornales y presión sanitaria por distancia |
+| distancia_platano | amplia 3x3=1111/ha, estándar 3x2=1667/ha, densa 2x2=2500/ha plantas/ha | extrapolado | El cultivo del plátano, libros del autor; esquemas jugables de densidad | flujo mensual, costo, deshoje/jornales y sigatoka/picudo por distancia |
+| distancia_asocio | barreras 14 m 357 plátano/ha, mateado 278/ha, denso café 6667/ha esquema | literatura | Barreras Cenicafé 12-16 m y mateado La Catalina 278/ha en libros del autor | competencia y penalización café: barreras 0,92/0,90, estándar 0,75/0,72, denso 0,68/0,64 |
+| capital_inicial | 50000 $ juego | balance de juego | Balance pedido por Lucas: experimentar sin asfixia pese a terreno inicial 0,08 ha | caja inicial cómoda para tierra e infraestructura |
+| cupo_credito_inicial | 60000 $ juego | balance de juego | Balance jugable con interés 1,5%/mes ya etiquetado | crédito claro desde el inicio, disponible visible en HUD/panel |
+| ritmo_turbo | pausa, normal 1 mes/1,6 s, rápido 0,8 s, turbo ~0,27 s velocidad | balance de juego | Ritmo Xbox pedido por Lucas: meses como minutos, paso a paso opcional | Menu/teclas P-1-2-3/botones; X/Espacio avanza un mes |
 
 ## Probarlo en Xbox (sin publicar nada)
 
@@ -206,6 +234,13 @@ node --check game.js   # sintaxis
 node test_juego.js     # flujo construir → 24 meses → cosechar → crédito → fin de partida
 ```
 
+Resultado v0.4.1: `node test_juego.js` añade Paso 5 — capital inicial
+$50.000, cupo crédito $60.000 visible y rechazo sobre cupo; distancia
+café 250/500/667 plantas por casilla con costo/vivero/jornales crecientes,
+rendimiento amplia < estándar < densa, barreras penalizan menos que mateado,
+denso presiona roya/sigatoka; ritmo pausa/normal/rápido/turbo (turbo 6 meses
+por intervalo normal) con alias 1x/2x y paso a paso; 60 parámetros
+etiquetados. Captura Paso 5: `captura-paso5.png`.
 Resultado v0.4.0: `node test_juego.js` añade salto de escala — arranque
 0,08 ha/400 árboles, compra de casilla 0,1 ha, hectárea con descuento y
 auto-compra al construir; clima Niño/neutro/Niña con lluvia diferenciada,
@@ -252,6 +287,7 @@ captura-paso1.png     captura v0.3.1: ritmo, misiones y mensaje educativo
 captura-paso2.png     captura v0.3.2: balance café/plátano/asocio y flujo de caja
 captura-paso3.png     captura v0.3.3: diagnóstico sanitario, umbrales y capa sanidad
 captura-paso4.png     captura v0.4.0: tierra en venta, ENSO, relieve 3D y lluvia
+captura-paso5.png     captura v0.4.1: distancia de siembra, capital/crédito y turbo
 Simulacion-de-Cultivos-descripcion-completa-v0.3.0.pdf  descripción completa v0.3.0 (21 págs.)
 ```
 
@@ -259,7 +295,7 @@ Sin datos personales, sin claves, sin red: todo corre local en el equipo del jug
 
 ## Estado y privacidad
 
-- **Estado:** v0.4.0 jugable en navegador/PWA; siguiente paso según
+- **Estado:** v0.4.1 jugable en navegador/PWA; siguiente paso según
   [`ROADMAP.md`](ROADMAP.md). Aún no ejecutado dentro de la Xbox ni publicado
   en Partner Center.
 - **Privacidad:** sin cuentas, sin claves, sin datos personales y sin red

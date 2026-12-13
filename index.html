@@ -37,36 +37,45 @@
 </head>
 <body>
 <h1>🌿 Simulación de Cultivos</h1>
-<div class="autor">Un Cities: Skylines de agronomía cafetera · Autor: <strong>Lucas Mateo Tabares Franco</strong> · v0.4.0 salto de escala: arranque 0,08 ha ≈ 400 árboles, compra de tierra/hectáreas, clima El Niño/La Niña, altitud por cultivo, vivero y lotes por edades, vista 3D con relieve y lluvia/sol</div>
+<div class="autor">Un Cities: Skylines de agronomía cafetera · Autor: <strong>Lucas Mateo Tabares Franco</strong> · v0.4.1 Paso 5: distancia de siembra café/plátano/asocio, capital inicial $50.000 y crédito $60.000 desde el inicio, ritmo pausa/normal/rápido/turbo; arranque 0,08 ha ≈ 400 árboles, compra de tierra, clima El Niño/La Niña, altitud, vivero y vista 3D</div>
 <div id="hud" aria-live="polite"></div>
 <div class="layout">
   <main>
     <div class="acciones"><button id="btn-layer">🗺️ Capa: Normal (C / Y)</button><button id="btn-zoom-out">➖ Zoom</button><button id="btn-zoom-in">➕ Zoom</button></div>
     <canvas id="map" width="1120" height="800" tabindex="0" aria-label="Mapa de la vereda, cuadrícula 14 por 10"></canvas>
     <div id="palette" aria-label="Herramientas de construcción"></div>
+    <div class="panel"><div id="spacinginfo"><strong>📐 Distancia de siembra:</strong> elige Café, Plátano o Café+Plátano.</div>
+      <div class="acciones" aria-label="Distancia de siembra">
+        <button data-spacing="amplia">📐 Amplia</button>
+        <button data-spacing="estandar">📐 Estándar</button>
+        <button data-spacing="densa">📐 Densa</button>
+      </div>
+      <small>La distancia cambia plantas/casilla, costo inicial, rendimiento, jornales, competencia y presión sanitaria. Tecla <strong>F</strong> o stick derecho del mando alterna.</small>
+    </div>
     <div class="acciones">
       <button id="btn-month">📅 Avanzar mes (X / Espacio)</button>
-      <button data-speed="pausa">⏸ Pausa (P)</button><button data-speed="1x">▶ 1x (1)</button><button data-speed="2x">⏩ 2x (2)</button>
+      <button data-speed="pausa">⏸ Pausa (P)</button><button data-speed="normal">▶ Normal (1)</button><button data-speed="rapido">⏩ Rápido (2)</button><button data-speed="turbo">🚀 Turbo (3)</button>
       <button id="btn-hectarea">🧭 Comprar hectárea</button>
-      <button id="btn-loan">🏦 Crédito +$3.000</button>
-      <button id="btn-pay">💵 Abonar deuda $1.000</button>
+      <button id="btn-loan">🏦 Crédito +$10.000</button>
+      <button id="btn-pay">💵 Abonar deuda $5.000</button>
       <button id="btn-datos">📚 Datos de tus libros</button>
       <button id="btn-reset">🔄 Partida nueva</button>
     </div>
-    <p class="ayuda"><strong>Mando Xbox:</strong> cruceta/stick mueve el cursor · <strong>A</strong> construye/aplica · <strong>B</strong> demuele · <strong>X</strong> avanza mes · <strong>Menu</strong> pausa/1x/2x · <strong>View</strong> pausa · <strong>Y</strong> cambia capa · <strong>LT/RT</strong> zoom · <strong>LB/RB</strong> cambia herramienta.
-    <strong>Teclado:</strong> flechas/WASD, Enter construye, Espacio mes, P pausa, 1/2 velocidad, Q/E herramienta, C capa, +/- zoom. <strong>Ratón/táctil:</strong> toca una casilla para construir ahí.</p>
+    <p class="ayuda"><strong>Mando Xbox:</strong> cruceta/stick mueve el cursor · <strong>A</strong> construye/aplica · <strong>B</strong> demuele · <strong>X</strong> avanza mes · <strong>Menu</strong> pausa/normal/rápido/turbo · <strong>View</strong> pausa · <strong>Y</strong> cambia capa · <strong>LT/RT</strong> zoom · <strong>LB/RB</strong> cambia herramienta · <strong>stick derecho</strong> distancia de siembra.
+    <strong>Teclado:</strong> flechas/WASD, Enter construye, Espacio mes, P pausa, 1 normal, 2 rápido, 3 turbo, F distancia, Q/E herramienta, C capa, +/- zoom. <strong>Ratón/táctil:</strong> toca una casilla para construir ahí.</p>
   </main>
   <aside>
     <div class="panel"><div id="msg"></div><div id="edu"></div><div id="tileinfo"></div></div>
     <div class="panel"><strong>🧭 Minimapa</strong><br><canvas id="minimap" width="280" height="200" aria-label="Minimapa"></canvas><div id="layerinfo"></div></div>
     <div class="panel"><strong>🏅 Misiones guiadas (primeros 10 minutos)</strong><div id="missions"></div></div>
+    <div class="panel"><div id="credito-info"></div></div>
     <div class="panel"><div id="clima-tierra"></div></div>
     <div class="panel"><div id="sanidad">🩺 Sanidad: mueve el cursor a una parcela.</div></div>
     <div class="panel"><div id="flujo">💸 Flujo de caja: avanza un mes para ver el desglose.</div></div>
     <div class="panel"><div id="estrategia"></div></div>
     <div class="panel"><strong>🎯 Objetivos del mandato (72 meses)</strong><div id="objectives"></div></div>
     <div class="panel"><strong>📰 Diario de la vereda</strong><div id="log"></div></div>
-    <div class="panel ayuda">Ganas con 25 cargas, caja ≥$30.000 y suelo ≥55. Pierdes si quiebras.
+    <div class="panel ayuda">Capital inicial $50.000 y cupo de crédito $60.000 al 1,5%/mes desde el inicio. Ganas con 25 cargas, caja ≥$90.000 y suelo ≥55. Pierdes si quiebras.
     La partida se guarda sola en este equipo.</div>
   </aside>
 </div>

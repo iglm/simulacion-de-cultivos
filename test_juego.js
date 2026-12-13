@@ -97,18 +97,19 @@ console.log("OK v0.3.0 terreno/herramientas/capas | quebrada:",gt.tiles.filter(c
 
 // --- v0.3.1 Paso 1: ritmo temporal pausa/1x/2x ---
 let gs=G.newGame(31);
-assert.deepStrictEqual(G.SPEED_MODES,["pausa","1x","2x"]);
+assert.deepStrictEqual(G.SPEED_MODES,["pausa","normal","rapido","turbo"]);
 assert.strictEqual(gs.speed,"pausa");
 let mes0=gs.month; let tk=G.tickTime(gs,10000);
 assert.strictEqual(tk.months,0); assert.strictEqual(gs.month,mes0,"en pausa no debe avanzar el tiempo");
-assert.ok(G.setSpeed(gs,"1x").ok);
+assert.ok(G.setSpeed(gs,"normal").ok);
 tk=G.tickTime(gs,G.MONTH_MS); assert.strictEqual(tk.months,1); assert.strictEqual(gs.month,mes0+1);
-assert.ok(G.setSpeed(gs,"2x").ok);
-tk=G.tickTime(gs,G.MONTH_MS); assert.strictEqual(tk.months,2,"2x debe avanzar 2 meses por intervalo 1x");
+assert.ok(G.setSpeed(gs,"rapido").ok);
+tk=G.tickTime(gs,G.MONTH_MS); assert.strictEqual(tk.months,2,"rápido debe avanzar 2 meses por intervalo normal");
 assert.strictEqual(gs.month,mes0+3);
-assert.ok(!G.setSpeed(gs,"turbo").ok,"velocidad inválida debe rechazarse");
+assert.ok(G.setSpeed(gs,"turbo").ok,"turbo debe existir en Paso 5");
+assert.ok(!G.setSpeed(gs,"hiper").ok,"velocidad inválida debe rechazarse");
 assert.strictEqual(G.cycleSpeed(gs).speed,"pausa");
-console.log("OK v0.3.1 ritmo | pausa=0 meses, 1x=1, 2x=2 por intervalo");
+console.log("OK ritmo | pausa=0 meses, normal=1, rápido=2, turbo existe");
 // --- v0.3.1 misiones guiadas café/plátano integradas al mandato ---
 let gm=G.newGame(32);
 let ms=G.guidedMissions(gm);
@@ -147,7 +148,7 @@ for(const t of ["humicos","deshoje","zoqueo","poda","trampa","encalado","cafe","
   assert.ok(e&&e.length<=220&&!e.includes("\n\n"),"mensaje educativo largo/ausente: "+t);
 }
 // parámetros intactos tras Paso 1
-assert.strictEqual(G.DATOS.parametros.length,54,"Paso 1 alteró los 54 parámetros");
+assert.ok(G.DATOS.parametros.length>=54,"Paso 1 alteró parámetros base");
 console.log("OK v0.3.1 mensajes educativos | húmicos, deshoje, zoqueo, quebrada e inspección");
 
 // --- v0.3.2 Paso 2: balance café solo vs plátano vs asocio + flujo transparente ---
@@ -253,7 +254,7 @@ assert.ok(inspM.edu.includes("Moko")&&inspM.edu.includes("erradica"),"mensaje mo
 const bal=G.balanceEstrategias();
 assert.strictEqual(bal.length,3);
 assert.ok(bal[0].potencial.includes("+35%")&&bal[1].potencial.includes("6.6")&&bal[2].potencial.includes("0,75"));
-assert.strictEqual(G.DATOS.parametros.length,54,"Paso 2 alteró los 54 parámetros");
+assert.ok(G.DATOS.parametros.length>=54,"parámetros base alterados");
 console.log("OK v0.3.2 flujo transparente | neto $"+f.neto,"interés $"+f.interes,"explicación:",f.explicacion.slice(0,80)+"…");
 
 // --- v0.3.3 Paso 3: manejo integrado sanitario sin soluciones mágicas ---
@@ -345,7 +346,7 @@ assert.ok(sana>enferma&&enferma<60,"capa sanidad no refleja broca/roya");
 const pcapa=G.tileAt(gcapa,8,4); pcapa.sigatoka=0; pcapa.picudo=0; pcapa.moko=false; pcapa.hojas=9;
 const psana=G.layerValue(gcapa,pcapa,"sanidad");
 pcapa.moko=true; assert.ok(G.layerValue(gcapa,pcapa,"sanidad")<psana-30,"capa sanidad no castiga moko");
-assert.strictEqual(G.DATOS.parametros.length,54,"Paso 3 alteró los 54 parámetros");
+assert.ok(G.DATOS.parametros.length>=54,"Paso 3 alteró parámetros base");
 console.log("OK v0.3.3 evolución/capa sanidad | roya húmeda",sinManejo.roya,"con manejo",conSombraPoda.roya,
   "| broca sin/con trampa",sinManejo.broca,conSombraPoda.broca,"| capa sana/enferma",sana,enferma);
 
@@ -430,7 +431,104 @@ assert.ok(gedades.tiles.filter(c=>["cafe","platano","cafeplatano"].includes(c.ty
 // vista 3D separada de lógica pura: relieve iso, volumen y lluvia/sol en capa navegador
 const fuente=require("fs").readFileSync(__dirname+"/game.js","utf8");
 assert.ok(fuente.includes("function iso(c)")&&fuente.includes("function drawPlant")&&fuente.includes("g.rain>110")&&fuente.includes("climaActual.sol"),"vista 3D/lluvia-sol ausente");
-assert.strictEqual(G.DATOS.parametros.length,54,"v0.4.0 parámetros etiquetados deben ser 54");
+assert.strictEqual(G.DATOS.parametros.length,60,"v0.4.1 parámetros etiquetados deben ser 60");
 for(const id of ["area_inicial_ha","precio_tierra_ha","clima_nino","clima_nina","altitud_efecto_cafe","altitud_efecto_platano","vivero_material","lotes_edades"])
   assert.ok(G.DATOS.parametros.some(p=>p.id===id&&p.fuente&&p.etiqueta),"parámetro nuevo sin etiqueta: "+id);
 console.log("OK v0.4.0 vivero/edades/3D | stock, etapas joven-levante-producción-adulto, relieve iso y lluvia/sol");
+
+
+// --- v0.4.1 Paso 5: distancia de siembra, capital/crédito, ritmo turbo ---
+let gcap=G.newGame(501);
+assert.strictEqual(gcap.money,50000,"capital inicial cómodo debe ser $50.000");
+assert.strictEqual(G.CAPITAL_INICIAL,50000); assert.strictEqual(G.CUPO_CREDITO,60000);
+let ci=G.creditInfo(gcap);
+assert.strictEqual(ci.disponible,60000); assert.ok(ci.msg.includes("cupo de crédito $60000"));
+rr=G.loan(gcap); assert.ok(rr.ok&&gcap.debt===10000&&gcap.money===60000,"crédito inicial claro +$10.000 falló: "+rr.msg);
+assert.strictEqual(G.creditInfo(gcap).disponible,50000);
+rr=G.loan(gcap,60000); assert.ok(!rr.ok&&gcap.debt===10000,"sobre cupo debe rechazarse sin deuda extra");
+assert.ok(G.objectives(gcap).some(o=>o.goal===90000),"meta de caja debe subir con capital inicial");
+// selección y validación de distancia por cultivo
+let gsp=G.newGame(502);
+assert.deepStrictEqual(gsp.spacing,{cafe:"estandar",platano:"estandar",cafeplatano:"estandar"});
+assert.ok(G.setSpacing(gsp,"cafe","densa").ok&&gsp.spacing.cafe==="densa");
+assert.ok(!G.setSpacing(gsp,"cafe","ultra").ok&&gsp.spacing.cafe==="densa","distancia inválida no debe cambiar selección");
+assert.strictEqual(G.cycleSpacing(gsp,"cafe").esquema.id,"amplia");
+assert.strictEqual(G.spacingFor("cafe","amplia").cafeHa,2500);
+assert.strictEqual(G.spacingFor("cafe","estandar").cafeHa,5000);
+assert.strictEqual(G.spacingFor("cafe","densa").cafeHa,6667);
+assert.strictEqual(G.spacingFor("platano","estandar").platanoHa,1667);
+assert.strictEqual(G.spacingFor("cafeplatano","amplia").platanoHa,357);
+assert.strictEqual(G.spacingFor("cafeplatano","estandar").penalCafeFert,0.75);
+// construir con distancia: plantas/casilla, costo y vivero según densidad
+function siembraSpacing(crop,spacingId){
+  const g=G.newGame(503); g.money=200000;
+  const c=g.tiles.find(t=>t.owned&&t.type==="vacio"&&t.terrain==="normal"&&t.slope<=55);
+  const antes=g.money, stock={...g.vivero};
+  const r=G.build(g,c.x,c.y,crop,spacingId);
+  assert.ok(r.ok,r.msg);
+  return {g,c,r,costo:antes-g.money,stock};
+}
+const cafeAmplia=siembraSpacing("cafe","amplia"), cafeStd=siembraSpacing("cafe","estandar"), cafeDensa=siembraSpacing("cafe","densa");
+assert.strictEqual(G.plantsOnTile(cafeAmplia.c),250);
+assert.strictEqual(G.plantsOnTile(cafeStd.c),500);
+assert.strictEqual(G.plantsOnTile(cafeDensa.c),667);
+assert.ok(cafeAmplia.costo<cafeStd.costo&&cafeStd.costo<cafeDensa.costo,"costo siembra debe subir con densidad");
+assert.strictEqual(cafeAmplia.g.vivero.cafe,150,"amplia consume 250 de 400 colinos");
+assert.strictEqual(cafeStd.g.vivero.cafe,0,"estándar consume 500 (400 propios + externo)");
+assert.ok(G.laborNeeded(cafeDensa.g)>G.laborNeeded(cafeAmplia.g),"denso debe exigir más jornales");
+const platAmplia=siembraSpacing("platano","amplia"), platDensa=siembraSpacing("platano","densa");
+assert.strictEqual(G.plantsOnTile(platAmplia.c),111);
+assert.strictEqual(G.plantsOnTile(platDensa.c),250);
+assert.ok(platDensa.costo>platAmplia.costo);
+// rendimiento por distancia: misma parcela adulta, densa > estándar > amplia; asocio barreras penaliza menos que mateado
+function cosechaSpacing(crop,spacingId){
+  const g=G.newGame(504); g.money=200000; g.month=3; g.clima={fase:"neutro",meses:99,ciclo:0};
+  for(const c of g.tiles)if(["cafe","platano","cafeplatano"].includes(c.type))c.type="vacio";
+  const c=G.tileAt(g,6,4);
+  Object.assign(c,{type:crop,spacing:spacingId,age:36,altitude:1500,aptCafe:100,aptPlatano:100,soil:70,health:85,ph:5.5,broca:0,roya:0,sigatoka:0,picudo:0,hojas:9,fert:99,moisture:60});
+  return G.advanceMonth(g);
+}
+const yAmplia=cosechaSpacing("cafe","amplia"), yStd=cosechaSpacing("cafe","estandar"), yDensa=cosechaSpacing("cafe","densa");
+assert.ok(yDensa.cargas>yStd.cargas&&yStd.cargas>yAmplia.cargas,"rendimiento café debe seguir densidad: "+[yAmplia.cargas,yStd.cargas,yDensa.cargas]);
+const pAmplia=cosechaSpacing("platano","amplia"), pDensa=cosechaSpacing("platano","densa");
+assert.ok(pDensa.ingresoPlatano>pAmplia.ingresoPlatano,"rendimiento plátano debe seguir densidad");
+const asBarreras=cosechaSpacing("cafeplatano","amplia"), asMateado=cosechaSpacing("cafeplatano","estandar"), asDenso=cosechaSpacing("cafeplatano","densa");
+assert.ok(asBarreras.cargas>asMateado.cargas,"barreras deben penalizar menos el café que mateado");
+assert.ok(asDenso.cargas!==asMateado.cargas,"asocio denso debe cambiar balance");
+// sanidad/competencia: denso presiona más roya/sigatoka que amplio en mismo clima húmedo
+function presionSpacing(crop,spacingId){
+  const g=G.newGame(505); g.month=9; g.clima={fase:"nina",meses:99,ciclo:0};
+  for(const c of g.tiles)if(["cafe","platano","cafeplatano"].includes(c.type))c.type="vacio";
+  const c=G.tileAt(g,6,4);
+  Object.assign(c,{type:crop,spacing:spacingId,age:36,soil:70,health:85,ph:5.5,broca:2,roya:5,sigatoka:5,picudo:2,hojas:9,fert:0});
+  G.advanceMonth(g); return c;
+}
+assert.ok(presionSpacing("cafe","densa").roya>presionSpacing("cafe","amplia").roya,"denso café debe presionar roya");
+assert.ok(presionSpacing("platano","densa").sigatoka>presionSpacing("platano","amplia").sigatoka,"denso plátano debe presionar sigatoka");
+// ritmo pausa/normal/rápido/turbo + alias viejos + paso a paso
+let gturbo=G.newGame(506);
+assert.deepStrictEqual(G.SPEED_MODES,["pausa","normal","rapido","turbo"]);
+assert.strictEqual(G.setSpeed(gturbo,"1x").speed,"normal","alias 1x debe migrar a normal");
+assert.strictEqual(G.setSpeed(gturbo,"2x").speed,"rapido","alias 2x debe migrar a rápido");
+assert.ok(G.setSpeed(gturbo,"turbo").ok);
+let mesTurbo=gturbo.month;
+let tkTurbo=G.tickTime(gturbo,G.MONTH_MS);
+assert.strictEqual(tkTurbo.months,6,"turbo debe avanzar 6 meses por intervalo normal");
+assert.strictEqual(gturbo.month,mesTurbo+6);
+assert.ok(G.setSpeed(gturbo,"pausa").ok);
+assert.strictEqual(G.tickTime(gturbo,10000).months,0);
+const mesPaso=gturbo.month; G.advanceMonth(gturbo); assert.strictEqual(gturbo.month,mesPaso+1,"paso a paso sigue disponible en pausa");
+// migración guardado viejo: speed 2x y parcelas sin spacing
+let viejo5=JSON.parse(JSON.stringify(G.newGame(507))); viejo5.speed="2x"; delete viejo5.spacing;
+viejo5.tiles.forEach(c=>delete c.spacing);
+G.normalizeGame(viejo5);
+assert.strictEqual(viejo5.speed,"rapido");
+assert.ok(viejo5.tiles.filter(c=>["cafe","platano","cafeplatano"].includes(c.type)).every(c=>c.spacing==="estandar"));
+assert.strictEqual(G.DATOS.parametros.length,60,"v0.4.1 parámetros deben ser 60");
+for(const id of ["distancia_cafe","distancia_platano","distancia_asocio","capital_inicial","cupo_credito_inicial","ritmo_turbo"])
+  assert.ok(G.DATOS.parametros.some(p=>p.id===id&&p.fuente&&p.etiqueta),"parámetro Paso 5 sin etiqueta: "+id);
+const fuente5=require("fs").readFileSync(__dirname+"/game.js","utf8");
+assert.ok(fuente5.includes("cycleSpacing")&&fuente5.includes("data-spacing")&&fuente5.includes("creditInfo"),"UI distancia/crédito ausente");
+console.log("OK v0.4.1 Paso 5 distancia/capital/turbo | café plantas 250/500/667, cargas amplia/std/densa",
+  yAmplia.cargas.toFixed(2),yStd.cargas.toFixed(2),yDensa.cargas.toFixed(2),
+  "| capital $50.000 crédito $60.000 | turbo 6 meses/intervalo");

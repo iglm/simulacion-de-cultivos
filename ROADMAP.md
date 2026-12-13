@@ -93,6 +93,21 @@ extrapolado / balance de juego) en `datos-libros.json`.
   tierra/hectárea, ENSO, altitud, vivero/edades y presencia de vista 3D;
   captura Paso 4; CI verde.
 
+## v0.4.1 — Paso 5: distancia, capital y turbo (hecha, 2026-12-13)
+
+- Selección de distancia al sembrar café/plátano/asocio: amplia, estándar o
+  densa (botones, tecla F, stick derecho), vinculada a plantas/casilla, costo
+  inicial, consumo de vivero, rendimiento, jornales, competencia y presión
+  sanitaria. Café 2500/5000/6667 por ha; plátano 1111/1667/2500; asocio
+  barreras 14 m vs mateado La Catalina vs denso.
+- Capital inicial cómodo $50.000 y cupo de crédito $60.000 al 1,5 %/mes desde
+  el inicio, visible en panel, pese al terreno inicial de ~400 árboles.
+- Ritmo pausa / normal / rápido / turbo (meses como minutos), con paso a paso
+  opcional y alias 1x/2x para guardados viejos.
+- **Aceptación verificada:** `node test_juego.js` en verde con pruebas de
+  distancia/costo/rendimiento/sanidad, capital/cupo y turbo; 60 parámetros
+  etiquetados; captura Paso 5; CI verde.
+
 ## v0.5.0 — Economía y mercado
 
 - Precio de carga con serie histórica y eventos de mercado (helada en Brasil,
