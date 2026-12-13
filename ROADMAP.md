@@ -114,7 +114,7 @@ extrapolado / balance de juego) en `datos-libros.json`.
   curvas de nivel, etiquetas, brújula/escala y retícula.
 - Cámara suave pan/zoom/inclinación; valor de tierra por geografía, altitud,
   agua y camino; 64 parámetros etiquetados.
-- Servicio Hostinger salud/mapa/tiles/datos/sesión/respaldo con fallback local.
+- Autonomía total local: sin conexión, endpoints ni servidor externo.
 
 ## v0.6.0 — Economía y mercado
 

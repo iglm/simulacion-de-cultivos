@@ -5,7 +5,7 @@ de una vereda y construyes caminos, casas, bodega, beneficio, vivero, parcelas d
 plátano y asocio café+plátano, sombra y riego; aplicas ácidos húmicos y fertilización;
 controlas broca y roya; y sobrevives al clima, al precio del café y al crédito.
 
-**Autor: Lucas Mateo Tabares Franco** · v0.5.0 mapa continuo de finca real: relieve, valor geográfico de la tierra, cámara suave y Hostinger con fallback local (2026-12-13) · Licencia MIT
+**Autor: Lucas Mateo Tabares Franco** · v0.5.0 mapa continuo de finca real: relieve, valor geográfico de la tierra, cámara suave · 100 % autónomo local (2026-12-13) · Licencia MIT
 
 📄 **Descripción completa v0.3.0 (PDF, 21 páginas, con capturas):**
 [`Simulacion-de-Cultivos-descripcion-completa-v0.3.0.pdf`](Simulacion-de-Cultivos-descripcion-completa-v0.3.0.pdf)
@@ -78,12 +78,9 @@ zona, pendiente, altitud (café óptimo 1.200–1.800 m s. n. m.; plátano
 $700 a $2.800 por 0,1 ha; una parcela plana premium de ejemplo vale $2.600
 frente a $650 en alta montaña empinada. Quebrada y bosque se protegen, sin precio.
 
-**Hostinger con fallback local:** arquitectura y servicio en
-[`server/hostinger/`](server/hostinger/README.md) con endpoints
-`/api/salud`, `/api/mapa`, `/api/tiles/{z}/{x}/{y}`, `/api/datos`,
-`/api/sesion` y `/api/respaldo`. El respaldo exige token solo del servidor y
-checksum; sin DNS/HTTPS/token o sin conexión, el juego sigue completo con
-guardado local. Desplegado el 2026-12-13 en el VPS Hostinger como servicio systemd interno `127.0.0.1:8793` (salud y tiles verificados). Falta crear DNS `simulacion.lucasmateo.cloud` y HTTPS delante; hasta entonces el cliente usa fallback local.
+**100 % autónomo local:** mapa, simulación, clima, vivero, edades, distancia,
+economía y guardado funcionan en el equipo, sin conexión ni servidor externo.
+No hay endpoints, sincronización ni despliegue que mantener.
 
 ## Mecánicas (simulación por meses, mandato de 6 años)
 

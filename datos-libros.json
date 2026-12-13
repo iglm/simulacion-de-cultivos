@@ -508,12 +508,12 @@
       "uso_en_juego": "explorar finca con mando, ratón, táctil y teclado"
     },
     {
-      "id": "servidor_hostinger",
-      "valor": "salud/mapa/tiles/datos/sesión/respaldo con fallback local offline",
-      "unidad": "endpoint",
+      "id": "autonomia_local",
+      "valor": "100 % local: mapa, simulación y guardado sin conexión ni servidor externo",
+      "unidad": "modo",
       "etiqueta": "balance de juego",
-      "fuente": "Arquitectura servidor Hostinger de Lucas; sin credenciales públicas",
-      "uso_en_juego": "sincronización opcional sin perder jugabilidad local"
+      "fuente": "Corrección expresa de Lucas 2026-12-13: juego autónomo",
+      "uso_en_juego": "jugabilidad completa offline en Xbox, PC y celular"
     }
   ]
 }

@@ -4,7 +4,7 @@
 const W = 14, H = 10;
 const DATOS = (typeof DATOS_LIBROS!=="undefined")?DATOS_LIBROS:require("./datos.js");
 const P = {}; DATOS.parametros.forEach(p=>P[p.id]=p.valor);
-/* v0.5.0 mapa continuo finca real: relieve/cámara suave/valor tierra/Hostinger fallback. v0.4.3 Paso 7 calidad/Xbox: HUD coherente (fuente única hudSummary), sin presiones en casillas sin lote, layout TV compacto. v0.4.2 Xbox/TV mando completo, guardado v2/migración y MSIX Dev Mode. v0.4.1 Paso 5: distancia de siembra, capital/crédito inicial y ritmo turbo. v0.4.0 salto escala: tierra/clima ENSO/altitud/vivero/3D. v0.3.3 Paso 3: manejo integrado sanitario sin soluciones mágicas. v0.3.2 Paso 2: balance café/plátano/asocio y flujo de caja transparente. v0.3.1 ritmo/misiones/mensajes; v0.3.0 terreno; v0.2.0 data-driven desde datos-libros.json (libros de Lucas). */
+/* v0.5.0 mapa continuo finca real: relieve/cámara suave/valor tierra/100 % autónomo local. v0.4.3 Paso 7 calidad/Xbox: HUD coherente (fuente única hudSummary), sin presiones en casillas sin lote, layout TV compacto. v0.4.2 Xbox/TV mando completo, guardado v2/migración y MSIX Dev Mode. v0.4.1 Paso 5: distancia de siembra, capital/crédito inicial y ritmo turbo. v0.4.0 salto escala: tierra/clima ENSO/altitud/vivero/3D. v0.3.3 Paso 3: manejo integrado sanitario sin soluciones mágicas. v0.3.2 Paso 2: balance café/plátano/asocio y flujo de caja transparente. v0.3.1 ritmo/misiones/mensajes; v0.3.0 terreno; v0.2.0 data-driven desde datos-libros.json (libros de Lucas). */
 const TOOLS = {
   camino:{name:"Camino",cost:240,icon:"🛣️",color:"#b8a888",desc:"Conecta parcelas: +rendimiento y cosecha más barata."},
   casa:{name:"Casa",cost:2700,icon:"🏠",color:"#e8b04b",desc:"Vivienda: +4 trabajadores disponibles."},
@@ -116,7 +116,7 @@ function altitudeFactor(altitude,crop){
   return Math.max(crop==="platano"?0.55:0.5,1-fuera/900);
 }
 
-/* ---------- v0.5.0 geografía, valor de tierra, cámara y servidor (lógica pura) ---------- */
+/* ---------- v0.5.0 geografía, valor de tierra, cámara y autonomía local (lógica pura) ---------- */
 function distTo(g,c,pred){let best=99;for(const o of g.tiles)if(pred(o))best=Math.min(best,Math.abs(o.x-c.x)+Math.abs(o.y-c.y));return best;}
 function terrainZone(c){
   if(c.terrain==="quebrada")return{id:"ribera",label:"Ribera / quebrada",icon:"💧"};
@@ -177,21 +177,17 @@ function projectTile(c,cam,width,height){
   const elev=Math.max(0,(c.altitude-900)/1300)*58*cm.zoom*(0.45+cm.tilt);
   return{x:width/2+cm.x+(c.x-c.y)*sc,y:height*0.08+cm.y+(c.x+c.y)*sc*cm.tilt-elev,sc,elev,tilt:cm.tilt};
 }
-const SERVER_BASE="https://simulacion.lucasmateo.cloud";
-const SERVER_ENDPOINTS={salud:SERVER_BASE+"/api/salud",mapa:SERVER_BASE+"/api/mapa",tiles:SERVER_BASE+"/api/tiles/{z}/{x}/{y}",
-  datos:SERVER_BASE+"/api/datos",sesion:SERVER_BASE+"/api/sesion",respaldo:SERVER_BASE+"/api/respaldo"};
 function checksumTexto(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return ("00000000"+(h>>>0).toString(16)).slice(-8);}
 function checksumSave(save){try{const d=JSON.parse(save);delete d.savedAt;return checksumTexto(JSON.stringify(d));}catch(e){return checksumTexto(save);}}
 function backupPayload(g,ui){
   const save=serializeGame(g,ui);
-  return{version:1,tipo:"simulacion-de-cultivos-respaldo",checksum:checksumSave(save),bytes:save.length,save};
+  return{version:1,tipo:"simulacion-de-cultivos-respaldo-local",checksum:checksumSave(save),bytes:save.length,save};
 }
-function syncPlan(g,online,ui){
+function localAutonomyPlan(g,ui){
   const payload=backupPayload(g,ui);
-  return online?{modo:"hostinger",ok:true,endpoints:SERVER_ENDPOINTS,accion:"subir respaldo y pedir mapa/datos; si falla, seguir local",
-      payload:{checksum:payload.checksum,bytes:payload.bytes}}
-    :{modo:"local-offline",ok:true,endpoints:SERVER_ENDPOINTS,accion:"guardado local completo; sincronizar al volver conexión",
-      payload:{checksum:payload.checksum,bytes:payload.bytes}};
+  return{modo:"100%-local",ok:true,conexionRequerida:false,servidorExterno:false,
+    accion:"mapa, simulación, clima, vivero, edades, distancia, economía y guardado funcionan en el equipo",
+    payload:{checksum:payload.checksum,bytes:payload.bytes}};
 }
 function landPrice(g,c){return landValue(g,c).precio;}
 function ownedAreaHa(g){ensureProgress(g);return +(g.areaInicialHa+g.tierraCompradaHa).toFixed(2);}
@@ -772,7 +768,7 @@ function deserializeSave(raw){
   return{game:newGame(),ui:defaultUI(),migrated:false,error:"sin-partida"};
 }
 if(typeof module!=="undefined"&&module.exports){
-  module.exports={W,H,TOOLS,DATOS,P,LAYERS,newGame,normalizeGame,build,advanceMonth,loan,payDebt,objectives,avgSoil,count,capacity,laborNeeded,tileAt,aptitudeFor,layerValue,cycleLayer,SPEED_MODES,MONTH_MS,setSpeed,cycleSpeed,tickTime,guidedMissions,claimMissions,educationFor,inspectTile,ensureProgress,balanceEstrategias,flujoTexto,diagnosticoSanitario,alertasSanitarias,buyLand,buyHectare,landPrice,ownedAreaHa,treeCapacity,altitudeFactor,stageForAge,climateStep,nurseryConsume,SPACING,SPACING_IDS,SPEED_FACTOR,SPEED_LABEL,CAPITAL_INICIAL,CUPO_CREDITO,META_CAJA,spacingFor,setSpacing,cycleSpacing,tileSpacing,plantsOnTile,creditInfo,SAVE_VERSION,SAVE_KEY,SAVE_KEY_VIEJA,PAD_MAP,padAction,moveCursor,cycleTool,defaultUI,normalizeUI,serializeGame,deserializeSave,fmtHa,plantasSembradas,hudSummary,tileInfoText,rightStickAction,terrainZone,landValue,mapFeatures,defaultCamera,normalizeCamera,panCamera,zoomCamera,tiltCamera,stepCamera,projectTile,SERVER_BASE,SERVER_ENDPOINTS,checksumTexto,checksumSave,backupPayload,syncPlan};
+  module.exports={W,H,TOOLS,DATOS,P,LAYERS,newGame,normalizeGame,build,advanceMonth,loan,payDebt,objectives,avgSoil,count,capacity,laborNeeded,tileAt,aptitudeFor,layerValue,cycleLayer,SPEED_MODES,MONTH_MS,setSpeed,cycleSpeed,tickTime,guidedMissions,claimMissions,educationFor,inspectTile,ensureProgress,balanceEstrategias,flujoTexto,diagnosticoSanitario,alertasSanitarias,buyLand,buyHectare,landPrice,ownedAreaHa,treeCapacity,altitudeFactor,stageForAge,climateStep,nurseryConsume,SPACING,SPACING_IDS,SPEED_FACTOR,SPEED_LABEL,CAPITAL_INICIAL,CUPO_CREDITO,META_CAJA,spacingFor,setSpacing,cycleSpacing,tileSpacing,plantsOnTile,creditInfo,SAVE_VERSION,SAVE_KEY,SAVE_KEY_VIEJA,PAD_MAP,padAction,moveCursor,cycleTool,defaultUI,normalizeUI,serializeGame,deserializeSave,fmtHa,plantasSembradas,hudSummary,tileInfoText,rightStickAction,terrainZone,landValue,mapFeatures,defaultCamera,normalizeCamera,panCamera,zoomCamera,tiltCamera,stepCamera,projectTile,checksumTexto,checksumSave,backupPayload,localAutonomyPlan};
 }
 /* ---------- capa navegador / Xbox ---------- */
 if(typeof document!=="undefined"){
@@ -781,7 +777,7 @@ if(typeof document!=="undefined"){
     const cargado=deserializeSave(s);g=cargado.game;ui0=cargado.ui;
     if(cargado.migrated&&s)console.info("Guardado migrado a v"+SAVE_VERSION);
   }catch(e){g=newGame();}
-  let tool=ui0.tool,cursor=ui0.cursor,timer=null,layer=ui0.layer,cam=normalizeCamera(ui0.cam),zoom=cam.zoom,panelDatosAbierto=ui0.panelDatos,lastTick=0,serverStatus="local-offline (sin comprobar)";
+  let tool=ui0.tool,cursor=ui0.cursor,timer=null,layer=ui0.layer,cam=normalizeCamera(ui0.cam),zoom=cam.zoom,panelDatosAbierto=ui0.panelDatos,lastTick=0;
   const $=id=>document.getElementById(id);
   const canvas=$("map"),ctx=canvas.getContext("2d");
   function uiState(){cam=normalizeCamera(cam);zoom=cam.zoom;return{cursor,tool,layer,zoom,cam,panelDatos:panelDatosAbierto};}
@@ -908,7 +904,7 @@ if(typeof document!=="undefined"){
       " &nbsp;·&nbsp; 🗺️ Capa: <b>"+layer+"</b> (Y)"+
       " &nbsp;·&nbsp; 📐 Distancia: <b>"+(PARCEL.includes(tool)?spacingFor(tool,g.spacing[tool]).label:"elige café/plátano/asocio")+"</b> (stick der. ↔ / R3)"+
       " &nbsp;·&nbsp; ⏱️ <b>"+SPEED_LABEL[g.speed]+"</b> (Menu)"+
-      " &nbsp;·&nbsp; 🎯 ("+cursor.x+","+cursor.y+") "+terrainZone(tileAt(g,cursor.x,cursor.y)).label+" &nbsp;·&nbsp; 🧭 Cámara "+cam.targetZoom.toFixed(1)+"× inclinación "+Math.round(cam.targetTilt*100)+"% &nbsp;·&nbsp; ☁️ "+serverStatus;
+      " &nbsp;·&nbsp; 🎯 ("+cursor.x+","+cursor.y+") "+terrainZone(tileAt(g,cursor.x,cursor.y)).label+" &nbsp;·&nbsp; 🧭 Cámara "+cam.targetZoom.toFixed(1)+"× inclinación "+Math.round(cam.targetTilt*100)+"% &nbsp;·&nbsp; 📴 100 % local, sin conexión";
     $("objectives").innerHTML=objectives(g).map(o=>(o.done?"✅ ":"⬜ ")+o.label+" ("+o.now+"/"+o.goal+")").join("<br>");
     const gm=$("missions"); if(gm)gm.innerHTML=guidedMissions(g).map(m=>(m.done?"🏅 ":"⬜ ")+m.label+" ("+m.now+"/"+m.goal+")"+(m.done?"":"<br><small>"+m.hint+"</small>")).join("<br>");
     document.querySelectorAll("[data-spacing]").forEach(b=>{
@@ -943,7 +939,7 @@ if(typeof document!=="undefined"){
       climaEl.innerHTML="<strong>🌦️ Clima, geografía y tierra</strong><br>"+g.climaActual.fase+" · "+g.climaActual.sol+" · "+g.rain+" mm. "+
       "Mapa "+mf.altitudMin+"–"+mf.altitudMax+" m s. n. m.; precios $"+mf.precioMin+"–$"+mf.precioMax+" por 0,1 ha según valle/ladera, agua, camino y altitud.<br>"+
       "🧭 "+ownedAreaHa(g)+" ha · "+treeCapacity(g)+" café equiv. · 🌱 vivero "+g.vivero.cafe+"+"+g.vivero.platano+
-      "<br><small>Servidor Hostinger: "+serverStatus+". Sin conexión, guardado local completo.</small>";}
+      "<br><small>📴 Juego 100 % autónomo: mapa, simulación y guardado viven en este equipo; no requiere conexión ni servidor externo.</small>";}
     save();
   }
   function act(fn){const r=fn();render(r.msg+(r.edu?" 💡 "+r.edu:""));return r;}
@@ -967,21 +963,7 @@ if(typeof document!=="undefined"){
   $("btn-zoom-in").onclick=()=>applyCamera(zoomCamera(cam,1.22));
   $("btn-zoom-out").onclick=()=>applyCamera(zoomCamera(cam,0.82));
   const btnTilt=$("btn-tilt"); if(btnTilt)btnTilt.onclick=()=>applyCamera(tiltCamera(cam,cam.targetTilt>0.62?-0.22:0.14));
-  const btnSync=$("btn-sync");
-  async function syncServer(){
-    const plan=syncPlan(g,navigator.onLine!==false,uiState());
-    if(plan.modo!=="hostinger"){serverStatus="local-offline · respaldo "+plan.payload.checksum;render("☁️ Sin conexión: partida guardada localmente, sin perder jugabilidad.");return plan;}
-    try{
-      const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),3500);
-      const r=await fetch(SERVER_ENDPOINTS.salud,{signal:ctl.signal,cache:"no-store"});clearTimeout(to);
-      if(!r.ok)throw new Error("HTTP "+r.status);
-      serverStatus="Hostinger en línea · respaldo listo "+plan.payload.checksum;
-      render("☁️ Hostinger responde. Respaldo local verificado "+plan.payload.checksum+"; subir requiere token de sincronización configurado.");
-    }catch(e){serverStatus="local-offline (Hostinger no responde) · respaldo "+plan.payload.checksum;
-      render("☁️ Hostinger no responde todavía: sigues jugando y guardando localmente.");}
-    return plan;
-  }
-  if(btnSync)btnSync.onclick=syncServer;
+  const btnLocal=$("btn-local"); if(btnLocal)btnLocal.onclick=()=>{const p=localAutonomyPlan(g,uiState());render("📴 100 % autónomo local: sin conexión ni servidor externo. Respaldo local "+p.payload.checksum+".");};
   const panelDatos=$("datos-libros");
   if(panelDatos)panelDatos.innerHTML="<strong>📚 Datos de tus libros (v0.5.0)</strong><br>"+DATOS.parametros.map(p=>
     "• <b>"+p.id+"</b>: "+p.valor+" "+p.unidad+" <i>["+p.etiqueta+"]</i><br><small>"+p.fuente+" — "+p.uso_en_juego+"</small>").join("<br>");
