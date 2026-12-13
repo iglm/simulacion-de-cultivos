@@ -1,4 +1,4 @@
-# Vereda Viva — Simulador Agronómico
+# Simulación de Cultivos
 
 Un juego tipo *Cities: Skylines* pero de **agronomía cafetera**: eres el alcalde agrónomo
 de una vereda y construyes caminos, casas, bodega, beneficio, vivero, parcelas de café,
@@ -9,7 +9,7 @@ controlas broca y roya; y sobrevives al clima, al precio del café y al crédito
 
 ## Cómo jugar ya (sin instalar nada)
 
-- **Un solo archivo:** abre `Vereda-Viva-jugable.html` en cualquier navegador (PC, celular, TV).
+- **Un solo archivo:** abre `Simulacion-de-Cultivos-jugable.html` en cualquier navegador (PC, celular, TV).
 - **Carpeta PWA:** sirve esta carpeta por HTTPS o en local:
   `python3 -m http.server 8000` y abre `http://localhost:8000/`.
   Como PWA se puede instalar y funciona sin conexión (service worker + guardado local).
@@ -155,3 +155,6 @@ Sin datos personales, sin claves, sin red: todo corre local en el equipo del jug
 - **Privacidad:** sin cuentas, sin claves, sin datos personales y sin red
   obligatoria; el guardado vive solo en el equipo del jugador.
 - **Licencia:** MIT, autor Lucas Mateo Tabares Franco.
+
+> Historial: nombre interno anterior «Vereda Viva» (prototipo inicial v0.1.0–v0.2.0);
+> el nombre visible y oficial desde 2026-12-13 es **Simulación de Cultivos**.

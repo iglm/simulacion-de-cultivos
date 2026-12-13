@@ -1,4 +1,4 @@
-# ROADMAP — Vereda Viva, paso a paso
+# ROADMAP — Simulación de Cultivos, paso a paso
 
 Desarrollo por versiones **jugables**: cada versión se prueba jugando el flujo
 completo (construir → avanzar meses → cosechar → fin de partida) y pasa

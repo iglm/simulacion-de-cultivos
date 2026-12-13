@@ -1,5 +1,5 @@
 "use strict";
-/* Vereda Viva — Simulador Agronómico. Autor: Lucas Mateo Tabares Franco.
+/* Simulación de Cultivos — simulador agronómico cafetero. Autor: Lucas Mateo Tabares Franco.
    Lógica pura testeable en Node + capa DOM/canvas/mando para Xbox PWA. */
 const W = 14, H = 10;
 const DATOS = (typeof DATOS_LIBROS!=="undefined")?DATOS_LIBROS:require("./datos.js");
@@ -159,11 +159,11 @@ if(typeof module!=="undefined"&&module.exports){
 }
 /* ---------- capa navegador / Xbox ---------- */
 if(typeof document!=="undefined"){
-  let g; try{const s=localStorage.getItem("vereda-viva");g=s?JSON.parse(s):newGame();}catch(e){g=newGame();}
+  let g; try{const s=localStorage.getItem("simulacion-de-cultivos")||localStorage.getItem("vereda-viva");g=s?JSON.parse(s):newGame();}catch(e){g=newGame();}
   let tool="cafe",cursor={x:6,y:3},playing=false,timer=null;
   const $=id=>document.getElementById(id);
   const canvas=$("map"),ctx=canvas.getContext("2d");
-  function save(){try{localStorage.setItem("vereda-viva",JSON.stringify(g));}catch(e){}}
+  function save(){try{localStorage.setItem("simulacion-de-cultivos",JSON.stringify(g));}catch(e){}}
   function draw(){
     const cw=canvas.width/W,ch=canvas.height/H;
     ctx.clearRect(0,0,canvas.width,canvas.height);
