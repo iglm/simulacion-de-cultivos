@@ -5,13 +5,13 @@ de una vereda y construyes caminos, casas, bodega, beneficio, vivero, parcelas d
 plátano y asocio café+plátano, sombra y riego; aplicas ácidos húmicos y fertilización;
 controlas broca y roya; y sobrevives al clima, al precio del café y al crédito.
 
-**Autor: Lucas Mateo Tabares Franco** · v0.3.1 Paso 1: ritmo, misiones guiadas y mensajes educativos (2026-12-13) · Licencia MIT
+**Autor: Lucas Mateo Tabares Franco** · v0.3.2 Paso 2: balance café/plátano/asocio y flujo de caja transparente (2026-12-13) · Licencia MIT
 
 📄 **Descripción completa v0.3.0 (PDF, 21 páginas, con capturas):**
 [`Simulacion-de-Cultivos-descripcion-completa-v0.3.0.pdf`](Simulacion-de-Cultivos-descripcion-completa-v0.3.0.pdf)
 — documento para pedir opinión a otra IA sin contexto previo: concepto, mecánicas,
 20 herramientas, 46 parámetros con fuente/etiqueta, arquitectura Xbox, límites,
-roadmap y preguntas de crítica. La v0.3.1 añade el Paso 1 descrito abajo.
+roadmap y preguntas de crítica. La v0.3.1 añadió el Paso 1 y la v0.3.2 el Paso 2 descritos abajo.
 
 ## Cómo jugar ya (sin instalar nada)
 
@@ -66,11 +66,25 @@ texto grande y cursor de alto contraste.
 - **Mensajes educativos v0.3.1:** al inspeccionar una casilla y al aplicar o
   rechazar una labor, 1–2 líneas explican el porqué (p. ej. los ácidos húmicos
   no curan sigatoka; el zoqueo es para cafetal adulto).
+- **Balance v0.3.2 (Paso 2):** café solo = mayor potencial a mediano/largo
+  plazo (rampa 18–36 meses, cosechas abr–may y oct–nov, sensible a edad/zoqueo,
+  broca/roya y pH/suelo; beneficio **+35 %** real en código, bodega evita 10 %
+  de pérdida poscosecha y camino adyacente potencia). Plátano = flujo mensual
+  con rampa 9–12 meses (6,6 t/ha monocultivo; 4,5–4,9 t/ha/ciclo en asocio),
+  sujeto a clima/riego, deshoje 8–9 hojas y sigatoka/picudo/moko (moko se
+  erradica, no se deshoja). Asocio = ingreso mensual + sombra/materia orgánica
+  con café al **0,75 fertilizado / 0,72 sin fertilizar**, exigiendo nutrición
+  (potasio) y 2 jornales por parcela. Panel en pantalla compara las 3 opciones.
+- **Flujo de caja v0.3.2:** cada mes se desglosa en pantalla y en el diario:
+  ingresos café + plátano frente a jornales, recolección (destajo), mantenimiento
+  e interés del crédito 1,5 %/mes, más lo ya pagado entre meses (labores, abonos,
+  construcción, abono a deuda) y acumulado. Si la caja baja, el juego explica
+  el rubro mayor y si es mes sin cosecha de café.
 - **Objetivos:** 25 cargas, caja ≥ $30.000 y suelo promedio ≥ 55 → victoria.
   Quiebra o fin del mandato sin metas → derrota. Guardado automático local.
 
 
-## Datos de tus libros (46 parámetros, intactos en v0.3.1)
+## Datos de tus libros (46 parámetros, intactos en v0.3.2)
 
 Orden de Lucas (2026-12-13): el juego usa los datos de cultivos de sus libros.
 Cada parámetro vive en `datos-libros.json` / `datos.js`, se muestra dentro del juego
@@ -159,6 +173,14 @@ node --check game.js   # sintaxis
 node test_juego.js     # flujo construir → 24 meses → cosechar → crédito → fin de partida
 ```
 
+Resultado v0.3.2: `node test_juego.js` añade Paso 2 — estrategias automatizadas
+(6 parcelas, 72 meses: primer ingreso plátano mes 9 vs café mes 22; ingreso total
+café solo > plátano solo; asocio con ingreso mensual + café), penalización asocio
+0,75/0,72 y beneficio ×1,35 en cosecha controlada, bodega/camino potencian,
+flujo transparente que suma por rubros con interés 1,5 %/mes, labores/abonos/
+construcción/abono a deuda registrados y explicación cuando la caja baja;
+deshoje baja sigatoka/picudo y moko se explica como erradicación; 46 parámetros
+intactos. Captura Paso 2: `captura-paso2.png`.
 Resultado v0.3.1: `node test_juego.js` verifica flujo completo, 46 parámetros con fuente/etiqueta, terreno protegido, efecto/costo de labores, capas, migración de guardado viejo y el Paso 1: pausa avanza 0 meses, 1x avanza 1 y 2x avanza 2 por intervalo; misiones de plátano temprano, manejo cultural y proteger agua se cumplen con bono único; mensajes de húmicos/sigatoka, deshoje 8–9 hojas, zoqueo y quebrada presentes y breves. Capturas por capa: `captura-capa-normal.png`, `captura-capa-suelo.png`, `captura-capa-sanidad.png`, `captura-capa-humedad.png`, `captura-capa-aptitud.png`; captura Paso 1: `captura-paso1.png`.
 Esta VM no tiene navegador gráfico; la captura es render PIL del estado real del juego.
 
@@ -178,6 +200,7 @@ test_juego.js         prueba automatizada del flujo completo
 captura-mapa.png      captura normal tras 14 meses simulados
 captura-capa-*.png    captura de cada capa visual v0.3.0
 captura-paso1.png     captura v0.3.1: ritmo, misiones y mensaje educativo
+captura-paso2.png     captura v0.3.2: balance café/plátano/asocio y flujo de caja
 Simulacion-de-Cultivos-descripcion-completa-v0.3.0.pdf  descripción completa v0.3.0 (21 págs.)
 ```
 
@@ -185,7 +208,7 @@ Sin datos personales, sin claves, sin red: todo corre local en el equipo del jug
 
 ## Estado y privacidad
 
-- **Estado:** v0.3.1 jugable en navegador/PWA; siguiente paso v0.4.0 según
+- **Estado:** v0.3.2 jugable en navegador/PWA; siguiente paso v0.4.0 según
   [`ROADMAP.md`](ROADMAP.md). Aún no ejecutado dentro de la Xbox ni publicado
   en Partner Center.
 - **Privacidad:** sin cuentas, sin claves, sin datos personales y sin red

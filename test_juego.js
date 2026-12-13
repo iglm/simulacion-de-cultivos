@@ -149,3 +149,108 @@ for(const t of ["humicos","deshoje","zoqueo","poda","trampa","encalado","cafe","
 // parámetros intactos tras Paso 1
 assert.strictEqual(G.DATOS.parametros.length,46,"Paso 1 alteró los 46 parámetros");
 console.log("OK v0.3.1 mensajes educativos | húmicos, deshoje, zoqueo, quebrada e inspección");
+
+// --- v0.3.2 Paso 2: balance café solo vs plátano vs asocio + flujo transparente ---
+function escenario(type,n,age,opts={}){
+  const g=G.newGame(99); g.money=200000; g.debt=0;
+  for(const c of g.tiles)if(["cafe","platano","cafeplatano"].includes(c.type))c.type="vacio";
+  if(opts.beneficio){const c=g.tiles.find(c=>c.type==="vacio"&&c.terrain==="normal");c.type="beneficio";}
+  if(opts.sinBodega){const c=g.tiles.find(c=>c.type==="bodega");if(c)c.type="vacio";}
+  let houses=4; for(const c of g.tiles){if(houses<=0)break;if(c.type==="vacio"&&c.terrain==="normal"&&c.y>6){c.type="casa";houses--;}}
+  const spots=g.tiles.filter(c=>c.type==="vacio"&&c.terrain==="normal"&&c.slope<=55)
+    .sort((a,b)=>b.aptCafe-a.aptCafe).slice(0,n);
+  for(const c of spots){c.type=type;c.age=age;c.soil=70;c.health=85;c.broca=2;c.roya=3;c.sigatoka=3;c.picudo=2;c.ph=5.5;c.fert=opts.fert?99:0;}
+  let primerIngreso=null,primerPlatano=null;
+  for(let i=0;i<72&&!g.over;i++){
+    const m=G.advanceMonth(g);
+    if(primerIngreso===null&&m.ingresos>0)primerIngreso=i+1;
+    if(primerPlatano===null&&m.ingresoPlatano>0)primerPlatano=i+1;
+    if(opts.manejo)for(const c of spots){
+      if(c.broca>G.P.broca_umbral_accion)G.build(g,c.x,c.y,"broca");
+      if(c.roya>G.P.roya_umbral_accion)G.build(g,c.x,c.y,"roya");
+      if(c.sigatoka>15)G.build(g,c.x,c.y,"deshoje");
+      if(i%6===0)G.build(g,c.x,c.y,"fertilizar");
+    }
+  }
+  return {g,spots,primerIngreso,primerPlatano,
+    total:g.flujoAcum.ingresoCafe+g.flujoAcum.ingresoPlatano};
+}
+// plátano puente: ingreso mensual mucho antes que café nuevo; café solo gana en cargas a largo plazo
+const eCafe=escenario("cafe",6,0,{manejo:true});
+const ePlat=escenario("platano",6,0,{manejo:true});
+const eAso=escenario("cafeplatano",6,0,{manejo:true});
+assert.ok(ePlat.primerPlatano<=9,"plátano no dio flujo a los 9 meses: "+ePlat.primerPlatano);
+assert.ok(eAso.primerPlatano<=9,"asocio sin flujo temprano de plátano");
+assert.ok(eCafe.primerIngreso>ePlat.primerPlatano,"café nuevo no debe pagar antes que plátano");
+assert.ok(ePlat.g.flujoAcum.ingresoPlatano>0&&ePlat.g.cargasTotal===0,"plátano solo no debe dar cargas de café");
+assert.ok(eCafe.g.cargasTotal>15,"café solo adulto en mandato debe producir cargas serias: "+eCafe.g.cargasTotal);
+assert.ok(eAso.g.flujoAcum.ingresoPlatano>0&&eAso.g.flujoAcum.ingresoCafe>0,"asocio debe dar ingreso mensual + café estacional");
+assert.ok(eCafe.total>ePlat.total,"café solo debe superar en ingreso total al plátano solo a 72 meses");
+console.log("OK v0.3.2 estrategias | primer ingreso café mes",eCafe.primerIngreso,"plátano mes",ePlat.primerPlatano,
+  "| total 72m café $"+eCafe.total,"plátano $"+ePlat.total,"asocio $"+eAso.total,
+  "| cargas café",eCafe.g.cargasTotal.toFixed(1),"asocio",eAso.g.cargasTotal.toFixed(1));
+// penalización asocio exacta 0,75 fertilizado / 0,72 sin fertilizar, todo lo demás igual (1 mes de cosecha)
+function cosechaControlada(type,fert,opts={}){
+  const g=G.newGame(123); g.money=200000; g.month=3; g.year=1; // abril: cosecha
+  for(const c of g.tiles)if(["cafe","platano","cafeplatano"].includes(c.type))c.type="vacio";
+  if(opts.beneficio){const c=g.tiles.find(c=>c.type==="vacio"&&c.terrain==="normal");c.type="beneficio";}
+  if(opts.sinBodega){const c=g.tiles.find(c=>c.type==="bodega");if(c)c.type="vacio";}
+  if(opts.sinCamino){for(const c of g.tiles)if(c.type==="camino")c.type="vacio";}
+  const c=g.tiles.find(c=>c.type==="vacio"&&c.terrain==="normal"&&c.slope<=55&&
+    (opts.sinCamino||g.tiles.some(o=>o.type==="camino"&&Math.abs(o.x-c.x)+Math.abs(o.y-c.y)<=1)));
+  Object.assign(c,{type,age:36,soil:70,health:85,broca:0,roya:0,sigatoka:0,picudo:0,ph:5.5,fert:fert?5:0,moisture:60});
+  const m=G.advanceMonth(g); return {g,m,c};
+}
+const solo=cosechaControlada("cafe",true);
+const asoF=cosechaControlada("cafeplatano",true);
+const asoS=cosechaControlada("cafeplatano",false);
+assert.ok(Math.abs(asoF.m.cargas/solo.m.cargas-0.75)<0.02,"penalización asocio fertilizado no es 0,75: "+(asoF.m.cargas/solo.m.cargas));
+const soloS=cosechaControlada("cafe",false);
+assert.ok(Math.abs(asoS.m.cargas/soloS.m.cargas-0.72)<0.02,"penalización asocio sin fertilizar no es 0,72: "+(asoS.m.cargas/soloS.m.cargas));
+// beneficio +35% exacto, bodega y camino adyacente potencian
+const conBen=cosechaControlada("cafe",true,{beneficio:true});
+assert.ok(Math.abs(conBen.m.ingresoCafe/solo.m.ingresoCafe-1.35)<0.02,"beneficio no es +35%: "+(conBen.m.ingresoCafe/solo.m.ingresoCafe));
+const sinBod=cosechaControlada("cafe",true,{sinBodega:true});
+assert.ok(sinBod.m.cargas<solo.m.cargas,"sin bodega debe perder cosecha poscosecha");
+const sinCam=cosechaControlada("cafe",true,{sinCamino:true});
+assert.ok(sinCam.m.cargas<solo.m.cargas,"sin camino adyacente debe rendir menos");
+console.log("OK v0.3.2 penalización/beneficio | asocio fert",+(asoF.m.cargas/solo.m.cargas).toFixed(2),
+  "sin fert",+(asoS.m.cargas/soloS.m.cargas).toFixed(2),"beneficio x"+(conBen.m.ingresoCafe/solo.m.ingresoCafe).toFixed(2));
+// flujo de caja transparente: desglose suma, interés 1,5%, labores/abonos/construcción y explicación
+let gf=G.newGame(55); G.loan(gf,10000);
+let rb2=G.build(gf,8,4,"deshoje"); assert.ok(rb2.ok,rb2.msg);      // labor $140
+rb2=G.build(gf,6,4,"fertilizar"); assert.ok(rb2.ok,rb2.msg);       // abono $300
+const libreF=gf.tiles.find(c=>c.type==="vacio"&&c.terrain==="normal"&&c.slope<=55);
+rb2=G.build(gf,libreF.x,libreF.y,"sombra"); assert.ok(rb2.ok,rb2.msg); // construcción $750
+rb2=G.payDebt(gf,1000); assert.ok(rb2.ok,rb2.msg);
+const cajaAntesMes=gf.money;
+const mf=G.advanceMonth(gf); const f=mf.flujo;
+assert.ok(f&&gf.flujo===f,"advanceMonth no dejó flujo en el estado");
+assert.strictEqual(f.ingresos,f.ingresoCafe+f.ingresoPlatano);
+assert.strictEqual(f.egresos,f.jornales+f.recoleccion+f.mantenimiento+f.interes);
+assert.strictEqual(f.neto,f.ingresos-f.egresos);
+assert.strictEqual(f.cajaAntes,cajaAntesMes);
+assert.strictEqual(f.cajaDespues,cajaAntesMes+f.neto);
+assert.strictEqual(f.interes,Math.round(9000*0.015),"interés no es 1,5%/mes sobre deuda");
+assert.strictEqual(f.labores,140); assert.strictEqual(f.abonos,300);
+assert.strictEqual(f.construccion,750); assert.strictEqual(f.abonoDeuda,1000);
+assert.strictEqual(f.creditoRecibido,10000);
+assert.ok(f.explicacion.length>20,"flujo sin explicación de la caja");
+assert.ok(G.flujoTexto(f).includes("jornales")&&G.flujoTexto(f).includes("plátano"),"flujoTexto incompleto");
+assert.strictEqual(gf.pendientes.labores,0,"pendientes no se limpiaron tras el mes");
+assert.ok(gf.flujoAcum.interes>=f.interes&&gf.flujoAcum.labores>=140,"acumulado de flujo incompleto");
+// caja que baja se explica por el rubro mayor
+let gq=G.newGame(56); for(const c of gq.tiles)if(["cafe","platano","cafeplatano"].includes(c.type))c.type="vacio";
+const mq=G.advanceMonth(gq);
+assert.ok(mq.flujo.neto<0&&mq.flujo.explicacion.includes("La caja bajó"),"bajada de caja sin explicación");
+// sanidad plátano: deshoje baja sigatoka/picudo; moko se explica como erradicación
+let gp=G.newGame(57); const cpl=G.tileAt(gp,8,4); cpl.sigatoka=35; cpl.picudo=20;
+rb2=G.build(gp,8,4,"deshoje"); assert.ok(rb2.ok&&cpl.sigatoka===21&&cpl.picudo===15&&cpl.deshojado===3,"deshoje no bajó sigatoka/picudo");
+cpl.moko=true; const inspM=G.inspectTile(gp,8,4);
+assert.ok(inspM.edu.includes("Moko")&&inspM.edu.includes("erradica"),"mensaje moko ausente");
+// balance legible + parámetros intactos
+const bal=G.balanceEstrategias();
+assert.strictEqual(bal.length,3);
+assert.ok(bal[0].potencial.includes("+35%")&&bal[1].potencial.includes("6.6")&&bal[2].potencial.includes("0,75"));
+assert.strictEqual(G.DATOS.parametros.length,46,"Paso 2 alteró los 46 parámetros");
+console.log("OK v0.3.2 flujo transparente | neto $"+f.neto,"interés $"+f.interes,"explicación:",f.explicacion.slice(0,80)+"…");

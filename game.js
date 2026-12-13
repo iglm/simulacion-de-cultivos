@@ -4,7 +4,7 @@
 const W = 14, H = 10;
 const DATOS = (typeof DATOS_LIBROS!=="undefined")?DATOS_LIBROS:require("./datos.js");
 const P = {}; DATOS.parametros.forEach(p=>P[p.id]=p.valor);
-/* v0.3.1 Paso 1: ritmo, misiones guiadas y mensajes educativos. v0.3.0 terreno/herramientas/capas; v0.2.0 data-driven: valores salen de datos-libros.json (libros de Lucas), no de la cabeza del programador. */
+/* v0.3.2 Paso 2: balance café/plátano/asocio y flujo de caja transparente. v0.3.1 ritmo/misiones/mensajes; v0.3.0 terreno; v0.2.0 data-driven desde datos-libros.json (libros de Lucas). */
 const TOOLS = {
   camino:{name:"Camino",cost:240,icon:"🛣️",color:"#b8a888",desc:"Conecta parcelas: +rendimiento y cosecha más barata."},
   casa:{name:"Casa",cost:2700,icon:"🏠",color:"#e8b04b",desc:"Vivienda: +4 trabajadores disponibles."},
@@ -40,6 +40,11 @@ function ensureProgress(g){
   g.stats=g.stats||{};
   for(const k of ["platanoBuilt","cafeBuilt","culturalActions","sombraProteccion"])g.stats[k]=g.stats[k]||0;
   g.missionsClaimed=Array.isArray(g.missionsClaimed)?g.missionsClaimed:[];
+  // Paso 2: flujo de caja transparente (desglose mensual + acumulados)
+  g.flujo=g.flujo||null;
+  g.flujoAcum=g.flujoAcum||{ingresoCafe:0,ingresoPlatano:0,jornales:0,recoleccion:0,mantenimiento:0,labores:0,abonos:0,interes:0,abonoDeuda:0,construccion:0};
+  g.pendientes=g.pendientes||{labores:0,abonos:0,construccion:0,abonoDeuda:0,creditoRecibido:0};
+  if(Array.isArray(g.tiles))for(const c of g.tiles){c.picudo=c.picudo??2;c.moko=!!c.moko;c.mokoRiesgo=c.mokoRiesgo||0;c.deshojado=c.deshojado||0;}
   return g;
 }
 function setSpeed(g,mode){
@@ -85,6 +90,27 @@ function claimMissions(g){
   }
   return done;
 }
+function balanceEstrategias(){
+  // Comparación legible para el jugador; cifras de los 46 parámetros, sin inventar datos nuevos.
+  return [
+    {id:"cafe",nombre:"☕ Café solo",cuando:"Primera cosecha "+P.cafe_edad_primera_cosecha+" meses, plena "+P.cafe_edad_plena+"; cosechas abr–may y oct–nov",
+     potencial:P.cafe_cargas_ha_ano+" cargas/ha/año (extrapolado, El Agrado); beneficio +35%, bodega evita pérdida y camino adyacente ayuda",
+     riesgo:"Broca, roya, pH/suelo y edad: cafetal adulto se evalúa para zoqueo."},
+    {id:"platano",nombre:"🍌 Plátano",cuando:"Flujo mensual con rampa 9–12 meses (ciclo a primer racimo: "+P.platano_ciclo+")",
+     potencial:P.platano_rendimiento_mono+" t/ha en monocultivo; sostiene caja y jornales mientras madura el café",
+     riesgo:"Clima/riego, sigatoka, picudo y moko: deshoje selectivo deja 8–9 hojas a floración."},
+    {id:"cafeplatano",nombre:"🌿 Asocio café+plátano",cuando:"Ingreso mensual del plátano + café estacional; sombra y materia orgánica",
+     potencial:"Plátano "+P.platano_rendimiento_asocio+" t/ha/ciclo y café al 0,75 fertilizado / 0,72 sin fertilizar del café solo",
+     riesgo:"Penalización del café por competencia: exige nutrición (en especial potasio) y más mano de obra (2 jornales/parcela)."}
+  ];
+}
+function flujoTexto(f){
+  if(!f)return "Aún no cierra un mes: avanza un mes y aquí verás ingresos y egresos separados.";
+  return "Ingresos: café $"+f.ingresoCafe+" + plátano $"+f.ingresoPlatano+" = $"+f.ingresos+
+    " · Egresos del mes: jornales $"+f.jornales+" + recolección $"+f.recoleccion+" + mantenimiento $"+f.mantenimiento+" + interés $"+f.interes+" = $"+f.egresos+
+    " · Ya pagado entre meses: labores $"+f.labores+" + abonos $"+f.abonos+" + construcción $"+f.construccion+" + abono a deuda $"+f.abonoDeuda+
+    " · Neto del mes $"+f.neto+" · Caja $"+f.cajaAntes+" → $"+f.cajaDespues+". "+f.explicacion;
+}
 function educationFor(tool,c,g){
   if(c&&(c.terrain==="quebrada"||c.terrain==="bosque"))return "Quebrada/bosque protector: no se construye; conserva agua, suelo y humedad para la finca.";
   if(tool==="humicos")return "Ácidos húmicos: apoyan raíz y suelo, pero no curan sigatoka; esa se maneja con deshoje selectivo.";
@@ -93,7 +119,8 @@ function educationFor(tool,c,g){
   if(tool==="poda")return "Poda café: abre la planta, baja roya y ordena la estructura sin tumbar el lote.";
   if(tool==="trampa")return "Trampa de broca: suma a la re-recolección; sola no reemplaza cosechar bien y repasar.";
   if(tool==="encalado")return "Encalado: corrige pH ácido según análisis; si ya está en objetivo, encalar a ciegas gasta plata.";
-  if(tool==="platano"||tool==="cafeplatano")return "Plátano/asocio: da flujo más temprano y sombra productiva mientras el café nuevo madura.";
+  if(tool==="platano")return "Plátano solo: flujo mensual desde 9–12 meses; vigila sigatoka, picudo y moko con manejo sanitario.";
+  if(tool==="cafeplatano")return "Asocio: plátano da flujo y sombra, pero el café rinde 0,75 fertilizado / 0,72 sin fertilizar: nutre, sobre todo potasio.";
   if(tool==="cafe")return "Café nuevo: primera cosecha hacia los 18 meses y plena hacia los 36; por eso conviene el plátano puente.";
   if(tool==="sombra")return "Sombra: protege suelo y humedad, y ayuda a moderar roya en café.";
   if(tool==="broca")return "Control broca: actúa al superar el umbral y repasa frutos caídos; la trampa ayuda todo el mes.";
@@ -106,7 +133,7 @@ function inspectTile(g,x,y){
   const c=tileAt(g,x,y);
   let edu="";
   if(c.terrain!=="normal")edu=educationFor(null,c,g);
-  else if(c.type==="platano"||c.type==="cafeplatano")edu=(c.sigatoka>15?"Sigatoka alta: deshoja dejando 8–9 hojas; los húmicos no la curan.":educationFor("platano",c,g));
+  else if(c.type==="platano"||c.type==="cafeplatano")edu=c.moko?"Moko: erradica la mata enferma (demoler) y no muevas material enfermo; el deshoje no lo cura.":((c.picudo||0)>18?"Picudo alto: trampas, material sano y sanidad; revisa el cormo antes de sembrar colinos.":(c.sigatoka>15?"Sigatoka alta: deshoja dejando 8–9 hojas; los húmicos no la curan.":educationFor(c.type,c,g)));
   else if(c.type==="cafe")edu=c.age<P.cafe_edad_primera_cosecha?"Café joven: aún sin cosecha; primera hacia los 18 meses, plena hacia los 36.":(c.age>=P.zoqueo_edad_renovacion?"Cafetal adulto: ya se puede evaluar zoqueo para renovarlo.":"Café en producción: vigila broca/roya y cosecha en abr–may y oct–nov.");
   else if(c.slope>P.pendiente_maxima_siembra)edu=educationFor(null,c,g);
   else edu="Aptitud café "+c.aptCafe+"/100 y plátano "+c.aptPlatano+"/100: siembra donde el terreno ayuda.";
@@ -142,10 +169,10 @@ function newGame(seed){
     const slope=Math.max(3,Math.min(68,Math.round(10+Math.abs(x-6)*4+Math.abs(y-5)*3+r()*24)));
     tiles.push({x,y,type:"vacio",terrain:"normal",altitude,slope,ph:+(4.6+r()*1.4).toFixed(1),moisture:35+Math.round(r()*45),
       aptCafe:aptitudeFor(altitude,slope,"cafe"),aptPlatano:aptitudeFor(altitude,slope,"platano"),trap:false,pruned:0,
-      soil:45+Math.round(r()*35),age:0,health:80,broca:1+Math.round(r()*6),roya:2+Math.round(r()*8),sigatoka:2+Math.round(r()*8),boost:0,fert:0});
+      soil:45+Math.round(r()*35),age:0,health:80,broca:1+Math.round(r()*6),roya:2+Math.round(r()*8),sigatoka:2+Math.round(r()*8),picudo:1+Math.round(r()*5),moko:false,mokoRiesgo:0,deshojado:0,boost:0,fert:0});
   }
   const g={money:25000,debt:0,month:0,year:1,price:Math.round(P.precio_carga_nov2025/1000),rain:120,workers:6,pop:6,
-    cargasTotal:0,ingresosTotal:0,tiles,log:["Bienvenido, alcalde agrónomo. Construye caminos, casas y parcelas."],
+    cargasTotal:0,ingresosTotal:0,flujo:null,flujoAcum:{ingresoCafe:0,ingresoPlatano:0,jornales:0,recoleccion:0,mantenimiento:0,labores:0,abonos:0,interes:0,abonoDeuda:0,construccion:0},pendientes:{labores:0,abonos:0,construccion:0,abonoDeuda:0,creditoRecibido:0},tiles,log:["Bienvenido, alcalde agrónomo. Construye caminos, casas y parcelas."],
     over:null,seed:seed||20261213,harvests:0,speed:"pausa",speedAccum:0,stats:{platanoBuilt:0,cafeBuilt:0,culturalActions:0,sombraProteccion:0},missionsClaimed:[]};
   // arranque jugable: camino central + casa + bodega + 2 parcelas
   const put=(x,y,t,age)=>{const c=tileAt(g,x,y);c.type=t;c.age=age||12;};
@@ -173,7 +200,7 @@ function buildRaw(g,x,y,tool){
     if(g.money<t.cost)return{ok:false,msg:"Sin presupuesto."};
     g.money-=t.cost;
     if(tool==="humicos"){c.soil=Math.min(100,c.soil+6);c.boost=Math.min(20,c.boost+5);} // efecto modesto: evidencia moderada en vivero, cero contra sigatoka (datos)
-    if(tool==="fertilizar"){c.fert=3;c.soil=Math.max(0,c.soil-2);}
+    if(tool==="fertilizar"){c.fert=3;} // nutre el ciclo; no destruye suelo (la materia orgánica la reponen sombra/plátano/húmicos)
     if(tool==="broca")c.broca=Math.max(0,Math.min(c.broca,P.broca_umbral_accion/2));
     if(tool==="roya"){c.roya=Math.max(0,Math.min(c.roya,P.roya_umbral_accion/2));c.sigatoka=Math.max(0,(c.sigatoka||0)-4);}
     if(tool==="zoqueo"){
@@ -186,7 +213,7 @@ function buildRaw(g,x,y,tool){
     }
     if(tool==="deshoje"){
       if(!["platano","cafeplatano"].includes(c.type)){g.money+=t.cost;return{ok:false,msg:"Deshoje solo en plátano/asocio."};}
-      c.sigatoka=Math.max(0,(c.sigatoka||0)-14);c.health=Math.min(100,c.health+8);
+      c.sigatoka=Math.max(0,(c.sigatoka||0)-14);c.picudo=Math.max(0,(c.picudo||0)-5);c.deshojado=3;c.health=Math.min(100,c.health+8);
     }
     if(tool==="trampa"){
       if(!["cafe","cafeplatano"].includes(c.type)){g.money+=t.cost;return{ok:false,msg:"Trampa de broca solo en café/asocio."};}
@@ -201,12 +228,12 @@ function buildRaw(g,x,y,tool){
     return{ok:true,msg:t.name+" aplicado en ("+x+","+y+")."};
   }
   if(c.terrain&&c.terrain!=="normal")return{ok:false,msg:(c.terrain==="quebrada"?"Quebrada":"Bosque protector")+" no construible: se protege el agua y el suelo."};
-  if(tool==="demoler"){ if(c.type==="vacio")return{ok:false,msg:"Ya está vacío."}; c.type="vacio";c.age=0;c.trap=false;c.pruned=0;return{ok:true,msg:"Demolido."}; }
+  if(tool==="demoler"){ if(c.type==="vacio")return{ok:false,msg:"Ya está vacío."}; c.type="vacio";c.age=0;c.trap=false;c.pruned=0;c.moko=false;c.mokoRiesgo=0;c.picudo=0;c.deshojado=0;return{ok:true,msg:"Demolido."}; }
   if(c.type!=="vacio")return{ok:false,msg:"Casilla ocupada por "+c.type+"."};
   if(c.slope>P.pendiente_maxima_siembra&&!["camino","sombra"].includes(tool))return{ok:false,msg:"Pendiente "+c.slope+"% demasiado fuerte para "+t.name+"; deja sombra/protección."};
   let cost=t.cost; if(PARCEL.includes(tool)&&count(g,"vivero")>0)cost=Math.round(cost*0.85);
   if(g.money<cost)return{ok:false,msg:"Sin presupuesto: cuesta $"+cost+". Pide crédito (botón Crédito)."};
-  g.money-=cost; c.type=tool; c.age=0; if(PARCEL.includes(tool)){c.health=85;c.broca=2;c.roya=3;c.sigatoka=3;}
+  g.money-=cost; c.type=tool; c.age=0; if(PARCEL.includes(tool)){c.health=85;c.broca=2;c.roya=3;c.sigatoka=3;c.picudo=2;c.moko=false;c.mokoRiesgo=0;c.deshojado=0;c.fert=0;c.boost=0;}
   g.pop=capacity(g);
   const apt=tool==="platano"?c.aptPlatano:["cafe","cafeplatano"].includes(tool)?c.aptCafe:null;
   return{ok:true,msg:t.name+" construido en ("+x+","+y+") por $"+cost+(apt!==null?" · aptitud "+apt+"/100 · "+c.altitude+" m · pendiente "+c.slope+"%":"")+"."};
@@ -215,7 +242,14 @@ function buildRaw(g,x,y,tool){
 function build(g,x,y,tool){
   ensureProgress(g);
   const c=tileAt(g,x,y);
+  const dineroAntesBuild=g.money;
   const r=buildRaw(g,x,y,tool);
+  if(r.ok&&g.money<dineroAntesBuild){
+    const pagado=dineroAntesBuild-g.money;
+    if(["fertilizar","humicos","encalado"].includes(tool))g.pendientes.abonos+=pagado;
+    else if(ACTIONS.includes(tool))g.pendientes.labores+=pagado;
+    else if(tool!=="demoler")g.pendientes.construccion+=pagado;
+  }
   const edu=educationFor(tool,c,g);
   if(r.ok){
     if(tool==="platano"||tool==="cafeplatano")g.stats.platanoBuilt++;
@@ -233,31 +267,34 @@ function build(g,x,y,tool){
 }
 function loan(g,amount){
   amount=amount||3000; if(g.debt+amount>20000)return{ok:false,msg:"Banco: cupo máximo $20.000 de deuda."};
-  g.debt+=amount; g.money+=amount; return{ok:true,msg:"Crédito +$"+amount+" (interés 1.5%/mes)."};
+  ensureProgress(g); g.debt+=amount; g.money+=amount; g.pendientes.creditoRecibido+=amount; return{ok:true,msg:"Crédito +$"+amount+" (interés 1.5%/mes)."};
 }
 function payDebt(g,amount){
   amount=Math.min(amount||1000,g.debt,g.money); if(amount<=0)return{ok:false,msg:"Nada que abonar."};
-  g.debt-=amount; g.money-=amount; return{ok:true,msg:"Abonaste $"+amount+" a la deuda."};
+  ensureProgress(g); g.debt-=amount; g.money-=amount; g.pendientes.abonoDeuda+=amount; return{ok:true,msg:"Abonaste $"+amount+" a la deuda."};
 }
 function advanceMonth(g){
+  ensureProgress(g);
   if(g.over)return{ok:false,msg:"Partida terminada: "+g.over};
+  const cajaAntes=g.money;
   const r=rnd(g.seed+g.year*100+g.month*7+Math.round(g.money));
   const mesIdx=g.month%12;
   g.rain=Math.max(10,Math.round(LLUVIA_BASE[mesIdx]*(0.6+r()*0.9)));
-  g.price=Math.max(900,Math.round(g.price*(0.92+r()*0.18)));
+  g.price=Math.min(4200,Math.max(900,Math.round(g.price*(0.92+r()*0.18)))); // techo balance: evita explosión de precio
   const cosechaCafe=[3,4,9,10].includes(mesIdx); // abr,may,oct,nov
   const secano=g.rain<80, exceso=g.rain>260;
   const cap=capacity(g), need=laborNeeded(g);
   const laborFactor=need===0?1:Math.min(1,cap/Math.max(1,need));
   const beneficio=count(g,"beneficio")>0, bodega=count(g,"bodega")>0, riegoN=count(g,"riego");
-  let ingresos=0,cargas=0,gastos=0; const eventos=[];
+  let ingresoCafe=0,ingresoPlatano=0,cargas=0,recoleccion=0; const eventos=[];
   for(const c of g.tiles){
     if(c.type!=="vacio")c.age++;
     if(!PARCEL.includes(c.type))continue;
     // suelo y sanidad
     const sombraCerca=g.tiles.some(o=>o.type==="sombra"&&Math.abs(o.x-c.x)+Math.abs(o.y-c.y)<=1);
-    if(c.type==="platano"||c.type==="cafeplatano"||sombraCerca)c.soil=Math.min(100,c.soil+0.6);
-    else c.soil=Math.max(0,c.soil-0.35);
+    if(c.type==="platano"||sombraCerca)c.soil=Math.min(100,c.soil+0.6);
+    else if(c.type==="cafeplatano")c.soil=Math.min(100,c.soil+(c.fert>0?0.6:0.1)); // asocio sin nutrición (potasio) apenas repone suelo
+    else c.soil=Math.max(0,c.soil-(c.fert>0?0.05:0.18)); // café solo agota suelo si no se nutre ni hay sombra
     const humedad=g.rain/200;
     const aguaCerca=g.tiles.some(o=>(o.terrain==="quebrada"||o.terrain==="bosque")&&Math.abs(o.x-c.x)+Math.abs(o.y-c.y)<=1);
     c.moisture=Math.max(5,Math.min(100,Math.round(g.rain/2.6+(aguaCerca?18:0)+(riegoN>0?12:0)-Math.max(0,c.slope-30)*0.35)));
@@ -265,42 +302,75 @@ function advanceMonth(g){
     if(c.pruned>0){c.pruned--;c.roya=Math.max(0,c.roya-0.8);}
     c.roya=Math.max(0,Math.min(60,c.roya+(humedad>1?2.5:-1.5)-(sombraCerca?1:0)+(c.type==="cafe"?1:0)));
     c.broca=Math.max(0,Math.min(40,c.broca+(cosechaCafe?1.2:-0.6)));
-    if(c.type!=="cafe")c.sigatoka=Math.max(0,Math.min(60,(c.sigatoka||3)+(humedad>1?2:-1)));
-    c.health=Math.max(5,Math.min(100,Math.round(40+c.soil*0.4-c.roya*0.6-c.broca*1.2-(c.type!=="cafe"?(c.sigatoka||0)*0.3:0)+c.boost+(c.fert>0?8:0))));
+    if(c.type!=="cafe"){
+      if(c.deshojado>0)c.deshojado--;
+      c.sigatoka=Math.max(0,Math.min(60,(c.sigatoka||3)+(humedad>1?2:-1)-(c.deshojado>0?1.5:0)));
+      c.picudo=Math.max(0,Math.min(50,(c.picudo||2)+(c.deshojado>0?-0.8:0.5)+(secano?0.4:0)));
+      // moko: riesgo solo con sanidad muy mala y humedad alta; manejo = erradicar, no deshojar
+      if(!c.moko&&c.sigatoka>35&&c.picudo>25&&c.moisture>80){c.mokoRiesgo=(c.mokoRiesgo||0)+1;if(c.mokoRiesgo>=3){c.moko=true;eventos.push("⚠️ Moko en parcela ("+c.x+","+c.y+"): erradica esa mata (demoler) y no muevas material enfermo.");}}
+      else if(c.mokoRiesgo>0)c.mokoRiesgo--;
+    }
+    c.health=Math.max(5,Math.min(100,Math.round(40+c.soil*0.4-c.roya*0.6-c.broca*1.2-(c.type!=="cafe"?(c.sigatoka||0)*0.3+(c.picudo||0)*0.25+(c.moko?25:0):0)+c.boost+(c.fert>0?8:0))));
     if(c.fert>0)c.fert--; if(c.boost>0)c.boost=Math.max(0,c.boost-2);
     const aptitud=(c.type==="platano"?c.aptPlatano:c.aptCafe)/100;
     const phFactor=Math.max(0.55,1-Math.abs((c.ph??5.2)-P.ph_objetivo_cafe)*0.18);
     const humedadFactor=c.moisture<30?0.72:c.moisture>90?0.88:1;
-    const base=(c.soil/60)*(c.health/80)*laborFactor*(nearRoad(g,c)?1.1:0.85)*(0.7+0.3*aptitud)*phFactor*humedadFactor;
+    const base=Math.min(1.12,c.soil/60)*Math.min(1.1,c.health/80)*laborFactor*(nearRoad(g,c)?1.1:0.85)*(0.7+0.3*aptitud)*phFactor*humedadFactor;
     // plátano: t/ha de los libros x 0,1 ha / 12 meses, precio balance $1,2/kg (dinero juego = miles COP)
     if(c.age>=9&&(c.type==="platano"||c.type==="cafeplatano")){
-      const tHa=c.type==="platano"?P.platano_rendimiento_mono:4.7; // asocio 4,5-4,9 t/ha/ciclo La Catalina
-      let ing=tHa*1000*P.parcela_ha/12*1.2*base*(secano&&riegoN===0?0.55:1); ingresos+=ing;
+      const tHa=c.type==="platano"?P.platano_rendimiento_mono:4.7; // mono 6,6 t/ha; asocio 4,5-4,9 t/ha/ciclo La Catalina
+      const rampaPlatano=Math.min(1,(c.age-8)/4); // 9 meses 25% → 12 meses 100%
+      const sanitarioPlatano=Math.max(0.3,1-(c.sigatoka||0)/160-(c.picudo||0)/220-(c.moko?0.55:0));
+      let ing=tHa*1000*P.parcela_ha/12*1.9*base // precio plátano balance de juego $1,9/kg (miles COP)*rampaPlatano*sanitarioPlatano*(secano&&riegoN===0?0.55:1);
+      ingresoPlatano+=ing;
     }
     // café: cargas/ha/año de El Agrado x 0,1 ha, repartidas en 4 meses de cosecha; edad 18-36 rampa
     const edadFactor=c.age<P.cafe_edad_primera_cosecha?0:Math.min(1,0.35+0.65*(c.age-P.cafe_edad_primera_cosecha)/(P.cafe_edad_plena-P.cafe_edad_primera_cosecha));
     if(edadFactor>0&&cosechaCafe&&(c.type==="cafe"||c.type==="cafeplatano")){
-      let cg=P.cafe_cargas_ha_ano*P.parcela_ha/4*edadFactor*base*(secano&&riegoN===0?0.6:1)*(exceso?0.85:1);
+      const sanitarioCafe=Math.max(0.45,1-c.broca/220-c.roya/280); // broca/roya castigan cosecha además de salud
+      let cg=P.cafe_cargas_ha_ano*P.parcela_ha/4*edadFactor*base*sanitarioCafe*(secano&&riegoN===0?0.6:1)*(exceso?0.85:1);
       if(c.type==="cafeplatano")cg*=(c.fert>0?0.75:0.72); // -25% fertilizado / -28% sin fertilizar, La Catalina
-      if(!bodega)cg*=0.9;
+      if(!bodega)cg*=0.9; // sin bodega: 10% pérdida poscosecha (balance)
       cargas+=cg;
-      ingresos+=cg*g.price*(beneficio?1.2:1); // precio carga real escalado /1000
-      gastos+=cg*P.factor_cereza_pergamino*P.carga_kg*(P.destajo_cereza/1000); // destajo $822/kg cereza escalado
+      ingresoCafe+=cg*g.price*(beneficio?1.35:1); // beneficio +35% valor; precio carga real escalado /1000
+      recoleccion+=cg*P.factor_cereza_pergamino*P.carga_kg*(P.destajo_cereza/1000); // destajo $822/kg cereza escalado
     }
   }
   if(cargas>0){g.harvests++;g.cargasTotal+=cargas;}
-  // gastos: mano de obra, mantenimiento, interés
-  gastos+=need*38 + count(g,"camino")*4 + count(g,"beneficio")*120 + count(g,"bodega")*40 + count(g,"vivero")*50;
-  const interes=Math.round(g.debt*0.015); gastos+=interes;
-  ingresos=Math.round(ingresos); gastos=Math.round(gastos);
-  g.money+=ingresos-gastos; g.ingresosTotal+=ingresos; g.pop=cap; g.workers=Math.min(cap,need);
+  // Paso 2: flujo de caja transparente, cada rubro separado
+  const jornales=need*38;
+  const mantenimiento=count(g,"camino")*4 + count(g,"beneficio")*120 + count(g,"bodega")*40 + count(g,"vivero")*50;
+  const interes=Math.round(g.debt*(P.interes_credito/100)); // 1,5%/mes, parámetro balance de juego
+  ingresoCafe=Math.round(ingresoCafe); ingresoPlatano=Math.round(ingresoPlatano);
+  recoleccion=Math.round(recoleccion);
+  const ingresos=ingresoCafe+ingresoPlatano;
+  const egresos=jornales+recoleccion+mantenimiento+interes;
+  const gastos=egresos;
+  g.money+=ingresos-egresos; g.ingresosTotal+=ingresos; g.pop=cap; g.workers=Math.min(cap,need);
+  const pend={...g.pendientes};
+  const neto=ingresos-egresos;
+  let explicacion;
+  if(neto>=0)explicacion="La caja subió este mes: los ingresos cubrieron jornales, recolección, mantenimiento e interés.";
+  else{
+    const rubros=[["jornales",jornales],["recolección",recoleccion],["mantenimiento",mantenimiento],["interés del crédito",interes]].sort((a,b)=>b[1]-a[1]);
+    explicacion="La caja bajó sobre todo por "+rubros[0][0]+" ($"+rubros[0][1]+")"+
+      (ingresoCafe===0&&!cosechaCafe?"; este mes no hay cosecha de café (abr–may y oct–nov), el plátano es el puente de caja.":"; revisa si el ingreso de café/plátano alcanza para ese gasto fijo.");
+    if(pend.labores+pend.abonos+pend.construccion>0)explicacion+=" Además ya pagaste labores/abonos/construcción entre meses (ver desglose).";
+  }
+  g.flujo={mes:MESES[mesIdx],ano:g.year,ingresoCafe,ingresoPlatano,ingresos,jornales,recoleccion,mantenimiento,interes,
+    labores:pend.labores,abonos:pend.abonos,construccion:pend.construccion,abonoDeuda:pend.abonoDeuda,creditoRecibido:pend.creditoRecibido,
+    egresos,neto,cajaAntes,cajaDespues:g.money,deuda:g.debt,cargas:+cargas.toFixed(2),explicacion};
+  for(const k of Object.keys(g.flujoAcum))if(Number.isFinite(g.flujo[k]))g.flujoAcum[k]+=g.flujo[k];
+  g.pendientes={labores:0,abonos:0,construccion:0,abonoDeuda:0,creditoRecibido:0};
   if(secano)eventos.push("Mes seco ("+g.rain+" mm): sin riego, el rendimiento cae.");
   if(exceso)eventos.push("Exceso de lluvia ("+g.rain+" mm): presión de roya.");
   if(cosechaCafe&&cargas>0)eventos.push("Cosecha de café: "+cargas.toFixed(1)+" cargas vendidas.");
   if(laborFactor<1)eventos.push("Falta mano de obra: construye casas ("+need+" jornales vs "+cap+" disponibles).");
   if(interes>0)eventos.push("Interés del crédito: $"+interes+".");
   const resumen=MESES[mesIdx]+" año "+g.year+": lluvia "+g.rain+" mm, precio café $"+g.price+
-    ", ingresos $"+ingresos+", gastos $"+gastos+", caja $"+g.money+", deuda $"+g.debt+".";
+    ", ingresos café $"+ingresoCafe+" + plátano $"+ingresoPlatano+", egresos $"+egresos+
+    " (jornales $"+jornales+", recolección $"+recoleccion+", mantenimiento $"+mantenimiento+", interés $"+interes+")"+
+    ", neto $"+neto+", caja $"+g.money+", deuda $"+g.debt+". "+explicacion;
   g.log.unshift(resumen); eventos.forEach(e=>g.log.unshift("• "+e));
   g.log=g.log.slice(0,30);
   g.month++; if(g.month%12===0)g.year++;
@@ -311,7 +381,7 @@ function advanceMonth(g){
   else if(g.year>6){g.over=(g.money>0&&g.cargasTotal>=30)?"victoria: fin del mandato con finca viable.":"derrota: fin del mandato sin cumplir metas.";}
   claimMissions(g);
   if(g.over)g.log.unshift("🏁 "+g.over);
-  return{ok:true,msg:resumen,ingresos,gastos,cargas,eventos};
+  return{ok:true,msg:resumen,ingresos,ingresoCafe,ingresoPlatano,gastos,egresos,cargas,eventos,flujo:g.flujo};
 }
 function avgSoil(g){const p=g.tiles.filter(c=>PARCEL.includes(c.type));return p.length?Math.round(p.reduce((s,c)=>s+c.soil,0)/p.length):0;}
 function objectives(g){
@@ -323,7 +393,7 @@ function objectives(g){
   ];
 }
 if(typeof module!=="undefined"&&module.exports){
-  module.exports={W,H,TOOLS,DATOS,P,LAYERS,newGame,normalizeGame,build,advanceMonth,loan,payDebt,objectives,avgSoil,count,capacity,laborNeeded,tileAt,aptitudeFor,layerValue,cycleLayer,SPEED_MODES,MONTH_MS,setSpeed,cycleSpeed,tickTime,guidedMissions,claimMissions,educationFor,inspectTile,ensureProgress};
+  module.exports={W,H,TOOLS,DATOS,P,LAYERS,newGame,normalizeGame,build,advanceMonth,loan,payDebt,objectives,avgSoil,count,capacity,laborNeeded,tileAt,aptitudeFor,layerValue,cycleLayer,SPEED_MODES,MONTH_MS,setSpeed,cycleSpeed,tickTime,guidedMissions,claimMissions,educationFor,inspectTile,ensureProgress,balanceEstrategias,flujoTexto};
 }
 /* ---------- capa navegador / Xbox ---------- */
 if(typeof document!=="undefined"){
@@ -378,6 +448,10 @@ if(typeof document!=="undefined"){
     $("tileinfo").textContent="Cursor ("+cursor.x+","+cursor.y+"): "+(c.terrain!=="normal"?c.terrain:c.type)+" · "+c.altitude+" m · pendiente "+c.slope+"% · pH "+c.ph+" · humedad "+Math.round(c.moisture)+" · aptitud café "+c.aptCafe+" / plátano "+c.aptPlatano+" · suelo "+Math.round(c.soil)+" · salud "+c.health+" · broca "+(+c.broca).toFixed(1)+"% · roya "+(+c.roya).toFixed(1)+"% · sigatoka "+(+(c.sigatoka||0)).toFixed(1)+"%"+" · edad "+c.age+" meses"+(c.trap?" · trampa instalada":"");
     $("log").innerHTML=g.log.slice(0,8).map(l=>"<div>"+l+"</div>").join("");
     const eduEl=$("edu"); if(eduEl)eduEl.textContent="💡 "+inspectTile(g,cursor.x,cursor.y).edu;
+    const flujoEl=$("flujo"); if(flujoEl)flujoEl.innerHTML="<strong>💸 Flujo de caja del último mes</strong><br>"+flujoTexto(g.flujo)+
+      "<br><small>Acumulado: café $"+g.flujoAcum.ingresoCafe+" · plátano $"+g.flujoAcum.ingresoPlatano+" · jornales $"+g.flujoAcum.jornales+" · recolección $"+g.flujoAcum.recoleccion+" · interés $"+g.flujoAcum.interes+"</small>";
+    const estEl=$("estrategia"); if(estEl&&!estEl.dataset.done){estEl.dataset.done="1";
+      estEl.innerHTML="<strong>⚖️ Café solo vs plátano vs asocio</strong><br>"+balanceEstrategias().map(e=>"<b>"+e.nombre+"</b>: "+e.cuando+". "+e.potencial+". <i>"+e.riesgo+"</i>").join("<br>");}
     if(msg)$("msg").textContent=msg;
     document.querySelectorAll("[data-tool]").forEach(b=>{
       b.classList.toggle("sel",b.dataset.tool===tool);
@@ -401,7 +475,7 @@ if(typeof document!=="undefined"){
   $("btn-zoom-in").onclick=()=>{zoom=Math.min(1.8,+(zoom+0.2).toFixed(1));render("Zoom "+zoom+"×");};
   $("btn-zoom-out").onclick=()=>{zoom=Math.max(1,+(zoom-0.2).toFixed(1));render("Zoom "+zoom+"×");};
   const panelDatos=$("datos-libros");
-  if(panelDatos)panelDatos.innerHTML="<strong>📚 Datos de tus libros (v0.3.1)</strong><br>"+DATOS.parametros.map(p=>
+  if(panelDatos)panelDatos.innerHTML="<strong>📚 Datos de tus libros (v0.3.2)</strong><br>"+DATOS.parametros.map(p=>
     "• <b>"+p.id+"</b>: "+p.valor+" "+p.unidad+" <i>["+p.etiqueta+"]</i><br><small>"+p.fuente+" — "+p.uso_en_juego+"</small>").join("<br>");
   const btnDatos=$("btn-datos"); if(btnDatos)btnDatos.onclick=()=>{const d=$("panel-datos");d.hidden=!d.hidden;};
   $("btn-loan").onclick=()=>act(()=>loan(g));
@@ -467,7 +541,7 @@ if(typeof document!=="undefined"){
     }
     requestAnimationFrame(pollPad);
   }
-  if(typeof window!=="undefined")window.__game={get state(){return g;},buildAt:(x,y,t)=>{cursor={x,y};tool=t;return buildHere();},
+  if(typeof window!=="undefined")window.__game={get state(){return g;},balanceEstrategias,flujoTexto:()=>flujoTexto(g.flujo),buildAt:(x,y,t)=>{cursor={x,y};tool=t;return buildHere();},
     advanceMonth:nextMonth,loan:()=>act(()=>loan(g)),render,tools:TOOLS,setSpeed:applySpeed,guidedMissions:()=>guidedMissions(g),inspectTile:(x,y)=>inspectTile(g,x,y)};
   if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
   render("⏸ En pausa. Misión 1: llega a 3 parcelas con plátano/asocio. Mando: A construye, X mes, Menu velocidad, LB/RB herramienta.");

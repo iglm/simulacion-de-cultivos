@@ -43,13 +43,29 @@ extrapolado / balance de juego) en `datos-libros.json`.
   de ritmo (pausa=0, 1x=1, 2x=2 meses por intervalo), misiones cumplidas con
   bono único y mensajes presentes/breves; 46 parámetros intactos; CI verde.
 
+## v0.3.2 — Paso 2: balance y flujo de caja (hecha, 2026-12-13)
+
+- Balance claro café solo (rampa 18–36, cosechas abr–may/oct–nov, beneficio
+  +35 %, bodega/camino, broca/roya/pH/edad-zoqueo) vs plátano (flujo mensual
+  rampa 9–12 meses, 6,6 t/ha mono y 4,5–4,9 asocio, clima/riego, deshoje
+  8–9 hojas, sigatoka/picudo/moko) vs asocio (ingreso mensual + sombra/materia
+  orgánica, café 0,75 fertilizado / 0,72 sin fertilizar, más nutrición y mano
+  de obra). Panel comparativo en pantalla.
+- Flujo de caja mensual transparente: ingresos café/plátano vs jornales,
+  recolección, mantenimiento, interés 1,5 %/mes y lo pagado entre meses
+  (labores, abonos, construcción, abono a deuda), con acumulado y explicación
+  breve cuando la caja baja. Victoria/derrota 72 meses sin cambios.
+- **Aceptación verificada:** `node test_juego.js` en verde con estrategias
+  automatizadas 72 meses, penalización/beneficio en cosecha controlada y
+  desglose que suma por rubros; 46 parámetros intactos; captura Paso 2; CI verde.
+
 ## v0.4.0 — Economía y mercado
 
 - Precio de carga con serie histórica y eventos de mercado (helada en Brasil,
   dólar, prima de calidad); venta en pergamino o cereza con factor real.
 - Costos por labor con jornales de los libros; transporte según distancia y
   estado del camino; cooperativa que paga mejor con beneficio y calidad.
-- Crédito con plazos, abonos y refinanciación; flujo de caja mensual visible.
+- Crédito con plazos y refinanciación (flujo de caja mensual visible ya en v0.3.2).
 - **Aceptación:** balance probado con 3 estrategias automatizadas (café solo,
   asocio, plátano primero) que terminan en victoria o derrota explicable;
   ningún precio/costo sin fuente o etiqueta de balance; CI verde.
