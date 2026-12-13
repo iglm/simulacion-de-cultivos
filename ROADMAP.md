@@ -77,7 +77,23 @@ extrapolado / balance de juego) en `datos-libros.json`.
   de diagnóstico, restricciones, evolución diferenciada y capa sanidad;
   46 parámetros intactos; captura Paso 3; CI verde.
 
-## v0.4.0 — Economía y mercado
+## v0.4.0 — Salto de escala y simulación (hecha, 2026-12-13)
+
+- Arranque acotado **0,08 ha ≈ 400 árboles**; compra de casillas 0,1 ha,
+  hectárea con descuento y auto-compra al construir en tierra no propia.
+- Clima sol/lluvia con fases **El Niño** seco/cálido (plátano sensible sin
+  riego) y **La Niña** lluviosa (roya/sigatoka y erosión en laderas).
+- Altitud m s. n. m. por lote con efecto real: café óptimo 1200–1800,
+  plátano 0–1600, parámetros etiquetados en `datos-libros.json` (54 total).
+- Vivero con inventario/calidad de colinos y lotes por edades
+  joven/levante/producción/adulto con nutrición y sanidad propias.
+- Vista isométrica más 3D: relieve por altitud, volumen de plantas por
+  edad/cultivo, edificios con volumen, lluvia/sol; lógica pura separada.
+- **Aceptación verificada:** `node test_juego.js` en verde con pruebas de
+  tierra/hectárea, ENSO, altitud, vivero/edades y presencia de vista 3D;
+  captura Paso 4; CI verde.
+
+## v0.5.0 — Economía y mercado
 
 - Precio de carga con serie histórica y eventos de mercado (helada en Brasil,
   dólar, prima de calidad); venta en pergamino o cereza con factor real.
@@ -88,7 +104,7 @@ extrapolado / balance de juego) en `datos-libros.json`.
   asocio, plátano primero) que terminan en victoria o derrota explicable;
   ningún precio/costo sin fuente o etiqueta de balance; CI verde.
 
-## v0.5.0 — Clima y plagas vivas
+## v0.6.0 — Clima y plagas vivas
 
 - Clima por meses con sequía/lluvia extrema y pronóstico de 3 meses.
 - Broca, roya, sigatoka, moko y picudo con dinámica poblacional, umbrales de
@@ -98,7 +114,7 @@ extrapolado / balance de juego) en `datos-libros.json`.
   manejo, baja con manejo correcto, húmicos no curan sigatoka); eventos con
   semilla reproducible; CI verde.
 
-## v0.6.0 — Xbox / MSIX de verdad
+## v0.7.0 — Xbox / MSIX de verdad
 
 - PWA empaquetada a MSIX con identidad exacta de Partner Center; iconos,
   capturas y ficha en español; foco de mando auditado pantalla por pantalla.

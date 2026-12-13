@@ -115,7 +115,7 @@ let ms=G.guidedMissions(gm);
 assert.strictEqual(ms.length,5);
 assert.ok(ms.some(m=>m.id==="platano-temprano")&&ms.some(m=>m.id==="manejo-cultural")&&ms.some(m=>m.id==="proteger-agua")&&ms.some(m=>m.id==="mandato"&&m.goal===72));
 assert.ok(!ms.find(m=>m.id==="platano-temprano").done,"misión plátano no debe venir cumplida");
-const libreP=gm.tiles.find(c=>c.type==="vacio"&&c.terrain==="normal"&&c.slope<=55);
+const libreP=gm.tiles.find(c=>c.owned&&c.type==="vacio"&&c.terrain==="normal"&&c.slope<=55);
 const dineroAntes=gm.money; rr=G.build(gm,libreP.x,libreP.y,"platano"); assert.ok(rr.ok,rr.msg);
 ms=G.guidedMissions(gm);
 assert.ok(ms.find(m=>m.id==="platano-temprano").done,"misión plátano temprano no se cumplió");
@@ -147,7 +147,7 @@ for(const t of ["humicos","deshoje","zoqueo","poda","trampa","encalado","cafe","
   assert.ok(e&&e.length<=220&&!e.includes("\n\n"),"mensaje educativo largo/ausente: "+t);
 }
 // parámetros intactos tras Paso 1
-assert.strictEqual(G.DATOS.parametros.length,46,"Paso 1 alteró los 46 parámetros");
+assert.strictEqual(G.DATOS.parametros.length,54,"Paso 1 alteró los 54 parámetros");
 console.log("OK v0.3.1 mensajes educativos | húmicos, deshoje, zoqueo, quebrada e inspección");
 
 // --- v0.3.2 Paso 2: balance café solo vs plátano vs asocio + flujo transparente ---
@@ -221,7 +221,7 @@ console.log("OK v0.3.2 penalización/beneficio | asocio fert",+(asoF.m.cargas/so
 let gf=G.newGame(55); G.loan(gf,10000);
 let rb2=G.build(gf,8,4,"deshoje"); assert.ok(rb2.ok,rb2.msg);      // labor $140
 rb2=G.build(gf,6,4,"fertilizar"); assert.ok(rb2.ok,rb2.msg);       // abono $300
-const libreF=gf.tiles.find(c=>c.type==="vacio"&&c.terrain==="normal"&&c.slope<=55);
+const libreF=gf.tiles.find(c=>c.owned&&c.type==="vacio"&&c.terrain==="normal"&&c.slope<=55);
 rb2=G.build(gf,libreF.x,libreF.y,"sombra"); assert.ok(rb2.ok,rb2.msg); // construcción $750
 rb2=G.payDebt(gf,1000); assert.ok(rb2.ok,rb2.msg);
 const cajaAntesMes=gf.money;
@@ -253,7 +253,7 @@ assert.ok(inspM.edu.includes("Moko")&&inspM.edu.includes("erradica"),"mensaje mo
 const bal=G.balanceEstrategias();
 assert.strictEqual(bal.length,3);
 assert.ok(bal[0].potencial.includes("+35%")&&bal[1].potencial.includes("6.6")&&bal[2].potencial.includes("0,75"));
-assert.strictEqual(G.DATOS.parametros.length,46,"Paso 2 alteró los 46 parámetros");
+assert.strictEqual(G.DATOS.parametros.length,54,"Paso 2 alteró los 54 parámetros");
 console.log("OK v0.3.2 flujo transparente | neto $"+f.neto,"interés $"+f.interes,"explicación:",f.explicacion.slice(0,80)+"…");
 
 // --- v0.3.3 Paso 3: manejo integrado sanitario sin soluciones mágicas ---
@@ -345,6 +345,92 @@ assert.ok(sana>enferma&&enferma<60,"capa sanidad no refleja broca/roya");
 const pcapa=G.tileAt(gcapa,8,4); pcapa.sigatoka=0; pcapa.picudo=0; pcapa.moko=false; pcapa.hojas=9;
 const psana=G.layerValue(gcapa,pcapa,"sanidad");
 pcapa.moko=true; assert.ok(G.layerValue(gcapa,pcapa,"sanidad")<psana-30,"capa sanidad no castiga moko");
-assert.strictEqual(G.DATOS.parametros.length,46,"Paso 3 alteró los 46 parámetros");
+assert.strictEqual(G.DATOS.parametros.length,54,"Paso 3 alteró los 54 parámetros");
 console.log("OK v0.3.3 evolución/capa sanidad | roya húmeda",sinManejo.roya,"con manejo",conSombraPoda.roya,
   "| broca sin/con trampa",sinManejo.broca,conSombraPoda.broca,"| capa sana/enferma",sana,enferma);
+
+// --- v0.4.0 salto escala: tierra, clima ENSO, altitud, vivero/edades, 3D ---
+let gtierra=G.newGame(401);
+assert.strictEqual(gtierra.areaInicialHa,0.08); assert.strictEqual(G.ownedAreaHa(gtierra),0.08);
+assert.strictEqual(G.treeCapacity(gtierra),400,"0,08 ha x 5000 café/ha deben ser 400 árboles");
+assert.strictEqual(gtierra.vivero.cafe,400,"vivero inicial debe traer 400 colinos de café");
+const noPropia=gtierra.tiles.find(c=>!c.owned&&c.terrain==="normal"&&c.type==="vacio"&&c.slope<=55);
+const precio=G.landPrice(gtierra,noPropia); const dineroT=gtierra.money;
+rr=G.buyLand(gtierra,noPropia.x,noPropia.y);
+assert.ok(rr.ok&&noPropia.owned&&gtierra.money===dineroT-precio,"compra de casilla 0,1 ha falló");
+assert.strictEqual(G.ownedAreaHa(gtierra),0.18); assert.strictEqual(G.treeCapacity(gtierra),900);
+rr=G.buyLand(gtierra,noPropia.x,noPropia.y); assert.ok(!rr.ok,"recomprar tierra propia debe rechazarse");
+const quebradaT=gtierra.tiles.find(c=>c.terrain==="quebrada");
+rr=G.buyLand(gtierra,quebradaT.x,quebradaT.y); assert.ok(!rr.ok,"quebrada no debe comprarse para construir");
+// construir en tierra no propia la compra primero
+let gauto=G.newGame(402); const destino=gauto.tiles.find(c=>!c.owned&&c.terrain==="normal"&&c.type==="vacio"&&c.slope<=55);
+rr=G.build(gauto,destino.x,destino.y,"platano");
+assert.ok(rr.ok&&destino.owned&&destino.type==="platano"&&rr.msg.includes("Tierra comprada"),"construir fuera no compró la tierra");
+assert.ok(G.ownedAreaHa(gauto)>0.08);
+// comprar hectárea con descuento y capacidad
+let gha=G.newGame(403); gha.money=100000;
+rr=G.buyHectare(gha);
+assert.ok(rr.ok&&rr.compradas===10&&rr.ha===1,"comprar hectárea no compró 10 casillas: "+JSON.stringify(rr));
+assert.strictEqual(G.ownedAreaHa(gha),1.08); assert.strictEqual(G.treeCapacity(gha),5400);
+let gpobre=G.newGame(404); gpobre.money=10;
+rr=G.buyHectare(gpobre); assert.ok(!rr.ok&&G.ownedAreaHa(gpobre)===0.08,"sin plata no debe comprar hectárea");
+console.log("OK v0.4.0 tierra | arranque 0,08 ha/400 árboles, casilla 0,1 ha, hectárea y auto-compra al construir");
+// clima Niño/Niña: misma semilla/mes, lluvia y efectos opuestos
+function climaForzado(fase){
+  const g=G.newGame(405); g.month=9; g.clima={fase,meses:99,ciclo:0};
+  const plat=G.tileAt(g,8,4); plat.age=14; plat.sigatoka=10;
+  const cafe=G.tileAt(g,6,4); cafe.roya=10;
+  const m=G.advanceMonth(g); return {g,m,plat,cafe};
+}
+const nino=climaForzado("nino"), nina=climaForzado("nina"), neutro=climaForzado("neutro");
+assert.ok(nino.g.rain<neutro.g.rain&&nina.g.rain>neutro.g.rain,"ENSO no cambió lluvia: "+[nino.g.rain,neutro.g.rain,nina.g.rain]);
+assert.strictEqual(nino.g.climaActual.tempDelta,1.5);
+assert.ok(nina.cafe.roya>=neutro.cafe.roya,"La Niña no presionó roya");
+assert.ok(nina.plat.sigatoka>=neutro.plat.sigatoka,"La Niña no presionó sigatoka");
+assert.ok(nino.m.eventos.some(e=>e.includes("El Niño"))&&nina.m.eventos.some(e=>e.includes("La Niña")),"eventos ENSO ausentes");
+// ladera en Niña erosiona
+let gladera=G.newGame(406); gladera.month=9; gladera.clima={fase:"nina",meses:99,ciclo:0};
+const cl=G.tileAt(gladera,6,4); cl.slope=60; const sueloAntes=cl.soil;
+G.advanceMonth(gladera); assert.ok(cl.soil<sueloAntes,"La Niña no erosionó ladera");
+console.log("OK v0.4.0 clima ENSO | lluvia Niño/neutro/Niña",nino.g.rain,neutro.g.rain,nina.g.rain);
+// altitud con efecto real por cultivo
+assert.strictEqual(G.altitudeFactor(1500,"cafe"),1); assert.ok(G.altitudeFactor(2200,"cafe")<0.75);
+assert.strictEqual(G.altitudeFactor(1200,"platano"),1); assert.ok(G.altitudeFactor(2000,"platano")<0.75);
+function cosechaAltitud(altCafe,altPlatano){
+  const g=G.newGame(407); g.month=3; g.clima={fase:"neutro",meses:99,ciclo:0};
+  for(const c of g.tiles)if(["cafe","platano","cafeplatano"].includes(c.type))c.type="vacio";
+  const cafe=G.tileAt(g,6,4); Object.assign(cafe,{type:"cafe",age:36,altitude:altCafe,aptCafe:G.aptitudeFor(altCafe,cafe.slope,"cafe"),soil:70,health:85,ph:5.5,broca:0,roya:0});
+  const plat=G.tileAt(g,8,4); Object.assign(plat,{type:"platano",age:14,altitude:altPlatano,aptPlatano:G.aptitudeFor(altPlatano,plat.slope,"platano"),soil:70,health:85,ph:5.5,sigatoka:0,picudo:0,hojas:9});
+  return G.advanceMonth(g);
+}
+const altOptima=cosechaAltitud(1500,1200), altMala=cosechaAltitud(2200,2000);
+assert.ok(altOptima.cargas>altMala.cargas,"altitud no afectó café");
+assert.ok(altOptima.ingresoPlatano>altMala.ingresoPlatano,"altitud no afectó plátano");
+console.log("OK v0.4.0 altitud | cargas óptima/mala",altOptima.cargas.toFixed(2),altMala.cargas.toFixed(2),
+  "plátano $",altOptima.ingresoPlatano,altMala.ingresoPlatano);
+// vivero produce y la siembra consume material; lotes por edades
+let gviv=G.newGame(408);
+const libreViv=gviv.tiles.find(c=>c.owned&&c.type==="vacio"&&c.terrain==="normal"&&c.slope<=55);
+rr=G.build(gviv,libreViv.x,libreViv.y,"vivero"); assert.ok(rr.ok,rr.msg);
+const stockAntes={...gviv.vivero}; G.advanceMonth(gviv);
+assert.ok(gviv.vivero.cafe>stockAntes.cafe&&gviv.vivero.platano>stockAntes.platano,"vivero no produjo material");
+let gsiembra=G.newGame(409); const libreS=gsiembra.tiles.find(c=>c.owned&&c.type==="vacio"&&c.terrain==="normal"&&c.slope<=55);
+rr=G.build(gsiembra,libreS.x,libreS.y,"cafe");
+assert.ok(rr.ok&&gsiembra.vivero.cafe===0&&libreS.materialPropio===80&&libreS.etapa==="joven","siembra no consumió 400 colinos del vivero");
+assert.strictEqual(G.stageForAge({type:"cafe",age:6}),"joven");
+assert.strictEqual(G.stageForAge({type:"cafe",age:24}),"levante");
+assert.strictEqual(G.stageForAge({type:"cafe",age:48}),"producción");
+assert.strictEqual(G.stageForAge({type:"cafe",age:72}),"adulto");
+assert.strictEqual(G.stageForAge({type:"platano",age:10}),"levante");
+assert.strictEqual(G.stageForAge({type:"platano",age:14}),"producción");
+let gedades=G.newGame(410);
+[[6,4,6],[7,4,24],[8,4,14]].forEach(([x,y,age])=>{G.tileAt(gedades,x,y).age=age;});
+G.advanceMonth(gedades);
+assert.ok(gedades.tiles.filter(c=>["cafe","platano","cafeplatano"].includes(c.type)).every(c=>c.etapa&&Number.isFinite(c.nutricion)),"lotes sin etapa/nutrición propia");
+// vista 3D separada de lógica pura: relieve iso, volumen y lluvia/sol en capa navegador
+const fuente=require("fs").readFileSync(__dirname+"/game.js","utf8");
+assert.ok(fuente.includes("function iso(c)")&&fuente.includes("function drawPlant")&&fuente.includes("g.rain>110")&&fuente.includes("climaActual.sol"),"vista 3D/lluvia-sol ausente");
+assert.strictEqual(G.DATOS.parametros.length,54,"v0.4.0 parámetros etiquetados deben ser 54");
+for(const id of ["area_inicial_ha","precio_tierra_ha","clima_nino","clima_nina","altitud_efecto_cafe","altitud_efecto_platano","vivero_material","lotes_edades"])
+  assert.ok(G.DATOS.parametros.some(p=>p.id===id&&p.fuente&&p.etiqueta),"parámetro nuevo sin etiqueta: "+id);
+console.log("OK v0.4.0 vivero/edades/3D | stock, etapas joven-levante-producción-adulto, relieve iso y lluvia/sol");

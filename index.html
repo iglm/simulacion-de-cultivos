@@ -37,7 +37,7 @@
 </head>
 <body>
 <h1>🌿 Simulación de Cultivos</h1>
-<div class="autor">Un Cities: Skylines de agronomía cafetera · Autor: <strong>Lucas Mateo Tabares Franco</strong> · v0.3.3 Paso 3: manejo integrado sanitario sin soluciones mágicas (broca 5%, roya 10%, sigatoka 8–9 hojas, moko se erradica), con datos de tus libros para Xbox / PC / celular</div>
+<div class="autor">Un Cities: Skylines de agronomía cafetera · Autor: <strong>Lucas Mateo Tabares Franco</strong> · v0.4.0 salto de escala: arranque 0,08 ha ≈ 400 árboles, compra de tierra/hectáreas, clima El Niño/La Niña, altitud por cultivo, vivero y lotes por edades, vista 3D con relieve y lluvia/sol</div>
 <div id="hud" aria-live="polite"></div>
 <div class="layout">
   <main>
@@ -47,6 +47,7 @@
     <div class="acciones">
       <button id="btn-month">📅 Avanzar mes (X / Espacio)</button>
       <button data-speed="pausa">⏸ Pausa (P)</button><button data-speed="1x">▶ 1x (1)</button><button data-speed="2x">⏩ 2x (2)</button>
+      <button id="btn-hectarea">🧭 Comprar hectárea</button>
       <button id="btn-loan">🏦 Crédito +$3.000</button>
       <button id="btn-pay">💵 Abonar deuda $1.000</button>
       <button id="btn-datos">📚 Datos de tus libros</button>
@@ -59,6 +60,7 @@
     <div class="panel"><div id="msg"></div><div id="edu"></div><div id="tileinfo"></div></div>
     <div class="panel"><strong>🧭 Minimapa</strong><br><canvas id="minimap" width="280" height="200" aria-label="Minimapa"></canvas><div id="layerinfo"></div></div>
     <div class="panel"><strong>🏅 Misiones guiadas (primeros 10 minutos)</strong><div id="missions"></div></div>
+    <div class="panel"><div id="clima-tierra"></div></div>
     <div class="panel"><div id="sanidad">🩺 Sanidad: mueve el cursor a una parcela.</div></div>
     <div class="panel"><div id="flujo">💸 Flujo de caja: avanza un mes para ver el desglose.</div></div>
     <div class="panel"><div id="estrategia"></div></div>

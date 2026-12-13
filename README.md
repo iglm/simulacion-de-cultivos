@@ -5,13 +5,13 @@ de una vereda y construyes caminos, casas, bodega, beneficio, vivero, parcelas d
 plátano y asocio café+plátano, sombra y riego; aplicas ácidos húmicos y fertilización;
 controlas broca y roya; y sobrevives al clima, al precio del café y al crédito.
 
-**Autor: Lucas Mateo Tabares Franco** · v0.3.3 Paso 3: manejo integrado sanitario sin soluciones mágicas (2026-12-13) · Licencia MIT
+**Autor: Lucas Mateo Tabares Franco** · v0.4.0 salto de escala: tierra, clima ENSO, altitud, vivero y vista 3D (2026-12-13) · Licencia MIT
 
 📄 **Descripción completa v0.3.0 (PDF, 21 páginas, con capturas):**
 [`Simulacion-de-Cultivos-descripcion-completa-v0.3.0.pdf`](Simulacion-de-Cultivos-descripcion-completa-v0.3.0.pdf)
 — documento para pedir opinión a otra IA sin contexto previo: concepto, mecánicas,
 20 herramientas, 46 parámetros con fuente/etiqueta, arquitectura Xbox, límites,
-roadmap y preguntas de crítica. La v0.3.1 añadió el Paso 1, la v0.3.2 el Paso 2 y la v0.3.3 el Paso 3 descritos abajo.
+roadmap y preguntas de crítica. La v0.3.1 añadió el Paso 1, la v0.3.2 el Paso 2, la v0.3.3 el Paso 3 y la v0.4.0 el salto de escala descritos abajo.
 
 ## Cómo jugar ya (sin instalar nada)
 
@@ -59,7 +59,28 @@ texto grande y cursor de alto contraste.
   rechazado si ya está en objetivo. Panel 🩺 e inspección dicen el **problema
   dominante**, su nivel frente al umbral y la **labor que ataca la causa**;
   la capa sanidad pinta presión real por cultivo y el punto rojo marca alerta.
-- **Clima:** lluvia mensual estacional tipo zona cafetera; meses secos castigan sin riego,
+- **Escala y tierra v0.4.0:** arrancas con **0,08 ha habilitadas ≈ 400 árboles**
+  (0,08 × 5.000 café/ha) y vivero con 400 colinos de café. El resto del mapa
+  se compra: herramienta **Comprar tierra** (casilla 0,1 ha según aptitud y
+  pendiente), botón **Comprar hectárea** (10 casillas con descuento) o
+  construyendo en tierra no propia, que primero la compra. Quebrada/bosque
+  protector no se compra para construir. HUD y panel muestran hectáreas y
+  capacidad de árboles.
+- **Clima ENSO v0.4.0:** fases neutro / **El Niño** (lluvia ×0,55, +1,5 °C,
+  plátano sensible sin riego) / **La Niña** (lluvia ×1,45, más roya y
+  sigatoka, erosión en laderas), con sol/nublado/lluvia visible en el mapa.
+- **Altitud v0.4.0:** cada lote tiene m s. n. m. con efecto real: café óptimo
+  **1200–1800** y plátano **0–1600**; fuera del rango bajan desarrollo y
+  productividad, además de la aptitud por pendiente.
+- **Vivero y edades v0.4.0:** inventario de colinos café/plátano con calidad;
+  el edificio vivero produce material cada mes y sembrar consume stock propio
+  (mejor salud inicial) o material externo. Cada lote lleva etapa **joven /
+  levante / producción / adulto**, nutrición, edad, cosecha y sanidad propias.
+- **Vista 3D v0.4.0:** mapa isométrico con relieve por altitud, caras laterales,
+  volumen/altura de plantas según edad y cultivo, edificios con volumen, tierra
+  en venta atenuada con 🧭, lluvia animada y sol según clima. La lógica pura
+  sigue separada y testeable en Node; canvas/mando es solo capa visual.
+- **Clima base:** lluvia mensual estacional tipo zona cafetera; meses secos castigan sin riego,
   exceso de lluvia sube la roya.
 - **Cosecha:** café en abr–may y oct–nov (cargas de pergamino seco, unidad del juego);
   precio del café con caminata aleatoria.
@@ -96,7 +117,7 @@ texto grande y cursor de alto contraste.
   Quiebra o fin del mandato sin metas → derrota. Guardado automático local.
 
 
-## Datos de tus libros (46 parámetros, intactos en v0.3.3)
+## Datos de tus libros (54 parámetros en v0.4.0)
 
 Orden de Lucas (2026-12-13): el juego usa los datos de cultivos de sus libros.
 Cada parámetro vive en `datos-libros.json` / `datos.js`, se muestra dentro del juego
@@ -185,6 +206,14 @@ node --check game.js   # sintaxis
 node test_juego.js     # flujo construir → 24 meses → cosechar → crédito → fin de partida
 ```
 
+Resultado v0.4.0: `node test_juego.js` añade salto de escala — arranque
+0,08 ha/400 árboles, compra de casilla 0,1 ha, hectárea con descuento y
+auto-compra al construir; clima Niño/neutro/Niña con lluvia diferenciada,
+presión roya/sigatoka y erosión de ladera; altitud óptima vs mala en café y
+plátano; vivero que produce y siembra que consume 400 colinos; etapas
+joven/levante/producción/adulto; 54 parámetros etiquetados. Captura Paso 4:
+`captura-paso4.png` (render PIL del estado real; esta VM no tiene navegador
+gráfico, smoke DOM/canvas con stub en verde).
 Resultado v0.3.3: `node test_juego.js` añade Paso 3 — diagnóstico dominante
 con umbrales broca 5 % / roya 10 % / sigatoka-hojas / picudo-trampa /
 moko-erradicar, labores rechazadas sin cobro fuera de cultivo, sin curas
@@ -222,6 +251,7 @@ captura-capa-*.png    captura de cada capa visual v0.3.0
 captura-paso1.png     captura v0.3.1: ritmo, misiones y mensaje educativo
 captura-paso2.png     captura v0.3.2: balance café/plátano/asocio y flujo de caja
 captura-paso3.png     captura v0.3.3: diagnóstico sanitario, umbrales y capa sanidad
+captura-paso4.png     captura v0.4.0: tierra en venta, ENSO, relieve 3D y lluvia
 Simulacion-de-Cultivos-descripcion-completa-v0.3.0.pdf  descripción completa v0.3.0 (21 págs.)
 ```
 
@@ -229,7 +259,7 @@ Sin datos personales, sin claves, sin red: todo corre local en el equipo del jug
 
 ## Estado y privacidad
 
-- **Estado:** v0.3.3 jugable en navegador/PWA; siguiente paso v0.4.0 según
+- **Estado:** v0.4.0 jugable en navegador/PWA; siguiente paso según
   [`ROADMAP.md`](ROADMAP.md). Aún no ejecutado dentro de la Xbox ni publicado
   en Partner Center.
 - **Privacidad:** sin cuentas, sin claves, sin datos personales y sin red

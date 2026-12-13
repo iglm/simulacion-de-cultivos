@@ -1,5 +1,5 @@
 {
-  "version": "0.3.0",
+  "version": "0.4.0",
   "autor": "Lucas Mateo Tabares Franco",
   "nota": "Nada inventado como dato real: cada parámetro lleva fuente y etiqueta medido/literatura/extrapolado/balance de juego.",
   "parametros": [
@@ -370,6 +370,70 @@
       "etiqueta": "balance de juego",
       "fuente": "Interfaz de decisión agronómica del juego",
       "uso_en_juego": "capas visuales con mando/teclado"
+    },
+    {
+      "id": "area_inicial_ha",
+      "valor": 0.08,
+      "unidad": "ha",
+      "etiqueta": "balance de juego",
+      "fuente": "Arranque acotado pedido por Lucas; 0,08 ha x 5000 café/ha = 400 árboles",
+      "uso_en_juego": "zona inicial habilitada y capacidad de 400 árboles"
+    },
+    {
+      "id": "precio_tierra_ha",
+      "valor": 12000,
+      "unidad": "$/ha juego",
+      "etiqueta": "balance de juego",
+      "fuente": "Balance jugable de expansión; no es precio real de tierra",
+      "uso_en_juego": "comprar casilla de 0,1 ha cuesta según aptitud/pendiente"
+    },
+    {
+      "id": "clima_nino",
+      "valor": "lluvia x0,55, +1,5 °C",
+      "unidad": "fase ENSO",
+      "etiqueta": "extrapolado",
+      "fuente": "El Niño tiende a seco/cálido en zona andina cafetera; magnitud jugable",
+      "uso_en_juego": "más estrés hídrico, plátano sensible sin riego"
+    },
+    {
+      "id": "clima_nina",
+      "valor": "lluvia x1,45, humedad alta",
+      "unidad": "fase ENSO",
+      "etiqueta": "extrapolado",
+      "fuente": "La Niña tiende a lluviosa/húmeda en zona andina; magnitud jugable",
+      "uso_en_juego": "más roya/sigatoka y riesgo en laderas"
+    },
+    {
+      "id": "altitud_efecto_cafe",
+      "valor": "óptimo 1200-1800 m s. n. m.",
+      "unidad": "m s. n. m.",
+      "etiqueta": "literatura",
+      "fuente": "El cultivo científico del café, libros del autor",
+      "uso_en_juego": "fuera del rango baja desarrollo/productividad del café"
+    },
+    {
+      "id": "altitud_efecto_platano",
+      "valor": "óptimo 0-1600 m s. n. m.",
+      "unidad": "m s. n. m.",
+      "etiqueta": "literatura",
+      "fuente": "El cultivo del plátano, libros del autor",
+      "uso_en_juego": "sobre 1600 m el plátano se frena por frío"
+    },
+    {
+      "id": "vivero_material",
+      "valor": "colinos café/plátano con calidad",
+      "unidad": "plantas/mes",
+      "etiqueta": "balance de juego",
+      "fuente": "Vivero y dosis húmicos de libros del autor; producción mensual jugable",
+      "uso_en_juego": "inventario de siembra, calidad inicial del lote"
+    },
+    {
+      "id": "lotes_edades",
+      "valor": "joven, levante, producción, adulto",
+      "unidad": "etapa",
+      "etiqueta": "extrapolado",
+      "fuente": "Curvas de edad café 18-36 y plátano 9-12 meses de los libros del autor",
+      "uso_en_juego": "cada lote con etapa, cosecha y sanidad propias"
     }
   ]
 }
