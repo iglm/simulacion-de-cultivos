@@ -1,0 +1,76 @@
+# ROADMAP — Vereda Viva, paso a paso
+
+Desarrollo por versiones **jugables**: cada versión se prueba jugando el flujo
+completo (construir → avanzar meses → cosechar → fin de partida) y pasa
+`node test_juego.js` en CI antes de cerrarse. Ninguna versión se declara lista
+sin evidencia: salida de pruebas, captura y, cuando aplique, prueba en consola.
+
+Autor: **Lucas Mateo Tabares Franco**. Datos de cultivo siempre desde los libros
+del autor, con fuente y etiqueta de evidencia (medido / literatura /
+extrapolado / balance de juego) en `datos-libros.json`.
+
+## v0.2.0 — Data-driven (hecha, 2026-12-13)
+
+- Mapa 14×10, 15 herramientas, simulación mensual, crédito, clima, broca/roya,
+  cosecha en cargas, objetivos, guardado local, mando/teclado/ratón/táctil.
+- 34 parámetros de los libros del autor con fuente y etiqueta.
+- Aceptación verificada: `node test_juego.js` OK (flujo completo + datos +
+  húmicos sin bajar sigatoka); captura del mapa; PWA instalable sin conexión.
+
+## v0.3.0 — Mapa, terreno y herramientas
+
+- Terreno con pendiente, altitud y aptitud por casilla (café/plátano según piso
+  térmico); quebrada y bosque protector no construibles.
+- Herramientas nuevas: zoqueo/renovación de cafetal, poda, deshoje de plátano,
+  trampa de broca (re-recolección), encalado según pH.
+- Minimapa, zoom y capas (suelo, sanidad, humedad) con mando.
+- **Aceptación:** partida nueva genera terreno variado con semilla; cada
+  herramienta nueva tiene prueba automatizada de efecto y costo; captura de
+  cada capa; CI verde; flujo completo jugable sin errores de consola.
+
+## v0.4.0 — Economía y mercado
+
+- Precio de carga con serie histórica y eventos de mercado (helada en Brasil,
+  dólar, prima de calidad); venta en pergamino o cereza con factor real.
+- Costos por labor con jornales de los libros; transporte según distancia y
+  estado del camino; cooperativa que paga mejor con beneficio y calidad.
+- Crédito con plazos, abonos y refinanciación; flujo de caja mensual visible.
+- **Aceptación:** balance probado con 3 estrategias automatizadas (café solo,
+  asocio, plátano primero) que terminan en victoria o derrota explicable;
+  ningún precio/costo sin fuente o etiqueta de balance; CI verde.
+
+## v0.5.0 — Clima y plagas vivas
+
+- Clima por meses con sequía/lluvia extrema y pronóstico de 3 meses.
+- Broca, roya, sigatoka, moko y picudo con dinámica poblacional, umbrales de
+  acción de los libros y manejo integrado (cultural primero, químico último).
+- Eventos: granizada, deslizamiento, escasez de recolectores en cosecha.
+- **Aceptación:** cada plaga/enfermedad tiene prueba de dinámica (sube sin
+  manejo, baja con manejo correcto, húmicos no curan sigatoka); eventos con
+  semilla reproducible; CI verde.
+
+## v0.6.0 — Xbox / MSIX de verdad
+
+- PWA empaquetada a MSIX con identidad exacta de Partner Center; iconos,
+  capturas y ficha en español; foco de mando auditado pantalla por pantalla.
+- Prueba en Xbox Dev Mode: instalar, lanzar, jugar 12 meses con mando,
+  guardar y reabrir.
+- **Aceptación:** evidencia en consola (foto/video de Lucas o captura del
+  portal), paquete `.msix` con hash registrado, preflight de paquete en verde,
+  sin publicar todavía en la tienda.
+
+## v1.0.0 — Partner Center
+
+- Ficha completa: descripción, capturas 1920×1080, clasificación por edades,
+  precio decidido por Lucas, política de privacidad (sin datos personales).
+- Envío a certificación solo con palabra expresa de Lucas.
+- **Aceptación:** certificación aprobada por Microsoft, enlace de tienda vivo,
+  versión instalada desde la tienda jugada en consola.
+
+## Reglas permanentes
+
+- Paso a paso: una versión jugable a la vez; idea nueva va a este roadmap,
+  no abre frente paralelo.
+- Datos nuevos solo desde libros/fuentes reales, con etiqueta de evidencia.
+- Sin secretos, sin datos privados, sin red obligatoria: el juego corre local.
+- Cada cierre actualiza README, este roadmap y la memoria del proyecto.

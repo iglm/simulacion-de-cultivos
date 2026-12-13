@@ -1,0 +1,29 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  pruebas:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Sintaxis
+        run: |
+          node --check game.js
+          node --check datos.js
+          node --check sw.js
+          node --check test_juego.js
+      - name: Datos de libros válidos
+        run: |
+          node -e "const d=require('./datos-libros.json');const ps=d.parametros||d;if(!Array.isArray(ps)||ps.length<30)throw new Error('parametros insuficientes');for(const p of ps){if(!p.fuente||!p.etiqueta||!p.uso_en_juego)throw new Error('sin fuente/etiqueta: '+p.id)}console.log('parametros OK:',ps.length)"
+      - name: Pruebas del juego
+        run: node test_juego.js
