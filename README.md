@@ -5,7 +5,7 @@ de una vereda y construyes caminos, casas, bodega, beneficio, vivero, parcelas d
 plátano y asocio café+plátano, sombra y riego; aplicas ácidos húmicos y fertilización;
 controlas broca y roya; y sobrevives al clima, al precio del café y al crédito.
 
-**Autor: Lucas Mateo Tabares Franco** · v0.2.0 data-driven (2026-12-13) · Licencia MIT
+**Autor: Lucas Mateo Tabares Franco** · v0.3.0 terreno, herramientas y capas (2026-12-13) · Licencia MIT
 
 ## Cómo jugar ya (sin instalar nada)
 
@@ -23,6 +23,8 @@ controlas broca y roya; y sobrevives al clima, al precio del café y al crédito
 | Demoler | **B** | Herramienta Demoler + Enter | Herramienta Demoler + tocar |
 | Avanzar mes | **X** | Espacio | Botón «Avanzar mes» |
 | Cambiar herramienta | **LB / RB** | Q / E | Tocar la paleta |
+| Cambiar capa | **Y** | C | Botón «Capa» |
+| Zoom | **LT / RT** | - / + | Botones zoom |
 
 Interfaz pensada para TV: área segura del 5 % (TV safe area), foco visible amarillo,
 texto grande y cursor de alto contraste.
@@ -43,11 +45,14 @@ texto grande y cursor de alto contraste.
 - **Cosecha:** café en abr–may y oct–nov (cargas de pergamino seco, unidad del juego);
   precio del café con caminata aleatoria.
 - **Mano de obra:** cada cultivo/edificio pide jornales; sin casas suficientes, todo rinde menos.
+- **Terreno v0.3.0:** cada casilla tiene altitud, pendiente, pH, humedad y aptitud café/plátano; quebrada y bosque protector no son construibles y protegen agua/suelo vecino.
+- **Labores v0.3.0:** zoqueo de cafetal adulto, poda, deshoje selectivo, trampa de broca permanente y encalado según pH.
+- **Capas v0.3.0:** normal, suelo, sanidad, humedad y aptitud, con minimapa y zoom.
 - **Objetivos:** 25 cargas, caja ≥ $30.000 y suelo promedio ≥ 55 → victoria.
   Quiebra o fin del mandato sin metas → derrota. Guardado automático local.
 
 
-## Datos de tus libros (v0.2.0 data-driven)
+## Datos de tus libros (v0.3.0, 46 parámetros)
 
 Orden de Lucas (2026-12-13): el juego usa los datos de cultivos de sus libros.
 Cada parámetro vive en `datos-libros.json` / `datos.js`, se muestra dentro del juego
@@ -92,6 +97,18 @@ los libros del autor constan cero ensayos de humatos contra sigatoka/Foc en plá
 | humicos_sin_evidencia | cero ensayos humatos contra sigatoka/Foc en plátano evidencia | literatura | Libro de plátano/húmicos del autor | húmicos NO bajan sigatoka en el juego |
 | lluvia_zona | estacional, picos abr-may y oct-nov mm/mes | extrapolado | Zona cafetera Sevilla, Valle; libros del autor | clima y cosechas |
 | interes_credito | 1.5 %/mes | balance de juego | Balance, no dato bancario | crédito |
+| cafe_altitud_optima | 1200-1800 m s. n. m. | literatura | El cultivo científico del café, libros del autor; piso térmico cafetero colombiano | aptitud café por altitud |
+| platano_altitud_optima | 0-1600 m s. n. m. | literatura | El cultivo del plátano, libros del autor; Dominico Hartón en zona cafetera | aptitud plátano por altitud |
+| pendiente_maxima_siembra | 55 % | balance de juego | Balance jugable inspirado en ladera cafetera; no recomendación de campo | sobre 55% no se construye salvo sombra/camino |
+| quebrada_bosque_proteccion | ronda hídrica y bosque protector no construibles práctica | literatura | Libros de suelos, materia orgánica y café del autor; protección de agua y suelo | quebrada/bosque bloqueados, dan humedad y suelo vecino |
+| zoqueo_edad_renovacion | 60 meses | extrapolado | Ciclo de renovación por zoqueo en caficultura colombiana tratado en libros de café del autor | zoqueo disponible en cafetal adulto; reinicia edad |
+| zoqueo_retorno_cosecha | 18 meses | extrapolado | Retorno productivo tras renovación, coherente con primera cosecha cafetera de los libros del autor | sin cosecha de café hasta recuperar edad |
+| poda_cafe_efecto | sanidad y estructura, efecto temporal práctica | literatura | Manejo de cafetal en libros de café del autor | poda sube salud y baja roya temporalmente |
+| deshoje_hojas_objetivo | 8-9 hojas a floración, >=5 a cosecha hojas | literatura | Ficha 2 plátano-café y libro de plátano del autor | deshoje baja sigatoka sin dejar la planta pelada |
+| trampa_broca_manejo | trampa + re-recolección, manejo integrado cultural primero práctica | literatura | Manejo integrado de broca en libros de café del autor | trampa instalada baja broca cada mes |
+| ph_objetivo_cafe | 5.5 pH | extrapolado | Regulación del pH y encalado, libro del autor; objetivo jugable para suelos ácidos cafeteros | penalización si pH se aleja del objetivo |
+| encalado_efecto_ph | 0.4 unidades pH/aplicación | balance de juego | Balance jugable; dosis real depende de análisis de suelo y libro de pH del autor | encalar acerca pH al objetivo |
+| capas_mapa | suelo, sanidad, humedad, aptitud capas | balance de juego | Interfaz de decisión agronómica del juego | capas visuales con mando/teclado |
 
 ## Probarlo en Xbox (sin publicar nada)
 
@@ -124,9 +141,7 @@ node --check game.js   # sintaxis
 node test_juego.js     # flujo construir → 24 meses → cosechar → crédito → fin de partida
 ```
 
-Resultado v0.2.0: ver salida de `node test_juego.js` (flujo + 34 parámetros con fuente/etiqueta + expansión manejada).
-Render de la capa DOM/canvas ejercitado con stub (15 herramientas en paleta,
-5.097 llamadas de dibujo, 0 errores) y captura del mapa en `captura-mapa.png`.
+Resultado v0.3.0: `node test_juego.js` verifica flujo completo, 46 parámetros con fuente/etiqueta, terreno protegido, efecto/costo de zoqueo/poda/deshoje/trampa/encalado, capas y migración de guardado viejo. Render DOM/canvas con stub: 20 herramientas en paleta y minimapa. Capturas por capa: `captura-capa-normal.png`, `captura-capa-suelo.png`, `captura-capa-sanidad.png`, `captura-capa-humedad.png`, `captura-capa-aptitud.png`.
 Esta VM no tiene navegador gráfico; la captura es render PIL del estado real del juego.
 
 ## Estructura
@@ -142,14 +157,15 @@ manifest.webmanifest  PWA instalable (fullscreen, iconos 192/512)
 sw.js                 service worker (jugar sin conexión)
 icons/                icono SVG + PNG 192/512
 test_juego.js         prueba automatizada del flujo completo
-captura-mapa.png      captura del mapa tras 14 meses simulados
+captura-mapa.png      captura normal tras 14 meses simulados
+captura-capa-*.png    captura de cada capa visual v0.3.0
 ```
 
 Sin datos personales, sin claves, sin red: todo corre local en el equipo del jugador.
 
 ## Estado y privacidad
 
-- **Estado:** v0.2.0 jugable en navegador/PWA; siguiente paso v0.3.0 según
+- **Estado:** v0.3.0 jugable en navegador/PWA; siguiente paso v0.4.0 según
   [`ROADMAP.md`](ROADMAP.md). Aún no ejecutado dentro de la Xbox ni publicado
   en Partner Center.
 - **Privacidad:** sin cuentas, sin claves, sin datos personales y sin red

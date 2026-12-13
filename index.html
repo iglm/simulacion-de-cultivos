@@ -37,10 +37,11 @@
 </head>
 <body>
 <h1>🌿 Simulación de Cultivos</h1>
-<div class="autor">Un Cities: Skylines de agronomía cafetera · Autor: <strong>Lucas Mateo Tabares Franco</strong> · v0.2.0 data-driven con datos de tus libros para Xbox / PC / celular</div>
+<div class="autor">Un Cities: Skylines de agronomía cafetera · Autor: <strong>Lucas Mateo Tabares Franco</strong> · v0.3.0 terreno y capas con datos de tus libros para Xbox / PC / celular</div>
 <div id="hud" aria-live="polite"></div>
 <div class="layout">
   <main>
+    <div class="acciones"><button id="btn-layer">🗺️ Capa: Normal (C / Y)</button><button id="btn-zoom-out">➖ Zoom</button><button id="btn-zoom-in">➕ Zoom</button></div>
     <canvas id="map" width="1120" height="800" tabindex="0" aria-label="Mapa de la vereda, cuadrícula 14 por 10"></canvas>
     <div id="palette" aria-label="Herramientas de construcción"></div>
     <div class="acciones">
@@ -51,11 +52,12 @@
       <button id="btn-datos">📚 Datos de tus libros</button>
       <button id="btn-reset">🔄 Partida nueva</button>
     </div>
-    <p class="ayuda"><strong>Mando Xbox:</strong> cruceta/stick mueve el cursor · <strong>A</strong> construye/aplica · <strong>B</strong> demuele · <strong>X</strong> avanza mes · <strong>LB/RB</strong> cambia herramienta.
-    <strong>Teclado:</strong> flechas/WASD, Enter construye, Espacio mes, Q/E herramienta. <strong>Ratón/táctil:</strong> toca una casilla para construir ahí.</p>
+    <p class="ayuda"><strong>Mando Xbox:</strong> cruceta/stick mueve el cursor · <strong>A</strong> construye/aplica · <strong>B</strong> demuele · <strong>X</strong> avanza mes · <strong>Y</strong> cambia capa · <strong>LT/RT</strong> zoom · <strong>LB/RB</strong> cambia herramienta.
+    <strong>Teclado:</strong> flechas/WASD, Enter construye, Espacio mes, Q/E herramienta, C capa, +/- zoom. <strong>Ratón/táctil:</strong> toca una casilla para construir ahí.</p>
   </main>
   <aside>
     <div class="panel"><div id="msg"></div><div id="tileinfo"></div></div>
+    <div class="panel"><strong>🧭 Minimapa</strong><br><canvas id="minimap" width="280" height="200" aria-label="Minimapa"></canvas><div id="layerinfo"></div></div>
     <div class="panel"><strong>🎯 Objetivos del mandato (6 años)</strong><div id="objectives"></div></div>
     <div class="panel"><strong>📰 Diario de la vereda</strong><div id="log"></div></div>
     <div class="panel ayuda">Ganas con 25 cargas, caja ≥$30.000 y suelo ≥55. Pierdes si quiebras.

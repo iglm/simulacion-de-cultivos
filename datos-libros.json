@@ -1,5 +1,5 @@
 {
-  "version": "0.2.0",
+  "version": "0.3.0",
   "autor": "Lucas Mateo Tabares Franco",
   "nota": "Nada inventado como dato real: cada parámetro lleva fuente y etiqueta medido/literatura/extrapolado/balance de juego.",
   "parametros": [
@@ -274,6 +274,102 @@
       "etiqueta": "balance de juego",
       "fuente": "Balance, no dato bancario",
       "uso_en_juego": "crédito"
+    },
+    {
+      "id": "cafe_altitud_optima",
+      "valor": "1200-1800",
+      "unidad": "m s. n. m.",
+      "etiqueta": "literatura",
+      "fuente": "El cultivo científico del café, libros del autor; piso térmico cafetero colombiano",
+      "uso_en_juego": "aptitud café por altitud"
+    },
+    {
+      "id": "platano_altitud_optima",
+      "valor": "0-1600",
+      "unidad": "m s. n. m.",
+      "etiqueta": "literatura",
+      "fuente": "El cultivo del plátano, libros del autor; Dominico Hartón en zona cafetera",
+      "uso_en_juego": "aptitud plátano por altitud"
+    },
+    {
+      "id": "pendiente_maxima_siembra",
+      "valor": 55,
+      "unidad": "%",
+      "etiqueta": "balance de juego",
+      "fuente": "Balance jugable inspirado en ladera cafetera; no recomendación de campo",
+      "uso_en_juego": "sobre 55% no se construye salvo sombra/camino"
+    },
+    {
+      "id": "quebrada_bosque_proteccion",
+      "valor": "ronda hídrica y bosque protector no construibles",
+      "unidad": "práctica",
+      "etiqueta": "literatura",
+      "fuente": "Libros de suelos, materia orgánica y café del autor; protección de agua y suelo",
+      "uso_en_juego": "quebrada/bosque bloqueados, dan humedad y suelo vecino"
+    },
+    {
+      "id": "zoqueo_edad_renovacion",
+      "valor": 60,
+      "unidad": "meses",
+      "etiqueta": "extrapolado",
+      "fuente": "Ciclo de renovación por zoqueo en caficultura colombiana tratado en libros de café del autor",
+      "uso_en_juego": "zoqueo disponible en cafetal adulto; reinicia edad"
+    },
+    {
+      "id": "zoqueo_retorno_cosecha",
+      "valor": 18,
+      "unidad": "meses",
+      "etiqueta": "extrapolado",
+      "fuente": "Retorno productivo tras renovación, coherente con primera cosecha cafetera de los libros del autor",
+      "uso_en_juego": "sin cosecha de café hasta recuperar edad"
+    },
+    {
+      "id": "poda_cafe_efecto",
+      "valor": "sanidad y estructura, efecto temporal",
+      "unidad": "práctica",
+      "etiqueta": "literatura",
+      "fuente": "Manejo de cafetal en libros de café del autor",
+      "uso_en_juego": "poda sube salud y baja roya temporalmente"
+    },
+    {
+      "id": "deshoje_hojas_objetivo",
+      "valor": "8-9 hojas a floración, >=5 a cosecha",
+      "unidad": "hojas",
+      "etiqueta": "literatura",
+      "fuente": "Ficha 2 plátano-café y libro de plátano del autor",
+      "uso_en_juego": "deshoje baja sigatoka sin dejar la planta pelada"
+    },
+    {
+      "id": "trampa_broca_manejo",
+      "valor": "trampa + re-recolección, manejo integrado cultural primero",
+      "unidad": "práctica",
+      "etiqueta": "literatura",
+      "fuente": "Manejo integrado de broca en libros de café del autor",
+      "uso_en_juego": "trampa instalada baja broca cada mes"
+    },
+    {
+      "id": "ph_objetivo_cafe",
+      "valor": 5.5,
+      "unidad": "pH",
+      "etiqueta": "extrapolado",
+      "fuente": "Regulación del pH y encalado, libro del autor; objetivo jugable para suelos ácidos cafeteros",
+      "uso_en_juego": "penalización si pH se aleja del objetivo"
+    },
+    {
+      "id": "encalado_efecto_ph",
+      "valor": 0.4,
+      "unidad": "unidades pH/aplicación",
+      "etiqueta": "balance de juego",
+      "fuente": "Balance jugable; dosis real depende de análisis de suelo y libro de pH del autor",
+      "uso_en_juego": "encalar acerca pH al objetivo"
+    },
+    {
+      "id": "capas_mapa",
+      "valor": "suelo, sanidad, humedad, aptitud",
+      "unidad": "capas",
+      "etiqueta": "balance de juego",
+      "fuente": "Interfaz de decisión agronómica del juego",
+      "uso_en_juego": "capas visuales con mando/teclado"
     }
   ]
 }

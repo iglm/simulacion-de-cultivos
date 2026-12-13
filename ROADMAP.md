@@ -17,16 +17,17 @@ extrapolado / balance de juego) en `datos-libros.json`.
 - Aceptación verificada: `node test_juego.js` OK (flujo completo + datos +
   húmicos sin bajar sigatoka); captura del mapa; PWA instalable sin conexión.
 
-## v0.3.0 — Mapa, terreno y herramientas
+## v0.3.0 — Mapa, terreno y herramientas (hecha, 2026-12-13)
 
 - Terreno con pendiente, altitud y aptitud por casilla (café/plátano según piso
   térmico); quebrada y bosque protector no construibles.
 - Herramientas nuevas: zoqueo/renovación de cafetal, poda, deshoje de plátano,
   trampa de broca (re-recolección), encalado según pH.
 - Minimapa, zoom y capas (suelo, sanidad, humedad) con mando.
-- **Aceptación:** partida nueva genera terreno variado con semilla; cada
-  herramienta nueva tiene prueba automatizada de efecto y costo; captura de
-  cada capa; CI verde; flujo completo jugable sin errores de consola.
+- **Aceptación verificada:** terreno variado con semilla, quebrada/bosque no
+  construibles, 20 herramientas, prueba de efecto/costo de zoqueo, poda,
+  deshoje, trampa y encalado, capas normal/suelo/sanidad/humedad/aptitud con
+  minimapa y zoom, captura de cada capa y CI verde.
 
 ## v0.4.0 — Economía y mercado
 
