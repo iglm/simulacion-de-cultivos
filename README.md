@@ -5,13 +5,13 @@ de una vereda y construyes caminos, casas, bodega, beneficio, vivero, parcelas d
 plátano y asocio café+plátano, sombra y riego; aplicas ácidos húmicos y fertilización;
 controlas broca y roya; y sobrevives al clima, al precio del café y al crédito.
 
-**Autor: Lucas Mateo Tabares Franco** · v0.3.2 Paso 2: balance café/plátano/asocio y flujo de caja transparente (2026-12-13) · Licencia MIT
+**Autor: Lucas Mateo Tabares Franco** · v0.3.3 Paso 3: manejo integrado sanitario sin soluciones mágicas (2026-12-13) · Licencia MIT
 
 📄 **Descripción completa v0.3.0 (PDF, 21 páginas, con capturas):**
 [`Simulacion-de-Cultivos-descripcion-completa-v0.3.0.pdf`](Simulacion-de-Cultivos-descripcion-completa-v0.3.0.pdf)
 — documento para pedir opinión a otra IA sin contexto previo: concepto, mecánicas,
 20 herramientas, 46 parámetros con fuente/etiqueta, arquitectura Xbox, límites,
-roadmap y preguntas de crítica. La v0.3.1 añadió el Paso 1 y la v0.3.2 el Paso 2 descritos abajo.
+roadmap y preguntas de crítica. La v0.3.1 añadió el Paso 1, la v0.3.2 el Paso 2 y la v0.3.3 el Paso 3 descritos abajo.
 
 ## Cómo jugar ya (sin instalar nada)
 
@@ -45,8 +45,20 @@ texto grande y cursor de alto contraste.
 - **Parcelas:** café, plátano (ingreso mensual) y asocio café+plátano; café primera cosecha a los 18 meses y plena a los 36; plátano desde 9-12 meses (datos de libros).
 - **Suelo/fertilidad:** se agota con café solo; se recupera con plátano, asocio, sombra y
   ácidos húmicos. Fertilización da impulso temporal.
-- **Sanidad:** presión de **broca** y **roya** según humedad, sombra y cultivo; herramientas
-  de control las bajan. Punto rojo en el mapa = alerta sanitaria.
+- **Sanidad v0.3.3 (Paso 3):** manejo integrado sin soluciones mágicas.
+  Café: **broca** con umbral de acción **5 %** de frutos brocados y **roya**
+  con umbral **10 %** de incidencia, evolución mensual según clima/humedad,
+  sombra, poda, nutrición, trampa y re-recolección/repase. Plátano/asocio:
+  **sigatoka** con deshoje selectivo dejando **8–9 hojas a floración y ≥5 a
+  cosecha** (sobre-deshojar se rechaza), **picudo** con trampa sanitaria y
+  material sano, y **moko** solo con erradicación/sanidad. Ácidos húmicos
+  mejoran suelo/raíz de forma modesta y **no curan** sigatoka, picudo ni moko;
+  control roya no cura sigatoka y deshoje no cura picudo/moko. Labores solo
+  donde corresponde: zoqueo cafetal **60+ meses** con retorno de **18 meses**,
+  poda con efecto temporal de 6 meses, encalado acercando pH hacia **5,5** y
+  rechazado si ya está en objetivo. Panel 🩺 e inspección dicen el **problema
+  dominante**, su nivel frente al umbral y la **labor que ataca la causa**;
+  la capa sanidad pinta presión real por cultivo y el punto rojo marca alerta.
 - **Clima:** lluvia mensual estacional tipo zona cafetera; meses secos castigan sin riego,
   exceso de lluvia sube la roya.
 - **Cosecha:** café en abr–may y oct–nov (cargas de pergamino seco, unidad del juego);
@@ -84,7 +96,7 @@ texto grande y cursor de alto contraste.
   Quiebra o fin del mandato sin metas → derrota. Guardado automático local.
 
 
-## Datos de tus libros (46 parámetros, intactos en v0.3.2)
+## Datos de tus libros (46 parámetros, intactos en v0.3.3)
 
 Orden de Lucas (2026-12-13): el juego usa los datos de cultivos de sus libros.
 Cada parámetro vive en `datos-libros.json` / `datos.js`, se muestra dentro del juego
@@ -173,13 +185,21 @@ node --check game.js   # sintaxis
 node test_juego.js     # flujo construir → 24 meses → cosechar → crédito → fin de partida
 ```
 
+Resultado v0.3.3: `node test_juego.js` añade Paso 3 — diagnóstico dominante
+con umbrales broca 5 % / roya 10 % / sigatoka-hojas / picudo-trampa /
+moko-erradicar, labores rechazadas sin cobro fuera de cultivo, sin curas
+cruzadas (húmicos/roya/deshoje no curan lo que no les toca), trampa sanitaria
+broca en café y picudo en plátano con efecto mensual, zoqueo 60+ meses con
+retorno 18, poda temporal, encalado pH→5,5, evolución diferenciada por
+humedad/sombra/manejo y capa sanidad por presión real; 46 parámetros intactos.
+Captura Paso 3: `captura-paso3.png`.
 Resultado v0.3.2: `node test_juego.js` añade Paso 2 — estrategias automatizadas
 (6 parcelas, 72 meses: primer ingreso plátano mes 9 vs café mes 22; ingreso total
 café solo > plátano solo; asocio con ingreso mensual + café), penalización asocio
 0,75/0,72 y beneficio ×1,35 en cosecha controlada, bodega/camino potencian,
 flujo transparente que suma por rubros con interés 1,5 %/mes, labores/abonos/
 construcción/abono a deuda registrados y explicación cuando la caja baja;
-deshoje baja sigatoka/picudo y moko se explica como erradicación; 46 parámetros
+deshoje baja sigatoka (picudo/moko no, desde v0.3.3) y moko se explica como erradicación; 46 parámetros
 intactos. Captura Paso 2: `captura-paso2.png`.
 Resultado v0.3.1: `node test_juego.js` verifica flujo completo, 46 parámetros con fuente/etiqueta, terreno protegido, efecto/costo de labores, capas, migración de guardado viejo y el Paso 1: pausa avanza 0 meses, 1x avanza 1 y 2x avanza 2 por intervalo; misiones de plátano temprano, manejo cultural y proteger agua se cumplen con bono único; mensajes de húmicos/sigatoka, deshoje 8–9 hojas, zoqueo y quebrada presentes y breves. Capturas por capa: `captura-capa-normal.png`, `captura-capa-suelo.png`, `captura-capa-sanidad.png`, `captura-capa-humedad.png`, `captura-capa-aptitud.png`; captura Paso 1: `captura-paso1.png`.
 Esta VM no tiene navegador gráfico; la captura es render PIL del estado real del juego.
@@ -201,6 +221,7 @@ captura-mapa.png      captura normal tras 14 meses simulados
 captura-capa-*.png    captura de cada capa visual v0.3.0
 captura-paso1.png     captura v0.3.1: ritmo, misiones y mensaje educativo
 captura-paso2.png     captura v0.3.2: balance café/plátano/asocio y flujo de caja
+captura-paso3.png     captura v0.3.3: diagnóstico sanitario, umbrales y capa sanidad
 Simulacion-de-Cultivos-descripcion-completa-v0.3.0.pdf  descripción completa v0.3.0 (21 págs.)
 ```
 
@@ -208,7 +229,7 @@ Sin datos personales, sin claves, sin red: todo corre local en el equipo del jug
 
 ## Estado y privacidad
 
-- **Estado:** v0.3.2 jugable en navegador/PWA; siguiente paso v0.4.0 según
+- **Estado:** v0.3.3 jugable en navegador/PWA; siguiente paso v0.4.0 según
   [`ROADMAP.md`](ROADMAP.md). Aún no ejecutado dentro de la Xbox ni publicado
   en Partner Center.
 - **Privacidad:** sin cuentas, sin claves, sin datos personales y sin red

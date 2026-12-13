@@ -59,13 +59,31 @@ extrapolado / balance de juego) en `datos-libros.json`.
   automatizadas 72 meses, penalización/beneficio en cosecha controlada y
   desglose que suma por rubros; 46 parámetros intactos; captura Paso 2; CI verde.
 
+## v0.3.3 — Paso 3: manejo integrado sanitario (hecha, 2026-12-13)
+
+- Café: broca (umbral 5 % frutos brocados) y roya (umbral 10 % incidencia)
+  con evolución mensual por clima/humedad, sombra, poda, nutrición, trampa
+  sanitaria y re-recolección/repase; bajar presión no la elimina.
+- Plátano/asocio: sigatoka con deshoje selectivo 8–9 hojas a floración y
+  ≥5 a cosecha (sobre-deshoje rechazado), picudo con trampa/material sano y
+  moko solo erradicación/sanidad. Sin curas mágicas cruzadas: húmicos no
+  curan sigatoka/picudo/moko, control roya no cura sigatoka, deshoje no
+  cura picudo/moko.
+- Labores coherentes: zoqueo 60+ meses con retorno 18, poda temporal 6 meses,
+  encalado pH hacia 5,5 rechazado en objetivo, rechazos sin cobro.
+- Panel 🩺, inspección y capa sanidad: problema dominante, nivel frente al
+  umbral, labor que ataca la causa y alertas de la finca.
+- **Aceptación verificada:** `node test_juego.js` en verde con pruebas Paso 3
+  de diagnóstico, restricciones, evolución diferenciada y capa sanidad;
+  46 parámetros intactos; captura Paso 3; CI verde.
+
 ## v0.4.0 — Economía y mercado
 
 - Precio de carga con serie histórica y eventos de mercado (helada en Brasil,
   dólar, prima de calidad); venta en pergamino o cereza con factor real.
 - Costos por labor con jornales de los libros; transporte según distancia y
   estado del camino; cooperativa que paga mejor con beneficio y calidad.
-- Crédito con plazos y refinanciación (flujo de caja mensual visible ya en v0.3.2).
+- Crédito con plazos y refinanciación (flujo de caja mensual visible ya en v0.3.2; sanidad integrada ya en v0.3.3).
 - **Aceptación:** balance probado con 3 estrategias automatizadas (café solo,
   asocio, plátano primero) que terminan en victoria o derrota explicable;
   ningún precio/costo sin fuente o etiqueta de balance; CI verde.

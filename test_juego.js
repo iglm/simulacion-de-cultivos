@@ -166,6 +166,7 @@ function escenario(type,n,age,opts={}){
     if(primerIngreso===null&&m.ingresos>0)primerIngreso=i+1;
     if(primerPlatano===null&&m.ingresoPlatano>0)primerPlatano=i+1;
     if(opts.manejo)for(const c of spots){
+      if(i===0)G.build(g,c.x,c.y,"trampa"); // Paso 3: trampa broca/picudo desde el arranque
       if(c.broca>G.P.broca_umbral_accion)G.build(g,c.x,c.y,"broca");
       if(c.roya>G.P.roya_umbral_accion)G.build(g,c.x,c.y,"roya");
       if(c.sigatoka>15)G.build(g,c.x,c.y,"deshoje");
@@ -245,7 +246,7 @@ const mq=G.advanceMonth(gq);
 assert.ok(mq.flujo.neto<0&&mq.flujo.explicacion.includes("La caja bajó"),"bajada de caja sin explicación");
 // sanidad plátano: deshoje baja sigatoka/picudo; moko se explica como erradicación
 let gp=G.newGame(57); const cpl=G.tileAt(gp,8,4); cpl.sigatoka=35; cpl.picudo=20;
-rb2=G.build(gp,8,4,"deshoje"); assert.ok(rb2.ok&&cpl.sigatoka===21&&cpl.picudo===15&&cpl.deshojado===3,"deshoje no bajó sigatoka/picudo");
+rb2=G.build(gp,8,4,"deshoje"); assert.ok(rb2.ok&&cpl.sigatoka===21&&cpl.picudo===20&&cpl.deshojado===3,"deshoje debe bajar sigatoka, no picudo (cormo)");
 cpl.moko=true; const inspM=G.inspectTile(gp,8,4);
 assert.ok(inspM.edu.includes("Moko")&&inspM.edu.includes("erradica"),"mensaje moko ausente");
 // balance legible + parámetros intactos
@@ -254,3 +255,96 @@ assert.strictEqual(bal.length,3);
 assert.ok(bal[0].potencial.includes("+35%")&&bal[1].potencial.includes("6.6")&&bal[2].potencial.includes("0,75"));
 assert.strictEqual(G.DATOS.parametros.length,46,"Paso 2 alteró los 46 parámetros");
 console.log("OK v0.3.2 flujo transparente | neto $"+f.neto,"interés $"+f.interes,"explicación:",f.explicacion.slice(0,80)+"…");
+
+// --- v0.3.3 Paso 3: manejo integrado sanitario sin soluciones mágicas ---
+// umbrales y diagnóstico dominante con labor que ataca la causa
+let gsan=G.newGame(61); const ccafe=G.tileAt(gsan,6,4);
+ccafe.broca=8; ccafe.roya=4;
+let diag=G.diagnosticoSanitario(gsan,ccafe);
+assert.strictEqual(diag.dominante,"broca"); assert.ok(diag.nivel.includes("umbral"));
+assert.ok(diag.labor.includes("re-recolección")&&diag.mensaje.includes("5%"),"diagnóstico broca sin umbral/labor");
+ccafe.broca=1; ccafe.roya=22; diag=G.diagnosticoSanitario(gsan,ccafe);
+assert.strictEqual(diag.dominante,"roya"); assert.ok(diag.mensaje.includes("10%")&&diag.labor.includes("poda"),"diagnóstico roya sin umbral/labor");
+const cplat=G.tileAt(gsan,8,4); cplat.sigatoka=30; cplat.picudo=3; cplat.hojas=9;
+diag=G.diagnosticoSanitario(gsan,cplat);
+assert.strictEqual(diag.dominante,"sigatoka"); assert.ok(diag.labor.includes("8–9")&&diag.labor.includes("≥5"),"diagnóstico sigatoka sin hojas objetivo");
+cplat.sigatoka=4; cplat.picudo=30; diag=G.diagnosticoSanitario(gsan,cplat);
+assert.strictEqual(diag.dominante,"picudo"); assert.ok(diag.labor.includes("trampa")&&diag.mensaje.includes("deshoje no cura"),"diagnóstico picudo sin trampa");
+cplat.moko=true; diag=G.diagnosticoSanitario(gsan,cplat);
+assert.strictEqual(diag.dominante,"moko"); assert.ok(diag.labor.includes("erradicar"),"moko debe mandar erradicar");
+assert.ok(G.alertasSanitarias(gsan).length>=2,"alertas sanitarias no detectadas");
+assert.ok(G.inspectTile(gsan,8,4).diagnostico.dominante==="moko","inspección sin diagnóstico dominante");
+console.log("OK v0.3.3 diagnóstico | broca 5%, roya 10%, sigatoka hojas, picudo trampa, moko erradicar");
+// labores solo donde corresponde; sin curas mágicas cruzadas
+let gl=G.newGame(62); const lp=G.tileAt(gl,8,4); lp.sigatoka=30; lp.picudo=20; lp.moko=true; lp.hojas=10;
+let dineroL=gl.money;
+rr=G.build(gl,8,4,"broca"); assert.ok(!rr.ok&&gl.money===dineroL,"control broca en plátano debe rechazarse sin cobrar");
+rr=G.build(gl,8,4,"roya"); assert.ok(!rr.ok&&lp.sigatoka===30&&gl.money===dineroL,"control roya no debe curar sigatoka ni cobrar en plátano");
+rr=G.build(gl,8,4,"humicos"); assert.ok(rr.ok&&lp.sigatoka===30&&lp.picudo===20&&lp.moko===true,"húmicos curaron sigatoka/picudo/moko: prohibido");
+rr=G.build(gl,8,4,"deshoje"); assert.ok(rr.ok&&lp.sigatoka===16&&lp.picudo===20&&lp.moko===true&&lp.hojas===9,"deshoje debe bajar sigatoka, dejar 9 hojas y no curar picudo/moko");
+lp.hojas=5; dineroL=gl.money;
+rr=G.build(gl,8,4,"deshoje"); assert.ok(!rr.ok&&gl.money===dineroL&&rr.msg.includes("≥5"),"sobre-deshoje con 5 hojas debe rechazarse");
+const lc=G.tileAt(gl,6,4); lc.broca=20; lc.roya=30; lc.sigatoka=25;
+rr=G.build(gl,6,4,"broca"); assert.ok(rr.ok&&lc.broca===9&&lc.repase===2,"re-recolección debe bajar broca sin eliminarla");
+rr=G.build(gl,6,4,"roya"); assert.ok(rr.ok&&lc.roya===16.5&&lc.sigatoka===25,"control roya café no debe tocar sigatoka");
+rr=G.build(gl,6,4,"deshoje"); assert.ok(!rr.ok,"deshoje en café solo debe rechazarse");
+rr=G.build(gl,8,4,"poda"); assert.ok(!rr.ok,"poda en plátano solo debe rechazarse");
+rr=G.build(gl,8,4,"zoqueo"); assert.ok(!rr.ok,"zoqueo en plátano debe rechazarse");
+// trampa sanitaria: broca en café, picudo en plátano, ambas en asocio; efecto mensual
+let gtrap=G.newGame(63); const tc=G.tileAt(gtrap,6,4); tc.broca=10;
+rr=G.build(gtrap,6,4,"trampa"); assert.ok(rr.ok&&tc.trap&&tc.broca===8,"trampa café no bajó broca");
+const tp2=G.tileAt(gtrap,8,4); tp2.picudo=20;
+rr=G.build(gtrap,8,4,"trampa"); assert.ok(rr.ok&&tp2.trap&&tp2.picudo===18,"trampa plátano no bajó picudo");
+const brocaAntesMes=tc.broca, picudoAntesMes=tp2.picudo;
+G.advanceMonth(gtrap);
+assert.ok(tc.broca<brocaAntesMes+1.5&&tp2.picudo<picudoAntesMes+0.3,"trampa no actúa cada mes");
+console.log("OK v0.3.3 labores coherentes | rechazos sin cobro, sin curas cruzadas, trampa broca/picudo");
+// zoqueo 60+ con retorno 18, poda temporal, encalado hacia 5,5
+let gzo=G.newGame(64); const czo=G.tileAt(gzo,6,4); czo.age=59;
+rr=G.build(gzo,6,4,"zoqueo"); assert.ok(!rr.ok,"zoqueo a los 59 meses debe rechazarse");
+czo.age=60; rr=G.build(gzo,6,4,"zoqueo"); assert.ok(rr.ok&&czo.age===0,"zoqueo a los 60 meses debe renovar");
+for(const c of gzo.tiles)if(c!==czo&&["cafe","cafeplatano"].includes(c.type))c.type="vacio"; // aislar retorno del zoqueo
+let cargasZo=0; for(let i=0;i<17;i++)cargasZo+=G.advanceMonth(gzo).cargas;
+assert.strictEqual(cargasZo,0,"zoqueo produjo café antes del retorno de 18 meses");
+const cpoda=czo; cpoda.roya=30;
+rr=G.build(gzo,6,4,"poda"); assert.ok(rr.ok&&cpoda.pruned===6&&cpoda.roya===26,"poda sin efecto temporal inicial");
+const royaPoda=cpoda.roya; G.advanceMonth(gzo);
+assert.ok(cpoda.pruned===5,"poda no descuenta su efecto temporal");
+const cph=czo; cph.ph=4.7;
+rr=G.build(gzo,6,4,"encalado"); assert.ok(rr.ok&&cph.ph===5.1,"encalado no acercó pH hacia 5,5");
+cph.ph=5.5; const dineroPh=gzo.money;
+rr=G.build(gzo,6,4,"encalado"); assert.ok(!rr.ok&&gzo.money===dineroPh,"encalar en objetivo 5,5 debe rechazarse sin cobrar");
+console.log("OK v0.3.3 zoqueo/poda/encalado | 60+ meses, retorno 18, poda 6 meses, pH→5,5");
+// evolución diferenciada: humedad empuja roya/sigatoka; sombra/poda/trampa moderan; plátano no cría broca/roya
+function mesSanitario(setup){
+  const g=G.newGame(77); g.month=9; // octubre lluvioso/cosecha
+  for(const c of g.tiles)if(["cafe","platano","cafeplatano"].includes(c.type))c.type="vacio";
+  const c=g.tiles.find(c=>c.type==="vacio"&&c.terrain==="normal"&&c.slope<=55);
+  Object.assign(c,{type:"cafe",age:36,soil:70,health:85,broca:4,roya:8,sigatoka:0,picudo:0,ph:5.5,moisture:60});
+  setup(g,c); G.advanceMonth(g); return c;
+}
+const sinManejo=mesSanitario(()=>{});
+const conSombraPoda=mesSanitario((g,c)=>{
+  const s=g.tiles.find(o=>o.type==="vacio"&&Math.abs(o.x-c.x)+Math.abs(o.y-c.y)===1); s.type="sombra";
+  c.pruned=6; c.trap=true; c.repase=2;
+});
+assert.ok(sinManejo.roya>8,"roya no subió en mes húmedo sin manejo: "+sinManejo.roya);
+assert.ok(conSombraPoda.roya<sinManejo.roya,"sombra/poda no moderaron roya");
+assert.ok(conSombraPoda.broca<sinManejo.broca,"trampa/repase no moderaron broca");
+let gpl=G.newGame(78); const cpl2=G.tileAt(gpl,8,4);
+cpl2.broca=0; cpl2.roya=0; cpl2.sigatoka=10; cpl2.picudo=10; cpl2.hojas=9;
+for(let i=0;i<6;i++)G.advanceMonth(gpl);
+assert.strictEqual(cpl2.broca,0,"plátano solo crió broca de café");
+assert.strictEqual(cpl2.roya,0,"plátano solo crió roya de café");
+assert.ok(cpl2.hojas>=3&&cpl2.hojas<=11,"hojas fuera de rango");
+// capa sanidad refleja presión real por cultivo, no solo salud
+let gcapa=G.newGame(79); const ccapa=G.tileAt(gcapa,6,4);
+ccapa.broca=0; ccapa.roya=0; const sana=G.layerValue(gcapa,ccapa,"sanidad");
+ccapa.broca=20; ccapa.roya=30; const enferma=G.layerValue(gcapa,ccapa,"sanidad");
+assert.ok(sana>enferma&&enferma<60,"capa sanidad no refleja broca/roya");
+const pcapa=G.tileAt(gcapa,8,4); pcapa.sigatoka=0; pcapa.picudo=0; pcapa.moko=false; pcapa.hojas=9;
+const psana=G.layerValue(gcapa,pcapa,"sanidad");
+pcapa.moko=true; assert.ok(G.layerValue(gcapa,pcapa,"sanidad")<psana-30,"capa sanidad no castiga moko");
+assert.strictEqual(G.DATOS.parametros.length,46,"Paso 3 alteró los 46 parámetros");
+console.log("OK v0.3.3 evolución/capa sanidad | roya húmeda",sinManejo.roya,"con manejo",conSombraPoda.roya,
+  "| broca sin/con trampa",sinManejo.broca,conSombraPoda.broca,"| capa sana/enferma",sana,enferma);
