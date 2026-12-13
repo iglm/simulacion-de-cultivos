@@ -41,18 +41,30 @@
        font-size:clamp(15px,1.8vw,21px);font-weight:800;margin-bottom:6px}
   #log div{border-bottom:1px solid rgba(255,255,255,.12);padding:3px 0}
   .ayuda{opacity:.9;font-size:14px}
+  .map-shell{position:relative}
+  .map-overlay{position:absolute;z-index:3;background:rgba(13,31,12,.88);border:2px solid rgba(255,213,77,.85);
+    border-radius:12px;padding:8px 11px;backdrop-filter:blur(3px);box-shadow:0 4px 18px rgba(0,0,0,.35);pointer-events:none}
+  #map-inspector{left:12px;top:12px;max-width:min(360px,44%);font-size:clamp(13px,1.35vw,17px);line-height:1.35}
+  #layer-legend{right:12px;bottom:12px;width:min(320px,42%);font-size:14px;line-height:1.3}
+  .legend-gradient{height:14px;border:1px solid #fff;border-radius:7px;margin:5px 0 3px}
+  .legend-labels{display:flex;justify-content:space-between;gap:8px;font-size:12px}
+  @media(max-width:900px){#map-inspector{max-width:58%}#layer-legend{width:52%}}
 </style>
 </head>
 <body>
 <h1>🌿 Simulación de Cultivos</h1>
-<div class="autor">Un Cities: Skylines de agronomía cafetera · Autor: <strong>Lucas Mateo Tabares Franco</strong> · v0.5.0 mapa continuo de finca real: relieve, valle/laderas, quebrada y camino, cámara suave, tierra con valor geográfico · 100 % autónomo, sin conexión ni servidor externo</div>
+<div class="autor">Un Cities: Skylines de agronomía cafetera · Autor: <strong>Lucas Mateo Tabares Franco</strong> · v0.5.1 render cartográfico continuo: superficie interpolada con hillshade y curvas de nivel, capas con leyenda, inspector flotante · 100 % autónomo, sin conexión ni servidor externo</div>
 <div id="hud" aria-live="polite"></div>
 <div id="save-warning" role="alert" aria-live="assertive" hidden></div>
 <div id="statusbar" aria-live="polite">🧰 Herramienta · 🗺️ Capa · 📐 Distancia · ⏱️ Velocidad</div>
 <div class="layout">
   <main>
     <div class="acciones"><button id="btn-layer">🗺️ Capa: Normal (C / Y)</button><button id="btn-zoom-out">➖ Zoom</button><button id="btn-zoom-in">➕ Zoom</button><button id="btn-tilt">⛰️ Inclinación / relieve</button><button id="btn-local">📴 100 % local</button></div>
-    <canvas id="map" width="1120" height="800" tabindex="0" aria-label="Mapa continuo de la finca con relieve, valle, laderas, quebrada y camino; arrastra para explorar"></canvas>
+    <div class="map-shell">
+      <canvas id="map" width="1120" height="800" tabindex="0" aria-label="Mapa cartográfico continuo de la finca con superficie interpolada, hillshade, curvas de nivel, quebrada y camino; arrastra para explorar"></canvas>
+      <div id="map-inspector" class="map-overlay" aria-live="polite">🎯 Inspector contextual</div>
+      <div id="layer-legend" class="map-overlay" aria-live="polite">🗺️ Leyenda de capa</div>
+    </div>
     <div id="palette" aria-label="Herramientas de construcción"></div>
     <div class="panel"><div id="spacinginfo"><strong>📐 Distancia de siembra:</strong> elige Café, Plátano o Café+Plátano.</div>
       <div class="acciones" aria-label="Distancia de siembra">
@@ -77,11 +89,11 @@
   <aside>
     <div class="panel"><div id="msg"></div><div id="edu"></div><div id="tileinfo"></div><div id="sanidad">🩺 Sanidad: mueve el cursor a una parcela.</div></div>
     <div class="panel"><h2>🧭 Minimapa y capa</h2><canvas id="minimap" width="280" height="200" aria-label="Minimapa"></canvas><div id="layerinfo"></div></div>
-    <div class="panel"><h2>🏅 Misiones y objetivos</h2><div id="missions"></div><hr><div id="objectives"></div></div>
+    <details class="panel"><summary>🏅 Misiones y objetivos</summary><div id="missions"></div><hr><div id="objectives"></div></details>
     <div class="panel"><div id="clima-tierra"></div></div>
     <div class="panel"><div id="credito-info"></div><hr><div id="flujo">💸 Flujo de caja: avanza un mes para ver el desglose.</div>
       <small>La partida se guarda sola en este equipo (guardado v2: tierra, distancia, edad, clima, velocidad, cursor/cámara/capa).</small></div>
-    <div class="panel"><h2>📰 Diario de la vereda</h2><div id="log"></div></div>
+    <details class="panel"><summary>📰 Diario de la vereda</summary><div id="log"></div></details>
     <details class="panel"><summary>⚖️ Café solo vs plátano vs asocio</summary><div id="estrategia"></div></details>
   </aside>
 </div>

@@ -4,7 +4,7 @@
 const W = 14, H = 10;
 const DATOS = (typeof DATOS_LIBROS!=="undefined")?DATOS_LIBROS:require("./datos.js");
 const P = {}; DATOS.parametros.forEach(p=>P[p.id]=p.valor);
-/* v0.5.0 mapa continuo finca real: relieve/cámara suave/valor tierra/100 % autónomo local. v0.4.3 Paso 7 calidad/Xbox: HUD coherente (fuente única hudSummary), sin presiones en casillas sin lote, layout TV compacto. v0.4.2 Xbox/TV mando completo, guardado v2/migración y MSIX Dev Mode. v0.4.1 Paso 5: distancia de siembra, capital/crédito inicial y ritmo turbo. v0.4.0 salto escala: tierra/clima ENSO/altitud/vivero/3D. v0.3.3 Paso 3: manejo integrado sanitario sin soluciones mágicas. v0.3.2 Paso 2: balance café/plátano/asocio y flujo de caja transparente. v0.3.1 ritmo/misiones/mensajes; v0.3.0 terreno; v0.2.0 data-driven desde datos-libros.json (libros de Lucas). */
+/* v0.5.1 render cartográfico continuo: superficie interpolada hillshade/curvas/capas con leyenda/HUD flotante. v0.5.0 mapa continuo finca real: relieve/cámara suave/valor tierra/100 % autónomo local. v0.4.3 Paso 7 calidad/Xbox: HUD coherente (fuente única hudSummary), sin presiones en casillas sin lote, layout TV compacto. v0.4.2 Xbox/TV mando completo, guardado v2/migración y MSIX Dev Mode. v0.4.1 Paso 5: distancia de siembra, capital/crédito inicial y ritmo turbo. v0.4.0 salto escala: tierra/clima ENSO/altitud/vivero/3D. v0.3.3 Paso 3: manejo integrado sanitario sin soluciones mágicas. v0.3.2 Paso 2: balance café/plátano/asocio y flujo de caja transparente. v0.3.1 ritmo/misiones/mensajes; v0.3.0 terreno; v0.2.0 data-driven desde datos-libros.json (libros de Lucas). */
 const TOOLS = {
   camino:{name:"Camino",cost:240,icon:"🛣️",color:"#b8a888",desc:"Conecta parcelas: +rendimiento y cosecha más barata."},
   casa:{name:"Casa",cost:2700,icon:"🏠",color:"#e8b04b",desc:"Vivienda: +4 trabajadores disponibles."},
@@ -30,7 +30,7 @@ const TOOLS = {
 };
 const PARCEL = ["cafe","platano","cafeplatano"];
 const ACTIONS = ["humicos","fertilizar","broca","roya","zoqueo","poda","deshoje","trampa","encalado"];
-const LAYERS = ["normal","suelo","sanidad","humedad","aptitud"];
+const LAYERS = ["normal","suelo","sanidad","humedad","aptitud","tierra"];
 /* Distancias de siembra (Paso 5): esquemas coherentes con densidades de los libros.
    Café estándar 2x1=5000/ha (La Catalina); amplia 2x2=2500; densa 1,5x1=6667.
    Plátano mono 3x3=1111, 3x2=1667, 2x2=2500. Asocio estándar = mateado 278 plátano/ha
@@ -176,6 +176,84 @@ function projectTile(c,cam,width,height){
   const cm=normalizeCamera(cam),sc=Math.min(width/25,height/15.5)*cm.zoom;
   const elev=Math.max(0,(c.altitude-900)/1300)*58*cm.zoom*(0.45+cm.tilt);
   return{x:width/2+cm.x+(c.x-c.y)*sc,y:height*0.08+cm.y+(c.x+c.y)*sc*cm.tilt-elev,sc,elev,tilt:cm.tilt};
+}
+/* ---------- v0.5.1 render cartográfico continuo (lógica pura) ---------- */
+const LAYER_LEGENDS={
+  normal:{titulo:"Normal · cobertura y relieve",descripcion:"Café, plátano, asocio, sombra y bosque sobre superficie continua con hillshade; sin símbolos de precio por casilla.",paradas:[{valor:0,color:"#8fbf3f",label:"plátano / valle"},{valor:50,color:"#2e6b34",label:"café / asocio"},{valor:100,color:"#174d26",label:"bosque / sombra"}]},
+  suelo:{titulo:"Suelo · fertilidad 0–100",descripcion:"Gradiente de fertilidad del suelo; el inspector muestra el valor exacto del punto.",paradas:[{valor:0,color:"#8d6e63",label:"0 pobre"},{valor:50,color:"#c9a227",label:"50 medio"},{valor:100,color:"#43a047",label:"100 fértil"}]},
+  sanidad:{titulo:"Sanidad · salud del lote 0–100",descripcion:"Solo lotes sembrados; gris = sin lote, no aplica presión de cultivo.",paradas:[{valor:0,color:"#c62828",label:"0 crítico"},{valor:50,color:"#c9a227",label:"50 vigilar"},{valor:100,color:"#43a047",label:"100 sano"}]},
+  humedad:{titulo:"Humedad · 0–100",descripcion:"Humedad del terreno y cercanía a quebrada; útil para plátano y El Niño.",paradas:[{valor:0,color:"#d9c27a",label:"0 seco"},{valor:50,color:"#57a773",label:"50 adecuado"},{valor:100,color:"#2477b8",label:"100 muy húmedo"}]},
+  aptitud:{titulo:"Aptitud · café/plátano 0–100",descripcion:"Mejor aptitud entre café y plátano según altitud y pendiente.",paradas:[{valor:0,color:"#8d6e63",label:"0 baja"},{valor:50,color:"#ffb300",label:"50 media"},{valor:100,color:"#2e7d32",label:"100 alta"}]},
+  tierra:{titulo:"Tierra · valor y potencial",descripcion:"Gradiente de valor/potencial por geografía; precio exacto solo en el inspector contextual.",paradas:[{valor:0,color:"#b0bec5",label:"difícil / barata"},{valor:50,color:"#c9a227",label:"regular"},{valor:100,color:"#6a1b9a",label:"premium"}]}
+};
+function layerLegend(layer){return LAYER_LEGENDS[layer]||LAYER_LEGENDS.normal;}
+function hexRgb(hex){const n=parseInt(hex.slice(1),16);return[(n>>16)&255,(n>>8)&255,n&255];}
+function thematicColor(layer,value){
+  if(value===null||value===undefined||!Number.isFinite(value))return "#8d8d8d";
+  const stops=layerLegend(layer).paradas,v=Math.max(0,Math.min(100,value));
+  let a=stops[0],b=stops[stops.length-1];
+  for(let i=0;i<stops.length-1;i++)if(v>=stops[i].valor&&v<=stops[i+1].valor){a=stops[i];b=stops[i+1];break;}
+  const t=b.valor===a.valor?0:(v-a.valor)/(b.valor-a.valor),ca=hexRgb(a.color),cb=hexRgb(b.color);
+  return "rgb("+ca.map((c,i)=>Math.round(c+(cb[i]-c)*t)).join(",")+")";
+}
+function elevationAt(g,x,y){
+  const cx=Math.max(0,Math.min(W-1,x)),cy=Math.max(0,Math.min(H-1,y));
+  const x0=Math.floor(cx),y0=Math.floor(cy),x1=Math.min(W-1,x0+1),y1=Math.min(H-1,y0+1),tx=cx-x0,ty=cy-y0;
+  const a=tileAt(g,x0,y0).altitude,b=tileAt(g,x1,y0).altitude,c=tileAt(g,x0,y1).altitude,d=tileAt(g,x1,y1).altitude;
+  return a*(1-tx)*(1-ty)+b*tx*(1-ty)+c*(1-tx)*ty+d*tx*ty; // interpolación bilineal continua
+}
+function elevationGradient(g,x,y){
+  const e=0.35;
+  return{dx:(elevationAt(g,x+e,y)-elevationAt(g,x-e,y))/(2*e),dy:(elevationAt(g,x,y+e)-elevationAt(g,x,y-e))/(2*e)};
+}
+function hillshadeAt(g,x,y){
+  const gr=elevationGradient(g,x,y),slope=Math.hypot(gr.dx,gr.dy);
+  const aspect=slope?Math.atan2(gr.dy,gr.dx):0, sun=2.35; // luz cartográfica noroeste
+  const shade=0.62+0.38*Math.cos(aspect-sun)*Math.min(1,slope/260);
+  return Math.max(0.35,Math.min(1.18,shade));
+}
+function contourSegments(g,level){
+  const segs=[],interp=(x1,y1,v1,x2,y2,v2)=>{const t=(level-v1)/(v2-v1);return[x1+(x2-x1)*t,y1+(y2-y1)*t];};
+  for(let y=0;y<H-1;y++)for(let x=0;x<W-1;x++){
+    const pts=[[x,y,tileAt(g,x,y).altitude],[x+1,y,tileAt(g,x+1,y).altitude],[x+1,y+1,tileAt(g,x+1,y+1).altitude],[x,y+1,tileAt(g,x,y+1).altitude]];
+    const cross=[];
+    for(let i=0;i<4;i++){const a=pts[i],b=pts[(i+1)%4];if((a[2]-level)*(b[2]-level)<0)cross.push(interp(a[0],a[1],a[2],b[0],b[1],b[2]));}
+    if(cross.length>=2)segs.push([cross[0],cross[1]]);
+    if(cross.length===4)segs.push([cross[2],cross[3]]);
+  }
+  return segs; // marching squares: curvas de nivel reales sobre elevación interpolada
+}
+function projectPoint(g,x,y,cam,width,height){
+  const cm=normalizeCamera(cam),sc=Math.min(width/25,height/15.5)*cm.zoom,alt=elevationAt(g,x,y);
+  const elev=Math.max(0,(alt-900)/1300)*58*cm.zoom*(0.45+cm.tilt);
+  return{x:width/2+cm.x+(x-y)*sc,y:height*0.08+cm.y+(x+y)*sc*cm.tilt-elev,sc,elev,tilt:cm.tilt,altitude:alt};
+}
+function smoothPolyline(points,samplesPerSegment){
+  if(!points||points.length<2)return(points||[]).slice();
+  const n=Math.max(2,samplesPerSegment||8),out=[],P=i=>points[Math.max(0,Math.min(points.length-1,i))];
+  for(let i=0;i<points.length-1;i++)for(let j=0;j<n;j++){
+    const t=j/n,t2=t*t,t3=t2*t,p0=P(i-1),p1=P(i),p2=P(i+1),p3=P(i+2);
+    out.push([0.5*((2*p1[0])+(-p0[0]+p2[0])*t+(2*p0[0]-5*p1[0]+4*p2[0]-p3[0])*t2+(-p0[0]+3*p1[0]-3*p2[0]+p3[0])*t3),
+              0.5*((2*p1[1])+(-p0[1]+p2[1])*t+(2*p0[1]-5*p1[1]+4*p2[1]-p3[1])*t2+(-p0[1]+3*p1[1]-3*p2[1]+p3[1])*t3)]);
+  }
+  out.push(points[points.length-1].slice());return out; // Catmull-Rom: quebrada/caminos suaves
+}
+function coverageVisual(c,zoom){
+  const z=zoom||1,age=c.age||0,health=(c.health??85)/100,sp=tileSpacing(c);
+  const densidadBase=c.terrain==="bosque"||c.type==="sombra"?1:sp?Math.min(1.35,(sp.cafeHa+sp.platanoHa)/5000):0;
+  const detalle=z<0.9?"lejano":z<1.55?"medio":"cercano";
+  const plantas=detalle==="lejano"?Math.round(3*densidadBase):detalle==="medio"?Math.round(6*densidadBase):Math.round(10*densidadBase);
+  const alturaCafe=c.type==="cafe"||c.type==="cafeplatano"?0.35+0.85*Math.min(1,age/36):0;
+  const alturaPlatano=c.type==="platano"||c.type==="cafeplatano"?0.45+1.05*Math.min(1,age/14):0;
+  return{densidad:+densidadBase.toFixed(3),detalle,plantasVisibles:Math.max(0,plantas),
+    alturaCafe:+(alturaCafe*(0.75+0.25*health)).toFixed(3),alturaPlatano:+(alturaPlatano*(0.75+0.25*health)).toFixed(3),
+    alturaBosque:c.terrain==="bosque"||c.type==="sombra"?1.65:0,salud:health};
+}
+function tileRenderPlan(g,c,layer,zoom){
+  const lv=landValue(g,c);
+  return{layer,superficie:"continua-interpolada",hillshade:hillshadeAt(g,c.x,c.y),
+    simbolos:layer==="normal"?[]:[],precioEnMapa:false,precioInspector:lv.precio,
+    valorTematico:layer==="normal"?null:layerValue(g,c,layer),cobertura:coverageVisual(c,zoom)};
 }
 function checksumTexto(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return ("00000000"+(h>>>0).toString(16)).slice(-8);}
 function checksumSave(save){try{const d=JSON.parse(save);delete d.savedAt;return checksumTexto(JSON.stringify(d));}catch(e){return checksumTexto(save);}}
@@ -384,6 +462,7 @@ function layerValue(g,c,layer){
   if(layer==="suelo")return Math.round(c.soil||0);
   if(layer==="humedad")return Math.round(c.moisture??50);
   if(layer==="aptitud")return Math.max(c.aptCafe||0,c.aptPlatano||0);
+  if(layer==="tierra"){if(c.terrain!=="normal")return null;const lv=landValue(g,c);return Math.max(0,Math.min(100,Math.round((lv.precio-450)/24)));}
   if(layer==="sanidad"){
     if(!PARCEL.includes(c.type))return null; // sin lote: sin presión de cultivo, no pintar "sano"
     let presion=0;
@@ -737,7 +816,7 @@ function objectives(g){
 }
 
 /* ---------- v0.4.2 Xbox/TV: mando, guardado y migración (lógica pura) ---------- */
-const APP_VERSION="0.5.0";
+const APP_VERSION="0.5.1";
 const SAVE_VERSION=2, SAVE_KEY="simulacion-de-cultivos", SAVE_KEY_VIEJA="vereda-viva";
 const PAD_MAP={0:"construir",1:"demoler-cerrar",2:"avanzar-mes",3:"capa",4:"herramienta-anterior",5:"herramienta-siguiente",
   6:"zoom-menos",7:"zoom-mas",8:"pausa",9:"velocidad",10:"comprar-hectarea",11:"distancia",
@@ -779,7 +858,7 @@ function deserializeSave(raw){
   return{game:newGame(),ui:defaultUI(),migrated:false,error:"sin-partida"};
 }
 if(typeof module!=="undefined"&&module.exports){
-  module.exports={W,H,TOOLS,DATOS,P,LAYERS,newGame,normalizeGame,build,advanceMonth,loan,payDebt,objectives,avgSoil,count,capacity,laborNeeded,tileAt,aptitudeFor,layerValue,cycleLayer,SPEED_MODES,MONTH_MS,setSpeed,cycleSpeed,tickTime,guidedMissions,claimMissions,educationFor,inspectTile,ensureProgress,balanceEstrategias,flujoTexto,diagnosticoSanitario,alertasSanitarias,buyLand,buyHectare,landPrice,ownedAreaHa,treeCapacity,altitudeFactor,stageForAge,climateStep,nurseryConsume,SPACING,SPACING_IDS,SPEED_FACTOR,SPEED_LABEL,CAPITAL_INICIAL,CUPO_CREDITO,META_CAJA,spacingFor,setSpacing,cycleSpacing,tileSpacing,plantsOnTile,creditInfo,APP_VERSION,SAVE_VERSION,SAVE_KEY,SAVE_KEY_VIEJA,PAD_MAP,PAD_ACTIONS,padAction,padMapCoverage,saveToStorage,moveCursor,cycleTool,defaultUI,normalizeUI,serializeGame,deserializeSave,fmtHa,plantasSembradas,hudSummary,tileInfoText,rightStickAction,terrainZone,landValue,mapFeatures,defaultCamera,normalizeCamera,panCamera,zoomCamera,tiltCamera,stepCamera,projectTile,checksumTexto,checksumSave,backupPayload,localAutonomyPlan};
+  module.exports={W,H,TOOLS,DATOS,P,LAYERS,newGame,normalizeGame,build,advanceMonth,loan,payDebt,objectives,avgSoil,count,capacity,laborNeeded,tileAt,aptitudeFor,layerValue,cycleLayer,SPEED_MODES,MONTH_MS,setSpeed,cycleSpeed,tickTime,guidedMissions,claimMissions,educationFor,inspectTile,ensureProgress,balanceEstrategias,flujoTexto,diagnosticoSanitario,alertasSanitarias,buyLand,buyHectare,landPrice,ownedAreaHa,treeCapacity,altitudeFactor,stageForAge,climateStep,nurseryConsume,SPACING,SPACING_IDS,SPEED_FACTOR,SPEED_LABEL,CAPITAL_INICIAL,CUPO_CREDITO,META_CAJA,spacingFor,setSpacing,cycleSpacing,tileSpacing,plantsOnTile,creditInfo,APP_VERSION,SAVE_VERSION,SAVE_KEY,SAVE_KEY_VIEJA,PAD_MAP,PAD_ACTIONS,padAction,padMapCoverage,saveToStorage,moveCursor,cycleTool,defaultUI,normalizeUI,serializeGame,deserializeSave,fmtHa,plantasSembradas,hudSummary,tileInfoText,rightStickAction,terrainZone,landValue,mapFeatures,defaultCamera,normalizeCamera,panCamera,zoomCamera,tiltCamera,stepCamera,projectTile,checksumTexto,checksumSave,backupPayload,localAutonomyPlan,LAYER_LEGENDS,layerLegend,thematicColor,elevationAt,elevationGradient,hillshadeAt,contourSegments,projectPoint,smoothPolyline,coverageVisual,tileRenderPlan};
 }
 /* ---------- capa navegador / Xbox ---------- */
 if(typeof document!=="undefined"){
@@ -800,53 +879,87 @@ if(typeof document!=="undefined"){
   function togglePanelDatos(force){panelDatosAbierto=(typeof force==="boolean")?force:!panelDatosAbierto;
     const d=$("panel-datos");if(d)d.hidden=!panelDatosAbierto;
     render(panelDatosAbierto?"📚 Panel de datos abierto (B cierra).":"Panel de datos cerrado.");return panelDatosAbierto;}
-  function layerColor(c){
+  function baseColor(c){
     if(c.terrain==="quebrada")return "#2477b8"; if(c.terrain==="bosque")return "#174d26";
-    if(layer==="normal")return c.type==="vacio"?("rgb("+(105+c.soil)+","+(140+c.soil/2)+",75)"):TOOLS[c.type].color;
-    const v=layerValue(g,c,layer);
-    if(v===null)return "#8d8d8d";
-    if(layer==="humedad")return "rgb("+(40+v)+","+(100+v)+",220)";
-    if(layer==="sanidad")return v===null?"#8d8d8d":v>=75?"#43a047":v>=50?"#c9a227":"#c62828"; // gris = sin lote, no aplica
-    if(layer==="aptitud")return v>=85?"#2e7d32":v>=65?"#9ccc65":v>=45?"#ffb300":"#8d6e63";
-    return "rgb("+(90+v)+","+(70+v)+",45)";
+    if(layer!=="normal")return thematicColor(layer,layerValue(g,c,layer));
+    if(c.type==="vacio")return "rgb("+(105+c.soil)+","+(140+Math.round(c.soil/2))+",75)";
+    return TOOLS[c.type].color;
+  }
+  function layerColor(c){return baseColor(c);}
+  function shadeRgb(color,f){
+    let r,gcol,b;
+    if(color.startsWith("#")){const n=parseInt(color.slice(1),16);r=(n>>16)&255;gcol=(n>>8)&255;b=n&255;}
+    else{const m=color.match(/\d+/g);if(!m)return color;[r,gcol,b]=m.map(Number);}
+    return "rgb("+[r,gcol,b].map(v=>Math.max(0,Math.min(255,Math.round(v*f)))).join(",")+")";
   }
   function iso(c){return projectTile(c,cam,canvas.width,canvas.height);}
+  function isoXY(x,y){return projectPoint(g,x,y,cam,canvas.width,canvas.height);}
   function poly(pts,fill,stroke){ctx.beginPath();pts.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();ctx.fillStyle=fill;ctx.fill();
-    if(stroke!==false){ctx.strokeStyle="rgba(30,50,25,.16)";ctx.lineWidth=1;ctx.stroke();}}
+    if(stroke===true){ctx.strokeStyle="rgba(30,50,25,.16)";ctx.lineWidth=1;ctx.stroke();}}
   function smoothPath(tiles,color,width){
-    if(tiles.length<2)return;const pts=tiles.map(c=>iso(c));
+    if(tiles.length<2)return;
+    const pts=smoothPolyline(tiles.map(c=>[c.x,c.y]),10).map(([x,y])=>isoXY(x,y));
     ctx.strokeStyle=color;ctx.lineWidth=width;ctx.lineCap="round";ctx.lineJoin="round";ctx.beginPath();
-    ctx.moveTo(pts[0].x,pts[0].y);
-    for(let i=1;i<pts.length-1;i++){const mx=(pts[i].x+pts[i+1].x)/2,my=(pts[i].y+pts[i+1].y)/2;ctx.quadraticCurveTo(pts[i].x,pts[i].y,mx,my);}
-    ctx.lineTo(pts[pts.length-1].x,pts[pts.length-1].y);ctx.stroke();
+    pts.forEach((q,i)=>i?ctx.lineTo(q.x,q.y):ctx.moveTo(q.x,q.y));ctx.stroke();
   }
   function mapLabel(text,x,y){ctx.font="700 15px system-ui";ctx.textAlign="center";
     ctx.fillStyle="rgba(255,255,255,.82)";const w=ctx.measureText(text).width+16;
     ctx.beginPath();ctx.roundRect(x-w/2,y-13,w,24,12);ctx.fill();ctx.fillStyle="#17351c";ctx.fillText(text,x,y+4);}
-  function shade(hex,f){const n=parseInt(hex.slice(1),16);let r=(n>>16)&255,g=(n>>8)&255,b=n&255;
-    if(Number.isNaN(r))return hex;r=Math.min(255,Math.round(r*f));g=Math.min(255,Math.round(g*f));b=Math.min(255,Math.round(b*f));
-    return "rgb("+r+","+g+","+b+")";}
+  function shade(hex,f){return shadeRgb(hex,f);}
   function drawPlant(c,cx,cy,sc){
-    const ageF=Math.min(1,0.25+c.age/36);
-    const drawTree=(dx,h,col,rad)=>{ctx.strokeStyle="#5b3a1e";ctx.lineWidth=Math.max(2,sc*0.06);
-      ctx.beginPath();ctx.moveTo(cx+dx,cy);ctx.lineTo(cx+dx,cy-h);ctx.stroke();
-      ctx.fillStyle=col;ctx.beginPath();ctx.arc(cx+dx,cy-h-rad*0.4,rad,0,7);ctx.fill();
-      ctx.beginPath();ctx.arc(cx+dx-rad*0.7,cy-h,rad*0.65,0,7);ctx.fill();
-      ctx.beginPath();ctx.arc(cx+dx+rad*0.7,cy-h,rad*0.65,0,7);ctx.fill();};
-    if(c.type==="cafe"||c.type==="cafeplatano")for(const dx of[-0.45,0,0.45])drawTree(dx*sc,sc*(0.55+0.75*ageF),"#1f6b2e",sc*(0.22+0.16*ageF));
-    if(c.type==="platano"||c.type==="cafeplatano")for(const dx of[-0.25,0.3]){
-      const h=sc*(0.8+1.15*Math.min(1,c.age/14));ctx.strokeStyle="#7aa63a";ctx.lineWidth=Math.max(3,sc*0.09);
-      ctx.beginPath();ctx.moveTo(cx+dx*sc,cy);ctx.lineTo(cx+dx*sc,cy-h);ctx.stroke();
-      ctx.strokeStyle="#57a773";ctx.lineWidth=Math.max(2,sc*0.07);
-      for(let i=0;i<6;i++){const a=-2.7+i*0.55;ctx.beginPath();ctx.moveTo(cx+dx*sc,cy-h);
-        ctx.quadraticCurveTo(cx+dx*sc+Math.cos(a)*sc*0.55,cy-h+Math.sin(a)*sc*0.4-sc*0.18,cx+dx*sc+Math.cos(a)*sc*0.85,cy-h+Math.sin(a)*sc*0.55);ctx.stroke();}
+    const vis=coverageVisual(c,cam.zoom),n=Math.max(1,vis.plantasVisibles);
+    const offsets=[[-.42,-.08],[0,.08],[.42,-.06],[-.25,.22],[.28,.2],[-.5,.16],[.52,.14],[-.12,-.2],[.15,-.22],[0,-.02]];
+    const drawTree=(dx,dy,h,col,rad)=>{ctx.strokeStyle="#5b3a1e";ctx.lineWidth=Math.max(2,sc*0.055);
+      ctx.beginPath();ctx.moveTo(cx+dx,cy+dy);ctx.lineTo(cx+dx,cy+dy-h);ctx.stroke();
+      ctx.fillStyle=col;ctx.beginPath();ctx.arc(cx+dx,cy+dy-h-rad*0.4,rad,0,7);ctx.fill();
+      ctx.beginPath();ctx.arc(cx+dx-rad*0.7,cy+dy-h,rad*0.62,0,7);ctx.fill();
+      ctx.beginPath();ctx.arc(cx+dx+rad*0.7,cy+dy-h,rad*0.62,0,7);ctx.fill();};
+    if(c.type==="cafe"||c.type==="cafeplatano")
+      for(let i=0;i<n;i++){const [ox,oy]=offsets[i%offsets.length];
+        drawTree(ox*sc,oy*sc*cam.tilt,sc*vis.alturaCafe,vis.salud<0.55?"#7a7a35":"#1f6b2e",sc*(0.16+0.13*Math.min(1,c.age/36)));}
+    if(c.type==="platano"||c.type==="cafeplatano"){
+      const np=Math.max(1,Math.round(n*0.55));
+      for(let i=0;i<np;i++){const [ox,oy]=offsets[(i*2+1)%offsets.length],x=cx+ox*sc,y=cy+oy*sc*cam.tilt,h=sc*vis.alturaPlatano;
+        ctx.strokeStyle="#7aa63a";ctx.lineWidth=Math.max(3,sc*0.085);
+        ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x,y-h);ctx.stroke();
+        ctx.strokeStyle=vis.salud<0.55?"#a8a04a":"#57a773";ctx.lineWidth=Math.max(2,sc*0.065);
+        const hojas=vis.detalle==="cercano"?7:5;
+        for(let j=0;j<hojas;j++){const a=-2.7+j*(5.4/(hojas-1));ctx.beginPath();ctx.moveTo(x,y-h);
+          ctx.quadraticCurveTo(x+Math.cos(a)*sc*0.5,y-h+Math.sin(a)*sc*0.38-sc*0.18,x+Math.cos(a)*sc*0.82,y-h+Math.sin(a)*sc*0.52);ctx.stroke();}}
     }
-    if(c.type==="sombra"||c.terrain==="bosque")drawTree(0,sc*1.7,"#174d26",sc*0.48);
+    if(c.type==="sombra"||c.terrain==="bosque")
+      for(let i=0;i<Math.max(2,Math.round(n*0.7));i++){const [ox,oy]=offsets[i%offsets.length];
+        drawTree(ox*sc,oy*sc*cam.tilt,sc*vis.alturaBosque,"#174d26",sc*0.42);}
     if(["casa","bodega","beneficio","vivero"].includes(c.type)){
       const h=sc*(c.type==="beneficio"?1.25:0.85),w=sc*0.95;
       poly([[cx-w/2,cy],[cx,cy-h],[cx+w/2,cy],[cx,cy+sc*0.28]],TOOLS[c.type].color);
-      poly([[cx-w/2,cy],[cx,cy+sc*0.28],[cx,cy+sc*0.28+h*0.45],[cx-w/2,cy+h*0.45]],shade(TOOLS[c.type].color.startsWith("#")?TOOLS[c.type].color:"#888888",0.65));
+      poly([[cx-w/2,cy],[cx,cy+sc*0.28],[cx,cy+sc*0.28+h*0.45],[cx-w/2,cy+h*0.45]],shadeRgb(TOOLS[c.type].color,0.65));
       ctx.font=Math.round(sc*0.55)+"px serif";ctx.textAlign="center";ctx.fillText(TOOLS[c.type].icon,cx,cy-h*0.25);
+    }
+  }
+  function drawSurface(){
+    const step=cam.zoom>1.55?0.34:cam.zoom>0.95?0.5:0.67;
+    // Malla continua interpolada: sin rombos ni bordes duros por casilla.
+    for(let y=-0.5;y<H-0.5;y+=step)for(let x=-0.5;x<W-0.5;x+=step){
+      const pts=[[x,y],[x+step,y],[x+step,y+step],[x,y+step]].map(([px,py])=>isoXY(px,py));
+      const cx=x+step/2,cy=y+step/2;
+      const near=tileAt(g,Math.max(0,Math.min(W-1,Math.round(cx))),Math.max(0,Math.min(H-1,Math.round(cy))));
+      const hs=hillshadeAt(g,cx,cy);
+      poly(pts.map(q=>[q.x,q.y]),shadeRgb(baseColor(near),hs));
+      if(!near.owned&&near.terrain==="normal"&&layer==="normal"){
+        ctx.fillStyle="rgba(238,230,205,.20)";ctx.beginPath();
+        pts.forEach((q,i)=>i?ctx.lineTo(q.x,q.y):ctx.moveTo(q.x,q.y));ctx.closePath();ctx.fill();
+      }
+    }
+    // Curvas de nivel por marching squares sobre la elevación interpolada.
+    ctx.lineCap="round";
+    for(const level of [1200,1350,1500,1650,1800,1950]){
+      ctx.strokeStyle=level%300===0?"rgba(80,55,25,.42)":"rgba(80,55,25,.24)";
+      ctx.lineWidth=level%300===0?1.6:1;
+      for(const seg of contourSegments(g,level)){
+        const a=isoXY(seg[0][0],seg[0][1]),b=isoXY(seg[1][0],seg[1][1]);
+        ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();
+      }
     }
   }
   function draw(){
@@ -855,31 +968,23 @@ if(typeof document!=="undefined"){
     const grad=ctx.createLinearGradient(0,0,0,canvas.height);grad.addColorStop(0,sky);grad.addColorStop(0.45,"#d9e8c9");grad.addColorStop(1,"#10240f");
     ctx.fillStyle=grad;ctx.fillRect(0,0,canvas.width,canvas.height);
     if(g.climaActual&&g.climaActual.sol==="sol"){ctx.fillStyle="#ffd54d";ctx.beginPath();ctx.arc(canvas.width-90,72,38,0,7);ctx.fill();}
+    drawSurface();
+    // Quebrada y caminos como polilíneas suaves Catmull-Rom con casing cartográfico.
+    const quebrada=g.tiles.filter(c=>c.terrain==="quebrada").sort((a,b)=>a.x-b.x||a.y-b.y);
+    smoothPath(quebrada,"rgba(18,82,135,.92)",Math.max(9,42*cam.zoom*0.32));
+    smoothPath(quebrada,"rgba(64,165,225,.95)",Math.max(6,42*cam.zoom*0.23));
+    smoothPath(quebrada,"rgba(220,245,255,.9)",Math.max(2,42*cam.zoom*0.08));
+    const camino=g.tiles.filter(c=>c.type==="camino").sort((a,b)=>a.x-b.x);
+    smoothPath(camino,"rgba(105,82,50,.82)",Math.max(8,42*cam.zoom*0.28));
+    smoothPath(camino,"rgba(238,226,198,.97)",Math.max(6,42*cam.zoom*0.21));
+    smoothPath(camino,"rgba(120,96,62,.55)",2);
     const ordered=[...g.tiles].sort((a,b)=>(a.x+a.y)-(b.x+b.y)||a.altitude-b.altitude);
     for(const c of ordered){
-      const {x,y,sc,elev}=iso(c),hw=sc,hh=sc*cam.tilt,depth=10+elev*0.38;
-      const top=[[x,y-hh],[x+hw,y],[x,y+hh],[x-hw,y]];
-      const base=layerColor(c);
-      poly([[x-hw,y],[x,y+hh],[x,y+hh+depth],[x-hw,y+depth]],base.startsWith("#")?shade(base,0.55):"#4a5d3a");
-      poly([[x+hw,y],[x,y+hh],[x,y+hh+depth],[x+hw,y+depth]],base.startsWith("#")?shade(base,0.75):"#5d7347");
-      poly(top,c.owned?base:"#8a8f7a");
-      if(!c.owned){ctx.fillStyle="rgba(40,40,40,.28)";ctx.beginPath();top.forEach(([px,py],i)=>i?ctx.lineTo(px,py):ctx.moveTo(px,py));ctx.closePath();ctx.fill();
-        ctx.fillStyle="#fff";ctx.font="bold "+Math.max(11,Math.round(sc*0.34))+"px sans-serif";ctx.textAlign="center";ctx.fillText("🧭",x,y+4);}
-      if(c.terrain==="quebrada"){ctx.strokeStyle="#bfe9ff";ctx.lineWidth=Math.max(3,sc*0.12);ctx.beginPath();ctx.moveTo(x-hw*0.7,y+hh*0.3);ctx.quadraticCurveTo(x,y-hh*0.5,x+hw*0.7,y+hh*0.2);ctx.stroke();}
-      if(c.type==="camino"){ctx.strokeStyle="#e8dcc0";ctx.lineWidth=Math.max(4,sc*0.28);ctx.beginPath();ctx.moveTo(x-hw*0.8,y);ctx.lineTo(x+hw*0.8,y);ctx.stroke();}
-      drawPlant(c,x,y+hh*0.25,sc);
-      if(layer!=="normal"){ctx.fillStyle="#fff";ctx.font="bold "+Math.max(12,Math.round(sc*0.36))+"px sans-serif";ctx.textAlign="center";ctx.fillText(String(layerValue(g,c,layer)),x,y+hh-4);}
-      if(c.trap){ctx.font="bold 15px sans-serif";ctx.fillText("🪤",x-hw*0.55,y-hh*0.4);}
-      if(PARCEL.includes(c.type)&&diagnosticoSanitario(g,c).alertas.length){ctx.fillStyle="#ff5252";ctx.beginPath();ctx.arc(x+hw*0.62,y-hh*0.55,6,0,7);ctx.fill();}
+      const {x,y,sc}=iso(c);
+      drawPlant(c,x,y+sc*cam.tilt*0.25,sc);
+      if(c.trap){ctx.font="bold 15px sans-serif";ctx.textAlign="center";ctx.fillText("🪤",x-sc*0.55,y-sc*cam.tilt*0.4);}
+      if(PARCEL.includes(c.type)&&diagnosticoSanitario(g,c).alertas.length){ctx.fillStyle="#ff5252";ctx.beginPath();ctx.arc(x+sc*0.62,y-sc*cam.tilt*0.55,6,0,7);ctx.fill();}
     }
-    // capas cartográficas continuas: cauce, camino, curvas de nivel y etiquetas de zona
-    smoothPath(g.tiles.filter(c=>c.terrain==="quebrada").sort((a,b)=>a.x-b.x||a.y-b.y),"rgba(32,119,184,.88)",Math.max(7,34*cam.zoom*0.32));
-    smoothPath(g.tiles.filter(c=>c.terrain==="quebrada").sort((a,b)=>a.x-b.x||a.y-b.y),"rgba(191,233,255,.9)",Math.max(2,34*cam.zoom*0.1));
-    smoothPath(g.tiles.filter(c=>c.type==="camino").sort((a,b)=>a.x-b.x),"rgba(232,220,192,.96)",Math.max(6,34*cam.zoom*0.26));
-    smoothPath(g.tiles.filter(c=>c.type==="camino").sort((a,b)=>a.x-b.x),"rgba(120,96,62,.55)",2);
-    ctx.strokeStyle="rgba(90,65,35,.28)";ctx.lineWidth=1.2;
-    for(const level of [1300,1500,1700,1900]){const pts=g.tiles.filter(c=>Math.abs(c.altitude-level)<55).sort((a,b)=>a.x-b.x||a.y-b.y);
-      if(pts.length>2){ctx.beginPath();pts.forEach((c,i)=>{const q=iso(c);i?ctx.lineTo(q.x,q.y):ctx.moveTo(q.x,q.y);});ctx.stroke();}}
     const labelAt=(x,y,t)=>{const q=iso(tileAt(g,x,y));mapLabel(t,q.x,q.y-34*cam.zoom);};
     labelAt(5,7,"🌾 Valle");labelAt(1,3,"🌄 Ladera suave");labelAt(11,2,"⛰️ Alta montaña");labelAt(2,8,"💧 Quebrada");labelAt(9,5,"🛣️ Camino veredal");
     ctx.fillStyle="rgba(255,255,255,.9)";ctx.beginPath();ctx.arc(canvas.width-54,118,28,0,7);ctx.fill();
@@ -904,7 +1009,12 @@ if(typeof document!=="undefined"){
       for(const c of g.tiles){m.fillStyle=c.owned?layerColor(c):"#777";m.fillRect(c.x*mw,c.y*mh,mw-1,mh-1);}
       m.strokeStyle="#fff";m.lineWidth=3;m.strokeRect(cursor.x*mw+1,cursor.y*mh+1,mw-2,mh-2);}
   }
-  function setLayer(next){layer=next;const b=$("btn-layer");if(b)b.textContent="🗺️ Capa: "+layer+" (C / Y)";const li=$("layerinfo");if(li)li.textContent="Capa "+layer+": valores 0-100 por casilla.";render("Capa visual: "+layer);}
+  function updateLegend(){const leg=layerLegend(layer),el=$("layer-legend");if(!el)return;
+    const grad="linear-gradient(90deg,"+leg.paradas.map(p=>p.color+" "+p.valor+"%").join(",")+")";
+    el.innerHTML="<strong>🗺️ "+leg.titulo+"</strong><div class=\"legend-gradient\" style=\"background:"+grad+"\"></div>"+
+      "<div class=\"legend-labels\">"+leg.paradas.map(p=>"<span>"+p.label+"</span>").join("")+"</div><small>"+leg.descripcion+"</small>";
+    const li=$("layerinfo");if(li)li.textContent=leg.titulo+". "+leg.descripcion;}
+  function setLayer(next){layer=next;const b=$("btn-layer");if(b)b.textContent="🗺️ Capa: "+layer+" (C / Y)";updateLegend();render("Capa visual: "+layerLegend(layer).titulo);}
   function render(msg){
     draw();
     const hs=hudSummary(g);
@@ -935,6 +1045,14 @@ if(typeof document!=="undefined"){
     const c=tileAt(g,cursor.x,cursor.y);
     const diag=diagnosticoSanitario(g,c);
     $("tileinfo").textContent=tileInfoText(g,cursor.x,cursor.y);
+    const insp=$("map-inspector");if(insp){const lv=landValue(g,c),plan=tileRenderPlan(g,c,layer,cam.zoom);
+      insp.innerHTML="<strong>🎯 "+terrainZone(c).icon+" "+terrainZone(c).label+" · "+c.altitude+" m s. n. m.</strong><br>"+
+      (c.type==="vacio"?(c.owned?"Tierra propia lista para sembrar":"Tierra en venta"):"Lote: "+TOOLS[c.type].name+(PARCEL.includes(c.type)?" · "+stageForAge(c)+" · "+c.age+" meses":""))+
+      "<br>☕ potencial "+lv.potencialCafe+"/100 · 🍌 "+lv.potencialPlatano+"/100"+
+      (lv.precio?"<br>🧭 Valor: <b>$"+lv.precio+" / 0,1 ha</b> ("+lv.clase+")":"<br>🌳 Protegida, sin precio")+
+      "<br><small>Capa "+layer+(plan.valorTematico===null?"":" · valor "+plan.valorTematico)+
+      " · hillshade "+plan.hillshade.toFixed(2)+" · detalle "+plan.cobertura.detalle+"</small>";}
+    updateLegend();
     const sanEl=$("sanidad"); if(sanEl){const al=alertasSanitarias(g);
       sanEl.innerHTML="<strong>🩺 Sanidad"+(diag.aplica?" — problema dominante aquí: "+diag.dominante+" ("+diag.nivel+")":" — sin lote, no aplica")+"</strong><br>"+diag.mensaje+
       "<br><small>Labor que ataca la causa: "+diag.labor+". Alertas en la finca: "+al.length+
@@ -980,7 +1098,7 @@ if(typeof document!=="undefined"){
   const btnTilt=$("btn-tilt"); if(btnTilt)btnTilt.onclick=()=>applyCamera(tiltCamera(cam,cam.targetTilt>0.62?-0.22:0.14));
   const btnLocal=$("btn-local"); if(btnLocal)btnLocal.onclick=()=>{const p=localAutonomyPlan(g,uiState());render("📴 100 % autónomo local: sin conexión ni servidor externo. Respaldo local "+p.payload.checksum+".");};
   const panelDatos=$("datos-libros");
-  if(panelDatos)panelDatos.innerHTML="<strong>📚 Datos de tus libros (v0.5.0)</strong><br>"+DATOS.parametros.map(p=>
+  if(panelDatos)panelDatos.innerHTML="<strong>📚 Datos de tus libros (v0.5.1)</strong><br>"+DATOS.parametros.map(p=>
     "• <b>"+p.id+"</b>: "+p.valor+" "+p.unidad+" <i>["+p.etiqueta+"]</i><br><small>"+p.fuente+" — "+p.uso_en_juego+"</small>").join("<br>");
   const btnDatos=$("btn-datos"); if(btnDatos)btnDatos.onclick=()=>togglePanelDatos();
   $("btn-loan").onclick=()=>act(()=>loan(g));
@@ -1071,7 +1189,7 @@ if(typeof document!=="undefined"){
     advanceMonth:nextMonth,buyHectare:()=>act(()=>buyHectare(g)),buyLand:(x,y)=>act(()=>buyLand(g,x,y)),loan:()=>act(()=>loan(g)),render,tools:TOOLS,setSpeed:applySpeed,setSpacing:(crop,id)=>act(()=>setSpacing(g,crop,id)),cycleSpacing:(crop)=>act(()=>cycleSpacing(g,crop)),spacing:SPACING,creditInfo:()=>creditInfo(g),guidedMissions:()=>guidedMissions(g),inspectTile:(x,y)=>inspectTile(g,x,y),padAction,save,uiState,serialize:()=>serializeGame(g,uiState()),togglePanelDatos,setLayer:(l)=>setLayer(l)};
   if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
   if(panelDatosAbierto){const d=$("panel-datos");if(d)d.hidden=false;}
-  render("🗺️ Mapa continuo v0.5.0: arrastra para explorar, rueda/LT-RT zoom, [ ] inclinación. Mando Xbox listo: A construye, B demuele/cierra, X mes, Y capa, LB/RB herramienta, LT/RT zoom, L3 hectárea, R3 distancia, Menu velocidad, Guide/LB+RB datos. Guardado local v"+SAVE_VERSION+".");
+  render("🗺️ Render cartográfico continuo v0.5.1: arrastra para explorar, rueda/LT-RT zoom, [ ] inclinación. Mando Xbox listo: A construye, B demuele/cierra, X mes, Y capa, LB/RB herramienta, LT/RT zoom, L3 hectárea, R3 distancia, Menu velocidad, Guide/LB+RB datos. Guardado local v"+SAVE_VERSION+".");
   if(g.speed!=="pausa")applySpeed(g.speed);
   let lastFrame=performance.now();
   function animateCamera(now){const dt=now-lastFrame;lastFrame=now;const before=cam;cam=stepCamera(cam,dt);zoom=cam.zoom;

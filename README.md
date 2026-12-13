@@ -5,13 +5,13 @@ de una vereda y construyes caminos, casas, bodega, beneficio, vivero, parcelas d
 plátano y asocio café+plátano, sombra y riego; aplicas ácidos húmicos y fertilización;
 controlas broca y roya; y sobrevives al clima, al precio del café y al crédito.
 
-**Autor: Lucas Mateo Tabares Franco** · v0.5.0 mapa continuo de finca real: relieve, valor geográfico de la tierra, cámara suave · 100 % autónomo local (2026-12-13) · Licencia MIT
+**Autor: Lucas Mateo Tabares Franco** · v0.5.1 render cartográfico continuo: superficie interpolada hillshade/curvas, capas con leyenda, HUD flotante · 100 % autónomo local (2026-12-13) · Licencia MIT
 
 📄 **Descripción completa v0.3.0 (PDF, 21 páginas, con capturas):**
 [`Simulacion-de-Cultivos-descripcion-completa-v0.3.0.pdf`](Simulacion-de-Cultivos-descripcion-completa-v0.3.0.pdf)
 — documento para pedir opinión a otra IA sin contexto previo: concepto, mecánicas,
 20 herramientas, 46 parámetros con fuente/etiqueta, arquitectura Xbox, límites,
-roadmap y preguntas de crítica. La v0.3.1 añadió el Paso 1, la v0.3.2 el Paso 2, la v0.3.3 el Paso 3, la v0.4.0 el salto de escala la v0.4.1 el Paso 5, la v0.4.2 Xbox/TV/MSIX, la v0.4.3 el Paso 7 de calidad y la v0.5.0 el mapa continuo descritos abajo.
+roadmap y preguntas de crítica. La v0.3.1 añadió el Paso 1, la v0.3.2 el Paso 2, la v0.3.3 el Paso 3, la v0.4.0 el salto de escala la v0.4.1 el Paso 5, la v0.4.2 Xbox/TV/MSIX, la v0.4.3 el Paso 7 de calidad y la v0.5.0 el mapa continuo y la v0.5.1 el render cartográfico descritos abajo.
 
 ## Cómo jugar ya (sin instalar nada)
 
@@ -62,14 +62,28 @@ Center, nunca se inventan) y checklist completo en
 
 
 **Paso A (endurecimiento v0.5.0):** service worker purga cachés anteriores
-en `activate`, MSIX alineado a `0.5.0.0` sin tocar Identity/Publisher/URL,
+en `activate`, MSIX alineado a `0.5.1.0` sin tocar Identity/Publisher/URL,
 fallo de `localStorage` con aviso visible `save-warning` sin mutar la partida,
 y pruebas de purga, error de guardado, coherencia de versión y mando sin
 acciones huérfanas. Checklist en `docs/XBOX-DEV-MODE-MSIX.md`.
 
-## v0.5.0 — Mapa continuo de finca real
+## v0.5.1 — Render cartográfico continuo
 
-![Mapa continuo v0.5.0](captura-paso8.png)
+![Render cartográfico v0.5.1](captura-paso9.png)
+
+Superficie topográfica continua por interpolación bilineal de elevación
+(`elevationAt`), sombreado hillshade según gradiente/aspecto y curvas de nivel
+por marching squares (`contourSegments`), sin rombos con bordes duros.
+Quebrada y caminos se dibujan como polilíneas suaves Catmull-Rom; café,
+plátano, asocio, sombra y bosque varían densidad/altura según edad, salud,
+distancia de siembra y detalle progresivo al hacer zoom. Seis capas temáticas
+(`normal`, `suelo`, `sanidad`, `humedad`, `aptitud`, `tierra`) con gradiente y
+leyenda clara; sin símbolos `$` repetidos en la vista normal: el precio exacto
+vive en el inspector contextual flotante o en la capa tierra. HUD flotante
+mínimo sobre el mapa (inspector + leyenda), controles Xbox/teclado/ratón y
+guardado local intactos, 100 % autónomo sin servidor.
+
+## v0.5.0 — Mapa continuo de finca real
 
 La vista deja de sentirse como cuadrícula con tarjetas: mapa cartográfico continuo
 con valle central, laderas suaves y montañosas, alta montaña, ribera/quebrada,
@@ -182,7 +196,7 @@ No hay endpoints, sincronización ni despliegue que mantener.
   Quiebra o fin del mandato sin metas → derrota. Guardado automático local.
 
 
-## Datos de tus libros (64 parámetros en v0.5.0)
+## Datos de tus libros (64 parámetros en v0.5.1)
 
 Orden de Lucas (2026-12-13): el juego usa los datos de cultivos de sus libros.
 Cada parámetro vive en `datos-libros.json` / `datos.js`, se muestra dentro del juego
@@ -339,6 +353,7 @@ captura-paso2.png     captura v0.3.2: balance café/plátano/asocio y flujo de c
 captura-paso3.png     captura v0.3.3: diagnóstico sanitario, umbrales y capa sanidad
 captura-paso4.png     captura v0.4.0: tierra en venta, ENSO, relieve 3D y lluvia
 captura-paso5.png     captura v0.4.1: distancia de siembra, capital/crédito y turbo
+captura-paso9.png     captura v0.5.1: render cartográfico continuo hillshade/curvas/leyenda
 Simulacion-de-Cultivos-descripcion-completa-v0.3.0.pdf  descripción completa v0.3.0 (21 págs.)
 ```
 

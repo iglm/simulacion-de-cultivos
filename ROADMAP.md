@@ -108,6 +108,15 @@ extrapolado / balance de juego) en `datos-libros.json`.
   distancia/costo/rendimiento/sanidad, capital/cupo y turbo; 60 parámetros
   etiquetados; captura Paso 5; CI verde.
 
+## v0.5.1 — Render cartográfico continuo (hecha, 2026-12-13)
+
+- Superficie interpolada bilineal + hillshade + curvas marching squares;
+  quebrada/caminos Catmull-Rom; coberturas por edad/salud/zoom.
+- Seis capas con gradiente/leyenda (`normal`…`tierra`), sin `$` por casilla,
+  precio en inspector flotante; HUD flotante mínimo sobre el mapa.
+- Aceptación: `node test_juego.js` 23 bloques OK (interpolación, proyección
+  continua, ausencia de `$`, simulación intacta), captura Paso 9, CI verde.
+
 ## v0.5.0 — Mapa continuo de finca real (hecha, 2026-12-13)
 
 - Relieve valle/laderas/alta montaña/ribera/bosque, cauce y camino continuos,
@@ -197,7 +206,7 @@ extrapolado / balance de juego) en `datos-libros.json`.
 ## Paso A — Endurecimiento plataforma/guardado/Xbox (hecho, 2026-12-13)
 
 - [x] SW `activate` purga cachés de versiones anteriores.
-- [x] MSIX `0.5.0.0`, Identity/Publisher/URL intactos como placeholders.
+- [x] MSIX `0.5.1.0`, Identity/Publisher/URL intactos como placeholders.
 - [x] Fallo de `localStorage` visible (`save-warning`), estado/migración intactos.
 - [x] Pruebas purga, error guardado, coherencia versión y mando sin huérfanas.
 - [ ] Prueba real en Xbox Dev Mode por Lucas (12 meses mando, cerrar/reabrir,

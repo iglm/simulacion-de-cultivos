@@ -87,8 +87,8 @@ rr=G.build(gh,6,4,"trampa"); assert.ok(!rr.ok,"trampa duplicada debe fallar");
 cp.ph=4.8; mh=gh.money; rr=G.build(gh,6,4,"encalado"); assert.ok(rr.ok&&cp.ph===5.2&&gh.money<mh,"encalado sin efecto/costo");
 cp.ph=5.5; rr=G.build(gh,6,4,"encalado"); assert.ok(!rr.ok,"encalar en objetivo debe fallar");
 // capas y migración de guardado viejo
-assert.deepStrictEqual(G.LAYERS,["normal","suelo","sanidad","humedad","aptitud"]);
-assert.strictEqual(G.cycleLayer("aptitud",1),"normal");
+assert.deepStrictEqual(G.LAYERS,["normal","suelo","sanidad","humedad","aptitud","tierra"]);
+assert.strictEqual(G.cycleLayer("aptitud",1),"tierra");assert.strictEqual(G.cycleLayer("tierra",1),"normal");
 for(const layer of G.LAYERS)assert.ok(Number.isFinite(G.layerValue(gt,cp,layer)),"capa inválida "+layer);
 let viejo=JSON.parse(JSON.stringify(gt)); viejo.tiles.forEach(c=>{delete c.terrain;delete c.slope;delete c.altitude;delete c.ph;delete c.moisture;delete c.aptCafe;delete c.aptPlatano;});
 G.normalizeGame(viejo); assert.ok(viejo.tiles.every(c=>c.terrain&&c.aptCafe>=10),"migración guardado viejo falló");
@@ -651,7 +651,7 @@ assert.strictEqual(back7.game.clima.fase,"nino"); assert.strictEqual(back7.game.
 assert.strictEqual(back7.ui.layer,"sanidad");
 // layout TV compacto + tarjetas fusionadas + statusbar en index; clima-tierra se actualiza en render
 const html7=fs6.readFileSync(__dirname+"/index.html","utf8");
-for(const marca of ["statusbar","max-height:68vh","Misiones y objetivos","details","5vh 5vw","pad-focus","v0.5.0"])
+for(const marca of ["statusbar","max-height:68vh","Misiones y objetivos","details","5vh 5vw","pad-focus","v0.5.1"])
   assert.ok(html7.includes(marca),"index TV sin "+marca);
 assert.strictEqual((html7.match(/id="clima-tierra"/g)||[]).length,1);
 assert.strictEqual((html7.match(/id="credito-info"/g)||[]).length,1);
@@ -708,7 +708,7 @@ assert.ok(goff.month>0&&G.hudSummary(goff).areaPropiaHa>1,"simulación local com
 const fuente8=fs6.readFileSync(__dirname+"/game.js","utf8"), html8=fs6.readFileSync(__dirname+"/index.html","utf8");
 for(const marca of ["smoothPath","mapLabel","curvas de nivel","projectTile","animateCamera","pointermove","wheel","btn-local","localAutonomyPlan","100 % autónomo","roundRect"])
   assert.ok(fuente8.includes(marca)||html8.includes(marca),"mapa continuo sin "+marca);
-for(const marca of ["v0.5.0","max-height:68vh","btn-tilt","btn-local","arrastra para explorar","statusbar","5vh 5vw","pad-focus","sin conexión ni servidor externo"])
+for(const marca of ["v0.5.1","max-height:68vh","btn-tilt","btn-local","arrastra para explorar","statusbar","5vh 5vw","pad-focus","sin conexión ni servidor externo"])
   assert.ok(html8.includes(marca),"index v0.5 sin "+marca);
 assert.ok(!/hostinger|simulacion\.lucasmateo|SERVER_ENDPOINTS|syncServer|fetch\s*\(/i.test(fuente8+html8),"no debe depender de servidor externo");
 assert.ok(!fs6.existsSync(__dirname+"/server"),"no debe existir carpeta de servidor");
@@ -725,7 +725,7 @@ console.log("OK v0.5.0 mapa continuo | zonas",JSON.stringify(mf8.zonas),"| tierr
   assert.ok(swFuente.includes('addEventListener("activate"')&&swFuente.includes("caches.keys()")&&swFuente.includes("caches.delete"),"sw activate debe purgar cachés viejas");
   const handlersA={}; const borradasA=[]; let claimedA=false;
   const sandboxA={console,
-    caches:{keys:async()=>["simulacion-de-cultivos-v0.4.3","simulacion-de-cultivos-v0.5.0","otra-cache-vieja"],
+    caches:{keys:async()=>["simulacion-de-cultivos-v0.4.3","simulacion-de-cultivos-v0.5.1","otra-cache-vieja"],
       delete:async k=>{borradasA.push(k);return true;},
       open:async()=>({addAll:async()=>{}}),match:async()=>null},
     clients:{claim:async()=>{claimedA=true;}},
@@ -758,12 +758,12 @@ console.log("OK v0.5.0 mapa continuo | zonas",JSON.stringify(mf8.zonas),"| tierr
   // Coherencia de versión v0.5.0 / manifest / MSIX / SW / index
   const pcA=JSON.parse(fs6.readFileSync(__dirname+"/msix/partner-center.json","utf8"));
   const manA=JSON.parse(fs6.readFileSync(__dirname+"/manifest.webmanifest","utf8"));
-  assert.strictEqual(G.APP_VERSION,"0.5.0");
-  assert.strictEqual(pcA.version,G.APP_VERSION+".0","MSIX debe ser 0.5.0.0");
+  assert.strictEqual(G.APP_VERSION,"0.5.1");
+  assert.strictEqual(pcA.version,G.APP_VERSION+".0","MSIX debe ser 0.5.1.0");
   assert.ok(pcA.packageIdentityName.startsWith("REPLACE_WITH_")&&pcA.publisher.startsWith("REPLACE_WITH_")&&pcA.pwaUrl.startsWith("REPLACE_WITH_"),"identidad/publisher/URL no se tocan en Paso A");
-  assert.ok(swFuente.includes("simulacion-de-cultivos-v"+G.APP_VERSION),"cache SW debe llevar v0.5.0");
-  assert.ok(htmlA.includes("v"+G.APP_VERSION),"index debe mostrar v0.5.0");
-  assert.ok(JSON.stringify(manA).includes("v"+G.APP_VERSION),"manifest debe referenciar v0.5.0");
+  assert.ok(swFuente.includes("simulacion-de-cultivos-v"+G.APP_VERSION),"cache SW debe llevar v0.5.1");
+  assert.ok(htmlA.includes("v"+G.APP_VERSION),"index debe mostrar v0.5.1");
+  assert.ok(JSON.stringify(manA).includes("v"+G.APP_VERSION),"manifest debe referenciar v0.5.1");
   // Mando: cobertura completa sin acciones huérfanas y handler en capa navegador
   const coberturaA=G.padMapCoverage();
   assert.deepStrictEqual(coberturaA.huerfanas,[],"acciones de mando huérfanas");
@@ -776,7 +776,83 @@ console.log("OK v0.5.0 mapa continuo | zonas",JSON.stringify(mf8.zonas),"| tierr
     assert.ok(fuenteA.includes("b["+i+"]"),"botón mando "+i+" sin handler");
   // Checklist Xbox Dev Mode completo
   const checklistA=fs6.readFileSync(__dirname+"/docs/XBOX-DEV-MODE-MSIX.md","utf8");
-  for(const marca of ["PWABuilder","Package for Stores","Product identity","0.5.0.0","11443","12 meses","Cerrar y reabrir","offline","TV safe area","sin publicar","save-warning","cachés"])
+  for(const marca of ["PWABuilder","Package for Stores","Product identity","0.5.1.0","11443","12 meses","Cerrar y reabrir","offline","TV safe area","sin publicar","save-warning","cachés"])
     assert.ok(checklistA.includes(marca),"checklist Paso A sin "+marca);
-  console.log("OK Paso A v0.5.0 endurecimiento | SW purga cachés viejas, guardado visible sin mutar estado, versión 0.5.0/0.5.0.0 coherente, mando 18 botones/17 acciones sin huérfanas, checklist Dev Mode");
+  console.log("OK Paso A v0.5.0 endurecimiento | SW purga cachés viejas, guardado visible sin mutar estado, versión 0.5.1/0.5.1.0 coherente, mando 18 botones/17 acciones sin huérfanas, checklist Dev Mode");
 })().catch(e=>{console.error(e);process.exit(1);});
+
+
+// ---- v0.5.1 render cartográfico continuo: superficie/hillshade/curvas/capas/HUD ----
+{
+  const gc=G.newGame(20261213);
+  // Interpolación bilineal: centro exacto, punto medio entre centros y continuidad
+  const cA=G.tileAt(gc,5,4),cB=G.tileAt(gc,6,4);
+  assert.strictEqual(G.elevationAt(gc,5,4),cA.altitude);
+  assert.ok(Math.abs(G.elevationAt(gc,5.5,4)-(cA.altitude+cB.altitude)/2)<1e-9,"punto medio interpolado");
+  const e1=G.elevationAt(gc,5.49,4.3),e2=G.elevationAt(gc,5.51,4.3);
+  assert.ok(Math.abs(e2-e1)<8,"superficie continua sin salto de casilla: "+e1+" -> "+e2);
+  assert.strictEqual(G.elevationAt(gc,-99,-99),G.tileAt(gc,0,0).altitude,"borde clamped");
+  // Hillshade varía con la pendiente/aspecto y queda acotado
+  const shades=gc.tiles.map(c=>G.hillshadeAt(gc,c.x,c.y));
+  assert.ok(shades.every(v=>v>=0.35&&v<=1.18));
+  assert.ok(Math.max(...shades)-Math.min(...shades)>0.08,"hillshade debe sombrear relieve: "+shades);
+  const grad=G.elevationGradient(gc,6,4); assert.ok(Number.isFinite(grad.dx)&&Number.isFinite(grad.dy));
+  // Curvas de nivel marching squares en varios niveles
+  let totalSegs=0;
+  for(const nivel of [1350,1500,1650,1800]){const segs=G.contourSegments(gc,nivel);totalSegs+=segs.length;
+    for(const seg of segs)for(const pt of seg)assert.ok(pt[0]>=-0.01&&pt[0]<=13.01&&pt[1]>=-0.01&&pt[1]<=9.01);}
+  assert.ok(totalSegs>12,"curvas de nivel insuficientes: "+totalSegs);
+  // Proyección continua: fracción de casilla se proyecta entre centros y con elevación interpolada
+  const camC=G.defaultCamera();
+  const pA=G.projectPoint(gc,5,4,camC,1120,800),pM=G.projectPoint(gc,5.5,4,camC,1120,800),pB=G.projectPoint(gc,6,4,camC,1120,800);
+  assert.ok(pM.x>pA.x&&pM.x<pB.x,"proyección continua x");
+  assert.ok(Math.abs(pM.altitude-(cA.altitude+cB.altitude)/2)<1e-9);
+  assert.deepStrictEqual([Math.round(G.projectPoint(gc,5,4,camC,1120,800).x),Math.round(G.projectPoint(gc,5,4,camC,1120,800).y)],
+    [Math.round(G.projectTile(cA,camC,1120,800).x),Math.round(G.projectTile(cA,camC,1120,800).y)],"centro coincide con projectTile");
+  // Polilíneas suaves quebrada/camino
+  const suave=G.smoothPolyline([[0,9],[1,8],[2,8],[3,7]],10);
+  assert.strictEqual(suave.length,31); assert.deepStrictEqual(suave[0],[0,9]); assert.deepStrictEqual(suave[30],[3,7]);
+  // Capas temáticas + leyenda completa, gradiente y capa tierra
+  assert.deepStrictEqual(G.LAYERS,["normal","suelo","sanidad","humedad","aptitud","tierra"]);
+  for(const capa of G.LAYERS){const leg=G.layerLegend(capa);
+    assert.ok(leg.titulo&&leg.descripcion&&leg.paradas.length>=3,"leyenda incompleta "+capa);
+    assert.ok(leg.paradas.every(p=>p.color&&p.label));}
+  assert.notStrictEqual(G.thematicColor("tierra",0),G.thematicColor("tierra",100),"gradiente tierra");
+  assert.strictEqual(G.thematicColor("sanidad",null),"#8d8d8d","sin lote gris");
+  const tierraVals=gc.tiles.filter(c=>c.terrain==="normal").map(c=>G.layerValue(gc,c,"tierra"));
+  assert.ok(Math.max(...tierraVals)-Math.min(...tierraVals)>35,"capa tierra debe diferenciar valor");
+  assert.strictEqual(G.layerValue(gc,G.tileAt(gc,0,9),"tierra"),null,"quebrada sin valor de tierra");
+  assert.strictEqual(G.cycleLayer("aptitud",1),"tierra"); assert.strictEqual(G.cycleLayer("tierra",1),"normal");
+  // Sin $ repetidos en vista normal; precio solo inspector/capa tierra
+  const fuenteC=fs6.readFileSync(__dirname+"/game.js","utf8"),htmlC=fs6.readFileSync(__dirname+"/index.html","utf8");
+  assert.ok(!/fillText\(\s*["'`][^"'`]*\$/.test(fuenteC),"no debe dibujar $ por casilla");
+  assert.ok(!fuenteC.includes('fillText("🧭"'),"sin brújula repetida por casilla no propia");
+  for(const c of gc.tiles){const plan=G.tileRenderPlan(gc,c,"normal",1);
+    assert.deepStrictEqual(plan.simbolos,[]);assert.strictEqual(plan.precioEnMapa,false);
+    assert.strictEqual(plan.superficie,"continua-interpolada");}
+  assert.ok(G.tileRenderPlan(gc,G.tileAt(gc,6,4),"tierra",1).precioInspector>0,"precio en inspector");
+  // Cobertura densidad/altura por edad/estado y detalle progresivo zoom
+  const joven=Object.assign({},G.tileAt(gc,6,3),{type:"cafe",age:3,health:90,spacing:"estandar"});
+  const adulto=Object.assign({},joven,{age:48});
+  const enfermo=Object.assign({},adulto,{health:35});
+  assert.ok(G.coverageVisual(adulto,1).alturaCafe>G.coverageVisual(joven,1).alturaCafe,"café crece con edad");
+  assert.ok(G.coverageVisual(enfermo,1).alturaCafe<G.coverageVisual(adulto,1).alturaCafe,"estado castiga volumen");
+  assert.ok(G.coverageVisual(adulto,2.2).plantasVisibles>G.coverageVisual(adulto,0.7).plantasVisibles,"detalle progresivo zoom");
+  assert.strictEqual(G.coverageVisual(adulto,2.2).detalle,"cercano");
+  const platJoven=Object.assign({},joven,{type:"platano",age:4}),platAdulto=Object.assign({},platJoven,{age:14});
+  assert.ok(G.coverageVisual(platAdulto,1).alturaPlatano>G.coverageVisual(platJoven,1).alturaPlatano);
+  // HUD flotante mínimo + inspector + leyenda sobre el mapa
+  for(const marca of ["map-shell","map-overlay","map-inspector","layer-legend","legend-gradient","v0.5.1"])
+    assert.ok(htmlC.includes(marca),"HUD flotante sin "+marca);
+  for(const marca of ["drawSurface","hillshadeAt","contourSegments","smoothPolyline","thematicColor","updateLegend","map-inspector","layer-legend","coverageVisual","projectPoint"])
+    assert.ok(fuenteC.includes(marca),"render cartográfico sin "+marca);
+  assert.ok(!fuenteC.includes('String(layerValue(g,c,layer))'),"sin números repetidos por casilla en capas");
+  // Simulación existente intacta tras el render
+  let gsim=G.newGame(777);gsim.money=100000;
+  assert.ok(G.buyHectare(gsim).ok);assert.ok(G.build(gsim,6,3,"cafeplatano","amplia").ok);
+  for(let i=0;i<24;i++)G.advanceMonth(gsim);
+  assert.ok(gsim.month>0&&G.deserializeSave(G.serializeGame(gsim,{layer:"tierra"})).ui.layer==="tierra","guardado capa tierra");
+  assert.strictEqual(G.DATOS.parametros.length,64);
+  console.log("OK v0.5.1 render cartográfico | superficie bilineal continua, hillshade",Math.min(...shades).toFixed(2)+"-"+Math.max(...shades).toFixed(2),
+    "| curvas",totalSegs,"segmentos | 6 capas con leyenda/gradiente, sin $ por casilla | HUD flotante inspector+leyenda | simulación intacta");
+}
