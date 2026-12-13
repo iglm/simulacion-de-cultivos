@@ -25,7 +25,8 @@
          padding:10px 8px;font-size:16px;cursor:pointer;text-align:left}
   button small{display:block;opacity:.8}
   button:hover{background:#2e6b34}
-  button:focus-visible,canvas:focus-visible{outline:4px solid #ffd54d;outline-offset:2px}
+  button:focus-visible,canvas:focus-visible{outline:5px solid #ffd54d;outline-offset:3px}
+  button.pad-focus{box-shadow:0 0 0 4px #111,0 0 0 8px #ffd54d;font-weight:800}
   button.sel{background:#c9a227;color:#111;border-color:#fff;font-weight:700}
   .acciones{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
   .acciones button{font-size:18px;padding:12px 16px}
@@ -37,7 +38,7 @@
 </head>
 <body>
 <h1>🌿 Simulación de Cultivos</h1>
-<div class="autor">Un Cities: Skylines de agronomía cafetera · Autor: <strong>Lucas Mateo Tabares Franco</strong> · v0.4.1 Paso 5: distancia de siembra café/plátano/asocio, capital inicial $50.000 y crédito $60.000 desde el inicio, ritmo pausa/normal/rápido/turbo; arranque 0,08 ha ≈ 400 árboles, compra de tierra, clima El Niño/La Niña, altitud, vivero y vista 3D</div>
+<div class="autor">Un Cities: Skylines de agronomía cafetera · Autor: <strong>Lucas Mateo Tabares Franco</strong> · v0.4.2 Xbox/TV: mando completo, guardado local v2 con migración y preparación MSIX Dev Mode; arranque 0,08 ha ≈ 400 árboles, compra de tierra, clima El Niño/La Niña, altitud, vivero y vista 3D</div>
 <div id="hud" aria-live="polite"></div>
 <div class="layout">
   <main>
@@ -61,8 +62,8 @@
       <button id="btn-datos">📚 Datos de tus libros</button>
       <button id="btn-reset">🔄 Partida nueva</button>
     </div>
-    <p class="ayuda"><strong>Mando Xbox:</strong> cruceta/stick mueve el cursor · <strong>A</strong> construye/aplica · <strong>B</strong> demuele · <strong>X</strong> avanza mes · <strong>Menu</strong> pausa/normal/rápido/turbo · <strong>View</strong> pausa · <strong>Y</strong> cambia capa · <strong>LT/RT</strong> zoom · <strong>LB/RB</strong> cambia herramienta · <strong>stick derecho</strong> distancia de siembra.
-    <strong>Teclado:</strong> flechas/WASD, Enter construye, Espacio mes, P pausa, 1 normal, 2 rápido, 3 turbo, F distancia, Q/E herramienta, C capa, +/- zoom. <strong>Ratón/táctil:</strong> toca una casilla para construir ahí.</p>
+    <p class="ayuda"><strong>Mando Xbox:</strong> cruceta/stick mueve el cursor · <strong>A</strong> construye/aplica · <strong>B</strong> demuele · <strong>X</strong> avanza mes · <strong>Menu</strong> pausa/normal/rápido/turbo · <strong>View</strong> pausa · <strong>Y</strong> cambia capa · <strong>LT/RT</strong> zoom · <strong>LB/RB</strong> cambia herramienta · <strong>R3</strong> distancia de siembra · <strong>stick derecho</strong> cámara · <strong>L3</strong> comprar hectárea · <strong>Guide/Share o LB+RB</strong> panel de datos (B cierra).
+    <strong>Teclado:</strong> flechas/WASD, Enter construye, Espacio mes, P pausa, 1 normal, 2 rápido, 3 turbo, F distancia, Q/E herramienta, C capa, H hectárea, I panel datos, Esc cierra panel, +/- zoom. <strong>Ratón/táctil:</strong> toca una casilla para construir ahí.</p>
   </main>
   <aside>
     <div class="panel"><div id="msg"></div><div id="edu"></div><div id="tileinfo"></div></div>
@@ -76,7 +77,7 @@
     <div class="panel"><strong>🎯 Objetivos del mandato (72 meses)</strong><div id="objectives"></div></div>
     <div class="panel"><strong>📰 Diario de la vereda</strong><div id="log"></div></div>
     <div class="panel ayuda">Capital inicial $50.000 y cupo de crédito $60.000 al 1,5%/mes desde el inicio. Ganas con 25 cargas, caja ≥$90.000 y suelo ≥55. Pierdes si quiebras.
-    La partida se guarda sola en este equipo.</div>
+    La partida se guarda sola en este equipo (guardado v2: tierra, distancia, edad, clima, velocidad, cursor/cámara/capa).</div>
   </aside>
 </div>
 <div class="panel" id="panel-datos" hidden><div id="datos-libros"></div></div>

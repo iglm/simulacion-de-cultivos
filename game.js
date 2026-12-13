@@ -4,7 +4,7 @@
 const W = 14, H = 10;
 const DATOS = (typeof DATOS_LIBROS!=="undefined")?DATOS_LIBROS:require("./datos.js");
 const P = {}; DATOS.parametros.forEach(p=>P[p.id]=p.valor);
-/* v0.4.1 Paso 5: distancia de siembra, capital/crédito inicial y ritmo turbo. v0.4.0 salto escala: tierra/clima ENSO/altitud/vivero/3D. v0.3.3 Paso 3: manejo integrado sanitario sin soluciones mágicas. v0.3.2 Paso 2: balance café/plátano/asocio y flujo de caja transparente. v0.3.1 ritmo/misiones/mensajes; v0.3.0 terreno; v0.2.0 data-driven desde datos-libros.json (libros de Lucas). */
+/* v0.4.2 Xbox/TV mando completo, guardado v2/migración y MSIX Dev Mode. v0.4.1 Paso 5: distancia de siembra, capital/crédito inicial y ritmo turbo. v0.4.0 salto escala: tierra/clima ENSO/altitud/vivero/3D. v0.3.3 Paso 3: manejo integrado sanitario sin soluciones mágicas. v0.3.2 Paso 2: balance café/plátano/asocio y flujo de caja transparente. v0.3.1 ritmo/misiones/mensajes; v0.3.0 terreno; v0.2.0 data-driven desde datos-libros.json (libros de Lucas). */
 const TOOLS = {
   camino:{name:"Camino",cost:240,icon:"🛣️",color:"#b8a888",desc:"Conecta parcelas: +rendimiento y cosecha más barata."},
   casa:{name:"Casa",cost:2700,icon:"🏠",color:"#e8b04b",desc:"Vivienda: +4 trabajadores disponibles."},
@@ -614,16 +614,57 @@ function objectives(g){
     {label:"Sobrevivir 6 años de mandato",now:g.year,goal:6,done:g.year>6}
   ];
 }
+
+/* ---------- v0.4.2 Xbox/TV: mando, guardado y migración (lógica pura) ---------- */
+const SAVE_VERSION=2, SAVE_KEY="simulacion-de-cultivos", SAVE_KEY_VIEJA="vereda-viva";
+const PAD_MAP={0:"construir",1:"demoler-cerrar",2:"avanzar-mes",3:"capa",4:"herramienta-anterior",5:"herramienta-siguiente",
+  6:"zoom-menos",7:"zoom-mas",8:"pausa",9:"velocidad",10:"comprar-hectarea",11:"distancia",
+  12:"cursor-arriba",13:"cursor-abajo",14:"cursor-izquierda",15:"cursor-derecha",16:"panel-datos",17:"panel-datos"};
+function padAction(i){return PAD_MAP[i]||null;}
+function moveCursor(cursor,dx,dy){return{x:Math.max(0,Math.min(W-1,(cursor.x||0)+dx)),y:Math.max(0,Math.min(H-1,(cursor.y||0)+dy))};}
+function cycleTool(tool,dir){const ks=Object.keys(TOOLS);let i=ks.indexOf(tool);if(i<0)i=0;return ks[(i+(dir||1)+ks.length)%ks.length];}
+function defaultUI(){return{cursor:{x:6,y:3},tool:"cafe",layer:"normal",zoom:1,cam:{x:0,y:0},panelDatos:false};}
+function normalizeUI(ui){
+  const d=defaultUI(),u=(ui&&typeof ui==="object")?ui:{};
+  const cur=moveCursor({x:Number.isFinite(u.cursor&&u.cursor.x)?u.cursor.x:d.cursor.x,y:Number.isFinite(u.cursor&&u.cursor.y)?u.cursor.y:d.cursor.y},0,0);
+  return{cursor:cur,tool:TOOLS[u.tool]?u.tool:d.tool,layer:LAYERS.includes(u.layer)?u.layer:d.layer,
+    zoom:Math.max(1,Math.min(1.8,Number.isFinite(u.zoom)?u.zoom:1)),
+    cam:{x:Math.max(-320,Math.min(320,Number.isFinite(u.cam&&u.cam.x)?u.cam.x:0)),y:Math.max(-220,Math.min(220,Number.isFinite(u.cam&&u.cam.y)?u.cam.y:0))},
+    panelDatos:!!u.panelDatos};
+}
+function serializeGame(g,ui){
+  ensureProgress(g);
+  return JSON.stringify({version:SAVE_VERSION,savedAt:new Date().toISOString(),game:g,ui:normalizeUI(ui)});
+}
+function deserializeSave(raw){
+  // Acepta: guardado v2 {version,game,ui}, partida plana v0/v1 y clave vieja vereda-viva.
+  let data=raw;
+  if(typeof raw==="string"){try{data=JSON.parse(raw);}catch(e){return{game:newGame(),ui:defaultUI(),migrated:false,error:"json-corrupto"};}}
+  if(!data||typeof data!=="object")return{game:newGame(),ui:defaultUI(),migrated:false,error:"vacio"};
+  if(data.game&&Array.isArray(data.game.tiles))
+    return{game:normalizeGame(data.game),ui:normalizeUI(data.ui),migrated:(data.version||0)<SAVE_VERSION,version:data.version||1};
+  if(Array.isArray(data.tiles))
+    return{game:normalizeGame(data),ui:defaultUI(),migrated:true,version:0};
+  return{game:newGame(),ui:defaultUI(),migrated:false,error:"sin-partida"};
+}
 if(typeof module!=="undefined"&&module.exports){
-  module.exports={W,H,TOOLS,DATOS,P,LAYERS,newGame,normalizeGame,build,advanceMonth,loan,payDebt,objectives,avgSoil,count,capacity,laborNeeded,tileAt,aptitudeFor,layerValue,cycleLayer,SPEED_MODES,MONTH_MS,setSpeed,cycleSpeed,tickTime,guidedMissions,claimMissions,educationFor,inspectTile,ensureProgress,balanceEstrategias,flujoTexto,diagnosticoSanitario,alertasSanitarias,buyLand,buyHectare,landPrice,ownedAreaHa,treeCapacity,altitudeFactor,stageForAge,climateStep,nurseryConsume,SPACING,SPACING_IDS,SPEED_FACTOR,SPEED_LABEL,CAPITAL_INICIAL,CUPO_CREDITO,META_CAJA,spacingFor,setSpacing,cycleSpacing,tileSpacing,plantsOnTile,creditInfo};
+  module.exports={W,H,TOOLS,DATOS,P,LAYERS,newGame,normalizeGame,build,advanceMonth,loan,payDebt,objectives,avgSoil,count,capacity,laborNeeded,tileAt,aptitudeFor,layerValue,cycleLayer,SPEED_MODES,MONTH_MS,setSpeed,cycleSpeed,tickTime,guidedMissions,claimMissions,educationFor,inspectTile,ensureProgress,balanceEstrategias,flujoTexto,diagnosticoSanitario,alertasSanitarias,buyLand,buyHectare,landPrice,ownedAreaHa,treeCapacity,altitudeFactor,stageForAge,climateStep,nurseryConsume,SPACING,SPACING_IDS,SPEED_FACTOR,SPEED_LABEL,CAPITAL_INICIAL,CUPO_CREDITO,META_CAJA,spacingFor,setSpacing,cycleSpacing,tileSpacing,plantsOnTile,creditInfo,SAVE_VERSION,SAVE_KEY,SAVE_KEY_VIEJA,PAD_MAP,padAction,moveCursor,cycleTool,defaultUI,normalizeUI,serializeGame,deserializeSave};
 }
 /* ---------- capa navegador / Xbox ---------- */
 if(typeof document!=="undefined"){
-  let g; try{const s=localStorage.getItem("simulacion-de-cultivos")||localStorage.getItem("vereda-viva");g=s?normalizeGame(JSON.parse(s)):newGame();}catch(e){g=newGame();}
-  let tool="cafe",cursor={x:6,y:3},timer=null,layer="normal",zoom=1,lastTick=0;
+  let g,ui0=defaultUI();
+  try{const s=localStorage.getItem(SAVE_KEY)||localStorage.getItem(SAVE_KEY_VIEJA);
+    const cargado=deserializeSave(s);g=cargado.game;ui0=cargado.ui;
+    if(cargado.migrated&&s)console.info("Guardado migrado a v"+SAVE_VERSION);
+  }catch(e){g=newGame();}
+  let tool=ui0.tool,cursor=ui0.cursor,timer=null,layer=ui0.layer,zoom=ui0.zoom,cam=ui0.cam,panelDatosAbierto=ui0.panelDatos,lastTick=0;
   const $=id=>document.getElementById(id);
   const canvas=$("map"),ctx=canvas.getContext("2d");
-  function save(){try{localStorage.setItem("simulacion-de-cultivos",JSON.stringify(g));}catch(e){}}
+  function uiState(){return{cursor,tool,layer,zoom,cam,panelDatos:panelDatosAbierto};}
+  function save(){try{localStorage.setItem(SAVE_KEY,serializeGame(g,uiState()));}catch(e){}}
+  function togglePanelDatos(force){panelDatosAbierto=(typeof force==="boolean")?force:!panelDatosAbierto;
+    const d=$("panel-datos");if(d)d.hidden=!panelDatosAbierto;
+    render(panelDatosAbierto?"📚 Panel de datos abierto (B cierra).":"Panel de datos cerrado.");return panelDatosAbierto;}
   function layerColor(c){
     if(c.terrain==="quebrada")return "#2477b8"; if(c.terrain==="bosque")return "#174d26";
     if(layer==="normal")return c.type==="vacio"?("rgb("+(105+c.soil)+","+(140+c.soil/2)+",75)"):TOOLS[c.type].color;
@@ -635,7 +676,7 @@ if(typeof document!=="undefined"){
   }
   function iso(c){
     const sc=Math.min(canvas.width/25,canvas.height/15.5)*zoom;
-    const ox=canvas.width/2, oy=canvas.height*0.08;
+    const ox=canvas.width/2+cam.x, oy=canvas.height*0.08+cam.y;
     const elev=Math.max(0,(c.altitude-900)/1300)*42*zoom;
     return {x:ox+(c.x-c.y)*sc,y:oy+(c.x+c.y)*sc*0.5-elev,sc,elev};
   }
@@ -690,7 +731,10 @@ if(typeof document!=="undefined"){
       if(PARCEL.includes(c.type)&&diagnosticoSanitario(g,c).alertas.length){ctx.fillStyle="#ff5252";ctx.beginPath();ctx.arc(x+hw*0.62,y-hh*0.55,6,0,7);ctx.fill();}
     }
     const cur=tileAt(g,cursor.x,cursor.y),ci=iso(cur);
-    ctx.strokeStyle="#fff";ctx.lineWidth=4;ctx.beginPath();
+    ctx.strokeStyle="#111";ctx.lineWidth=9;ctx.beginPath();
+    [[ci.x,ci.y-ci.sc/2],[ci.x+ci.sc,ci.y],[ci.x,ci.y+ci.sc/2],[ci.x-ci.sc,ci.y]].forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));
+    ctx.closePath();ctx.stroke();
+    ctx.strokeStyle="#ffd54d";ctx.lineWidth=5;ctx.beginPath();
     [[ci.x,ci.y-ci.sc/2],[ci.x+ci.sc,ci.y],[ci.x,ci.y+ci.sc/2],[ci.x-ci.sc,ci.y]].forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));
     ctx.closePath();ctx.stroke();
     if(g.rain>110){ctx.strokeStyle="rgba(220,240,255,.75)";ctx.lineWidth=2;
@@ -711,14 +755,14 @@ if(typeof document!=="undefined"){
     const gm=$("missions"); if(gm)gm.innerHTML=guidedMissions(g).map(m=>(m.done?"🏅 ":"⬜ ")+m.label+" ("+m.now+"/"+m.goal+")"+(m.done?"":"<br><small>"+m.hint+"</small>")).join("<br>");
     document.querySelectorAll("[data-spacing]").forEach(b=>{
       const active=PARCEL.includes(tool)&&g.spacing[tool]===b.dataset.spacing;
-      b.classList.toggle("sel",active);b.setAttribute("aria-pressed",active?"true":"false");
+      b.classList.toggle("sel",active);b.classList.toggle("pad-focus",active);b.setAttribute("aria-pressed",active?"true":"false");
     });
     const spEl=$("spacinginfo");
     if(spEl){if(PARCEL.includes(tool)){const sp=spacingFor(tool,g.spacing[tool]);
       spEl.innerHTML="<strong>📐 Distancia "+TOOLS[tool].name+": "+sp.label+"</strong> ("+sp.distancia+") · "+Math.round((sp.cafeHa+sp.platanoHa)*P.parcela_ha)+" plantas/casilla · costo ×"+sp.costFactor+" · jornales "+sp.labor+" · "+sp.desc+"<br><small>Botones Amplia/Estándar/Densa, tecla F o stick derecho del mando.</small>";
     }else spEl.innerHTML="<strong>📐 Distancia de siembra:</strong> elige Café, Plátano o Café+Plátano para seleccionar amplia, estándar o densa.";}
     const credEl=$("credito-info"); if(credEl)credEl.innerHTML="<strong>🏦 Capital y crédito</strong><br>"+creditInfo(g).msg;
-    document.querySelectorAll("[data-speed]").forEach(b=>{b.classList.toggle("sel",b.dataset.speed===g.speed);b.setAttribute("aria-pressed",b.dataset.speed===g.speed?"true":"false");});
+    document.querySelectorAll("[data-speed]").forEach(b=>{b.classList.toggle("sel",b.dataset.speed===g.speed);b.classList.toggle("pad-focus",b.dataset.speed===g.speed);b.setAttribute("aria-pressed",b.dataset.speed===g.speed?"true":"false");});
     const c=tileAt(g,cursor.x,cursor.y);
     const diag=diagnosticoSanitario(g,c);
     $("tileinfo").textContent="Cursor ("+cursor.x+","+cursor.y+"): "+(c.owned?"propia":"🧭 no propia $"+landPrice(g,c))+" · etapa "+stageForAge(c)+" · nutrición "+(c.nutricion??Math.round(c.soil))+" · "+(c.terrain!=="normal"?c.terrain:c.type)+" · "+c.altitude+" m · pendiente "+c.slope+"% · pH "+c.ph+" · humedad "+Math.round(c.moisture)+" · aptitud café "+c.aptCafe+" / plátano "+c.aptPlatano+" · suelo "+Math.round(c.soil)+" · salud "+c.health+" · broca "+(+c.broca).toFixed(1)+"% (umbral "+P.broca_umbral_accion+"%) · roya "+(+c.roya).toFixed(1)+"% (umbral "+P.roya_umbral_accion+"%) · sigatoka "+(+(c.sigatoka||0)).toFixed(1)+"% · picudo "+(+(c.picudo||0)).toFixed(1)+"% · hojas "+(c.hojas??9)+(c.moko?" · ⚠️ MOKO":"")+" · edad "+c.age+" meses"+(PARCEL.includes(c.type)?" · distancia "+tileSpacing(c).label+" · "+plantsOnTile(c)+" plantas":"")+(c.trap?" · trampa instalada":"");
@@ -734,7 +778,7 @@ if(typeof document!=="undefined"){
       estEl.innerHTML="<strong>⚖️ Café solo vs plátano vs asocio</strong><br>"+balanceEstrategias().map(e=>"<b>"+e.nombre+"</b>: "+e.cuando+". "+e.potencial+". <i>"+e.riesgo+"</i>").join("<br>");}
     if(msg)$("msg").textContent=msg;
     document.querySelectorAll("[data-tool]").forEach(b=>{
-      b.classList.toggle("sel",b.dataset.tool===tool);
+      b.classList.toggle("sel",b.dataset.tool===tool);b.classList.toggle("pad-focus",b.dataset.tool===tool);
       b.setAttribute("aria-pressed",b.dataset.tool===tool?"true":"false");
     });
     save();
@@ -760,13 +804,13 @@ if(typeof document!=="undefined"){
   $("btn-zoom-out").onclick=()=>{zoom=Math.max(1,+(zoom-0.2).toFixed(1));render("Zoom "+zoom+"×");};
   const climaEl=$("clima-tierra"); if(climaEl)climaEl.innerHTML="<strong>🌦️ Clima y tierra</strong><br>Fase: <b>"+g.climaActual.fase+"</b> ("+g.climaActual.sol+", "+g.rain+" mm, ΔT "+g.climaActual.tempDelta+" °C). El Niño seca y exige riego en plátano; La Niña empuja roya/sigatoka y erosiona laderas.<br>🧭 Tierra propia: <b>"+ownedAreaHa(g)+" ha</b> · capacidad "+treeCapacity(g)+" árboles de café · arranque 0,08 ha ≈ 400 árboles.<br>🌱 Vivero: "+g.vivero.cafe+" colinos café, "+g.vivero.platano+" plátano, calidad "+g.vivero.calidad+"/100. Construir vivero produce material cada mes.";
   const panelDatos=$("datos-libros");
-  if(panelDatos)panelDatos.innerHTML="<strong>📚 Datos de tus libros (v0.4.1)</strong><br>"+DATOS.parametros.map(p=>
+  if(panelDatos)panelDatos.innerHTML="<strong>📚 Datos de tus libros (v0.4.2)</strong><br>"+DATOS.parametros.map(p=>
     "• <b>"+p.id+"</b>: "+p.valor+" "+p.unidad+" <i>["+p.etiqueta+"]</i><br><small>"+p.fuente+" — "+p.uso_en_juego+"</small>").join("<br>");
-  const btnDatos=$("btn-datos"); if(btnDatos)btnDatos.onclick=()=>{const d=$("panel-datos");d.hidden=!d.hidden;};
+  const btnDatos=$("btn-datos"); if(btnDatos)btnDatos.onclick=()=>togglePanelDatos();
   $("btn-loan").onclick=()=>act(()=>loan(g));
   const btnHa=$("btn-hectarea"); if(btnHa)btnHa.onclick=()=>act(()=>buyHectare(g));
   $("btn-pay").onclick=()=>act(()=>payDebt(g));
-  $("btn-reset").onclick=()=>{clearInterval(timer);g=newGame();render("Partida nueva en pausa con capital $50.000 y crédito $60.000: elige distancia, cumple misiones y pon Normal/Rápido/Turbo.");};
+  $("btn-reset").onclick=()=>{clearInterval(timer);g=newGame();cursor={x:6,y:3};cam={x:0,y:0};render("Partida nueva en pausa con capital $50.000 y crédito $60.000: elige distancia, cumple misiones y pon Normal/Rápido/Turbo.");};
   function applySpeed(mode){const r=setSpeed(g,mode);clearInterval(timer);lastTick=Date.now();
     if(g.speed!=="pausa")timer=setInterval(()=>{const now=Date.now();const t=tickTime(g,now-lastTick);lastTick=now;if(t.months>0)render(t.msg);},200);
     render(r.msg);return r;}
@@ -774,7 +818,7 @@ if(typeof document!=="undefined"){
   canvas.addEventListener("pointerdown",e=>{
     const r=canvas.getBoundingClientRect();
     const px=(e.clientX-r.left)/r.width*canvas.width,py=(e.clientY-r.top)/r.height*canvas.height;
-    const sc=Math.min(canvas.width/25,canvas.height/15.5)*zoom,ox=canvas.width/2,oy=canvas.height*0.08;
+    const sc=Math.min(canvas.width/25,canvas.height/15.5)*zoom,ox=canvas.width/2+cam.x,oy=canvas.height*0.08+cam.y;
     const dx=(px-ox)/sc,dy=(py-oy)/(sc*0.5);
     cursor.x=Math.max(0,Math.min(W-1,Math.round((dx+dy)/2)));
     cursor.y=Math.max(0,Math.min(H-1,Math.round((dy-dx)/2)));
@@ -796,12 +840,17 @@ if(typeof document!=="undefined"){
     else if(k==="f"){if(PARCEL.includes(tool)){const r=cycleSpacing(g,tool);render(r.msg);}else render("Distancia: elige primero Café, Plátano o Café+Plátano y pulsa F.");return;}
     else if(k==="q"||k==="e"){let i=keys.indexOf(tool);i=(i+(k==="e"?1:-1)+keys.length)%keys.length;tool=keys[i];}
     else if(k==="c"){setLayer(cycleLayer(layer,e.shiftKey?-1:1));return;}
+    else if(k==="h"){act(()=>buyHectare(g));return;}
+    else if(k==="i"){togglePanelDatos();return;}
+    else if(k==="escape"&&panelDatosAbierto){togglePanelDatos(false);return;}
     else if(k==="+"||k==="="){zoom=Math.min(1.8,+(zoom+0.2).toFixed(1));}
     else if(k==="-"||k==="_"){zoom=Math.max(1,+(zoom-0.2).toFixed(1));}
     else return;
     render();
   });
-  // mando Xbox: stick/cruceta mueve, A construye, B demoler, X mes, Y capa, LT/RT zoom, LB/RB herramienta
+  // mando Xbox TV: cruceta/stick izq. cursor, stick der. cámara, A construye,
+  // B demuele/cierra panel, X mes, Y capa, LB/RB herramienta, LT/RT zoom,
+  // Menu velocidad, View pausa, L3 comprar hectárea, R3 distancia, Guide/Share o LB+RB panel datos
   let padPrev=[],padTick=0;
   function pollPad(){
     const p=navigator.getGamepads&&[...navigator.getGamepads()].find(Boolean);
@@ -809,29 +858,36 @@ if(typeof document!=="undefined"){
       const b=p.buttons.map(x=>x.pressed),edge=i=>b[i]&&!padPrev[i];
       padTick++;
       if(padTick%9===0){
-        if(b[14]||p.axes[0]<-0.6)cursor.x=Math.max(0,cursor.x-1);
-        if(b[15]||p.axes[0]>0.6)cursor.x=Math.min(W-1,cursor.x+1);
-        if(b[12]||p.axes[1]<-0.6)cursor.y=Math.max(0,cursor.y-1);
-        if(b[13]||p.axes[1]>0.6)cursor.y=Math.min(H-1,cursor.y+1);
-        if(b[12]||b[13]||b[14]||b[15]||Math.abs(p.axes[0])>0.6||Math.abs(p.axes[1])>0.6)render();
+        let dx=0,dy=0;
+        if(b[14]||p.axes[0]<-0.6)dx=-1; if(b[15]||p.axes[0]>0.6)dx=1;
+        if(b[12]||p.axes[1]<-0.6)dy=-1; if(b[13]||p.axes[1]>0.6)dy=1;
+        if(dx||dy){cursor=moveCursor(cursor,dx,dy);render();}
+        // cámara con stick derecho (ejes 2/3), acotada por normalizeUI al guardar
+        if(Math.abs(p.axes[2]||0)>0.35||Math.abs(p.axes[3]||0)>0.35){
+          cam=normalizeUI({cam:{x:cam.x-(p.axes[2]||0)*28,y:cam.y-(p.axes[3]||0)*20}}).cam;render();}
       }
       if(edge(0))buildHere();
-      if(edge(1)){const old=tool;tool="demoler";buildHere();tool=old;render();}
+      if(edge(1)){if(panelDatosAbierto)togglePanelDatos(false);
+        else{const old=tool;tool="demoler";buildHere();tool=old;render();}}
       if(edge(2))nextMonth();
       if(edge(9))applySpeed(SPEED_MODES[(SPEED_MODES.indexOf(g.speed)+1)%SPEED_MODES.length]);
       if(edge(8))applySpeed("pausa");
       if(edge(3))setLayer(cycleLayer(layer,1));
-      if(edge(11)){if(PARCEL.includes(tool)){const r=cycleSpacing(g,tool);render(r.msg);}else render("Distancia: elige Café, Plátano o Asocio y pulsa stick derecho.");}
-      if(edge(6)){zoom=Math.max(1,+(zoom-0.2).toFixed(1));render("Zoom "+zoom+"×");}
-      if(edge(7)){zoom=Math.min(1.8,+(zoom+0.2).toFixed(1));render("Zoom "+zoom+"×");}
-      if(edge(4)||edge(5)){let i=keys.indexOf(tool);i=(i+(edge(5)?1:-1)+keys.length)%keys.length;tool=keys[i];render(TOOLS[tool].name+": "+TOOLS[tool].desc);}
+      if(edge(10))act(()=>buyHectare(g));
+      if(edge(11)){if(PARCEL.includes(tool)){const r=cycleSpacing(g,tool);render(r.msg);}else render("Distancia: elige Café, Plátano o Asocio y pulsa R3 (stick derecho).");}
+      if(edge(16)||edge(17)||(b[4]&&b[5]&&!(padPrev[4]&&padPrev[5])))togglePanelDatos();
+      if(edge(6)){zoom=Math.max(1,+(zoom-0.2).toFixed(1));render("Zoom "+zoom+"× (LT/RT)");}
+      if(edge(7)){zoom=Math.min(1.8,+(zoom+0.2).toFixed(1));render("Zoom "+zoom+"× (LT/RT)");}
+      if(!(b[4]&&b[5])&&(edge(4)||edge(5))){tool=cycleTool(tool,edge(5)?1:-1);render(TOOLS[tool].name+": "+TOOLS[tool].desc);}
       padPrev=b;
     }
     requestAnimationFrame(pollPad);
   }
   if(typeof window!=="undefined")window.__game={get state(){return g;},balanceEstrategias,flujoTexto:()=>flujoTexto(g.flujo),buildAt:(x,y,t)=>{cursor={x,y};tool=t;return buildHere();},
-    advanceMonth:nextMonth,buyHectare:()=>act(()=>buyHectare(g)),buyLand:(x,y)=>act(()=>buyLand(g,x,y)),loan:()=>act(()=>loan(g)),render,tools:TOOLS,setSpeed:applySpeed,setSpacing:(crop,id)=>act(()=>setSpacing(g,crop,id)),cycleSpacing:(crop)=>act(()=>cycleSpacing(g,crop)),spacing:SPACING,creditInfo:()=>creditInfo(g),guidedMissions:()=>guidedMissions(g),inspectTile:(x,y)=>inspectTile(g,x,y)};
+    advanceMonth:nextMonth,buyHectare:()=>act(()=>buyHectare(g)),buyLand:(x,y)=>act(()=>buyLand(g,x,y)),loan:()=>act(()=>loan(g)),render,tools:TOOLS,setSpeed:applySpeed,setSpacing:(crop,id)=>act(()=>setSpacing(g,crop,id)),cycleSpacing:(crop)=>act(()=>cycleSpacing(g,crop)),spacing:SPACING,creditInfo:()=>creditInfo(g),guidedMissions:()=>guidedMissions(g),inspectTile:(x,y)=>inspectTile(g,x,y),padAction,uiState,serialize:()=>serializeGame(g,uiState()),togglePanelDatos,setLayer:(l)=>setLayer(l)};
   if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
-  render("⏸ En pausa con capital $50.000 y crédito $60.000. Elige distancia (F/stick derecho), misión 1 plátano/asocio. Menu: pausa/normal/rápido/turbo.");
+  if(panelDatosAbierto){const d=$("panel-datos");if(d)d.hidden=false;}
+  render("⏸ Mando Xbox listo: A construye, B demuele/cierra, X mes, Y capa, LB/RB herramienta, LT/RT zoom, L3 hectárea, R3 distancia, Menu velocidad, Guide/LB+RB datos. Guardado local v"+SAVE_VERSION+".");
+  if(g.speed!=="pausa")applySpeed(g.speed);
   pollPad();
 }

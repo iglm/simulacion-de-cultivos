@@ -5,13 +5,13 @@ de una vereda y construyes caminos, casas, bodega, beneficio, vivero, parcelas d
 plátano y asocio café+plátano, sombra y riego; aplicas ácidos húmicos y fertilización;
 controlas broca y roya; y sobrevives al clima, al precio del café y al crédito.
 
-**Autor: Lucas Mateo Tabares Franco** · v0.4.1 Paso 5: distancia de siembra, capital/crédito inicial y ritmo turbo (2026-12-13) · Licencia MIT
+**Autor: Lucas Mateo Tabares Franco** · v0.4.2 Xbox/TV: mando completo, guardado v2/migración y MSIX Dev Mode (2026-12-13) · Licencia MIT
 
 📄 **Descripción completa v0.3.0 (PDF, 21 páginas, con capturas):**
 [`Simulacion-de-Cultivos-descripcion-completa-v0.3.0.pdf`](Simulacion-de-Cultivos-descripcion-completa-v0.3.0.pdf)
 — documento para pedir opinión a otra IA sin contexto previo: concepto, mecánicas,
 20 herramientas, 46 parámetros con fuente/etiqueta, arquitectura Xbox, límites,
-roadmap y preguntas de crítica. La v0.3.1 añadió el Paso 1, la v0.3.2 el Paso 2, la v0.3.3 el Paso 3, la v0.4.0 el salto de escala y la v0.4.1 el Paso 5 descritos abajo.
+roadmap y preguntas de crítica. La v0.3.1 añadió el Paso 1, la v0.3.2 el Paso 2, la v0.3.3 el Paso 3, la v0.4.0 el salto de escala la v0.4.1 el Paso 5 y la v0.4.2 Xbox/TV/MSIX descritos abajo.
 
 ## Cómo jugar ya (sin instalar nada)
 
@@ -29,13 +29,26 @@ roadmap y preguntas de crítica. La v0.3.1 añadió el Paso 1, la v0.3.2 el Paso
 | Demoler | **B** | Herramienta Demoler + Enter | Herramienta Demoler + tocar |
 | Avanzar mes | **X** | Espacio | Botón «Avanzar mes» |
 | Pausa / Normal / Rápido / Turbo | **Menu** alterna, **View** pausa | P / 1 / 2 / 3 | Botones ⏸ · ▶ Normal · ⏩ Rápido · 🚀 Turbo |
-| Distancia de siembra | **Stick derecho** alterna amplia/estándar/densa | F | Botones 📐 Amplia · Estándar · Densa |
+| Distancia de siembra | **R3** alterna amplia/estándar/densa | F | Botones 📐 Amplia · Estándar · Densa |
+| Cámara | **Stick derecho** | — | — |
+| Comprar hectárea | **L3** | H | Botón «Comprar hectárea» |
+| Panel datos de libros | **Guide/Share o LB+RB** abre, **B** cierra | I abre, Esc cierra | Botón «Datos de tus libros» |
 | Cambiar herramienta | **LB / RB** | Q / E | Tocar la paleta |
 | Cambiar capa | **Y** | C | Botón «Capa» |
 | Zoom | **LT / RT** | - / + | Botones zoom |
 
-Interfaz pensada para TV: área segura del 5 % (TV safe area), foco visible amarillo,
-texto grande y cursor de alto contraste.
+Interfaz pensada para TV: área segura del 5 % (TV safe area), foco visible amarillo
+de alto contraste (cursor con doble borde y botones `.pad-focus`), texto grande.
+
+**Guardado local v2 (v0.4.2):** se guarda solo con versión y UI —tierra comprada/
+hectáreas, distancia por lote, edad/etapa, clima El Niño/La Niña, velocidad,
+cursor/cámara/capa/herramienta/panel— y migra partidas viejas planas y la clave
+anterior `vereda-viva` sin romper la partida; guardado corrupto arranca partida nueva.
+
+**MSIX / Dev Mode:** configuración en [`msix/partner-center.json`](msix/partner-center.json)
+(placeholders `REPLACE_WITH_*`: Identity/Publisher se copian exactos de Partner
+Center, nunca se inventan) y checklist completo en
+[`docs/XBOX-DEV-MODE-MSIX.md`](docs/XBOX-DEV-MODE-MSIX.md), sin publicar nada.
 
 ## Mecánicas (simulación por meses, mandato de 6 años)
 

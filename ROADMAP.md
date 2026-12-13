@@ -129,6 +129,20 @@ extrapolado / balance de juego) en `datos-libros.json`.
   manejo, baja con manejo correcto, húmicos no curan sigatoka); eventos con
   semilla reproducible; CI verde.
 
+## v0.4.2 — Xbox/TV, guardado y MSIX listo para Dev Mode (hecha, 2026-12-13)
+
+- Mando Xbox en todos los flujos: cursor/cámara, herramienta/distancia,
+  comprar hectáreas (L3), velocidad, capas y panel de datos (Guide/Share o
+  LB+RB, B cierra), foco alto contraste y TV safe area 5 %.
+- Guardado local v2 con migración: tierra/hectáreas, distancia por lote,
+  edad, clima ENSO, velocidad y UI (cursor/cámara/capa/herramienta/panel).
+- Preparación MSIX: `msix/partner-center.json` con placeholders exactos
+  (Identity/Publisher no inventados), manifest fullscreen/landscape y
+  checklist `docs/XBOX-DEV-MODE-MSIX.md` sin publicar en Partner Center.
+- **Aceptación verificada:** `node test_juego.js` en verde con mapa de mando
+  18 acciones, roundtrip/migración de guardado y placeholders MSIX; captura
+  Paso 6; CI verde. Prueba dentro de la consola sigue pendiente de Lucas.
+
 ## v0.7.0 — Xbox / MSIX de verdad
 
 - PWA empaquetada a MSIX con identidad exacta de Partner Center; iconos,

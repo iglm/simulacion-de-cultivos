@@ -1,0 +1,11 @@
+{
+  "_nota": "Completar SOLO con los valores exactos de Partner Center > tu producto > Product identity. No inventar Identity/Publisher: si no constan, dejar los REPLACE_WITH_* y PWABuilder los pedirá.",
+  "packageIdentityName": "REPLACE_WITH_PACKAGE_IDENTITY_NAME_FROM_PARTNER_CENTER",
+  "publisher": "REPLACE_WITH_PUBLISHER_FROM_PARTNER_CENTER",
+  "publisherDisplayName": "Lucas Mateo Tabares Franco",
+  "displayName": "Simulación de Cultivos",
+  "version": "0.4.2.0",
+  "pwaUrl": "REPLACE_WITH_HTTPS_URL_WHERE_THIS_PWA_IS_HOSTED",
+  "manifest": "../manifest.webmanifest",
+  "icons": ["../icons/icon-192.png", "../icons/icon-512.png", "../icons/icon.svg"]
+}

@@ -27,3 +27,7 @@ jobs:
           node -e "const d=require('./datos-libros.json');const ps=d.parametros||d;if(!Array.isArray(ps)||ps.length<30)throw new Error('parametros insuficientes');for(const p of ps){if(!p.fuente||!p.etiqueta||!p.uso_en_juego)throw new Error('sin fuente/etiqueta: '+p.id)}console.log('parametros OK:',ps.length)"
       - name: Pruebas del juego
         run: node test_juego.js
+      - name: MSIX / manifest / checklist Xbox
+        run: |
+          node -e "const pc=require('./msix/partner-center.json');const m=require('./manifest.webmanifest');if(!pc.packageIdentityName.startsWith('REPLACE_WITH_')||!pc.publisher.startsWith('REPLACE_WITH_'))throw new Error('Identity/Publisher deben ser placeholders hasta copiarlos de Partner Center');if(m.display!=='fullscreen'||!m.icons.some(i=>i.sizes==='512x512'))throw new Error('manifest Xbox incompleto');console.log('MSIX placeholders + manifest OK')"
+          test -f docs/XBOX-DEV-MODE-MSIX.md && grep -q "PWABuilder" docs/XBOX-DEV-MODE-MSIX.md && grep -q "Dev Mode" docs/XBOX-DEV-MODE-MSIX.md

@@ -532,3 +532,70 @@ assert.ok(fuente5.includes("cycleSpacing")&&fuente5.includes("data-spacing")&&fu
 console.log("OK v0.4.1 Paso 5 distancia/capital/turbo | café plantas 250/500/667, cargas amplia/std/densa",
   yAmplia.cargas.toFixed(2),yStd.cargas.toFixed(2),yDensa.cargas.toFixed(2),
   "| capital $50.000 crédito $60.000 | turbo 6 meses/intervalo");
+
+// ---- v0.4.2 Xbox/TV: mando completo, guardado v2/migración, MSIX ----
+const fs6=require("fs");
+// mapa de mando: todos los flujos clave tienen botón
+const flujos={0:"construir",1:"demoler-cerrar",2:"avanzar-mes",3:"capa",4:"herramienta-anterior",5:"herramienta-siguiente",
+  6:"zoom-menos",7:"zoom-mas",8:"pausa",9:"velocidad",10:"comprar-hectarea",11:"distancia",
+  12:"cursor-arriba",13:"cursor-abajo",14:"cursor-izquierda",15:"cursor-derecha",16:"panel-datos",17:"panel-datos"};
+for(const [i,accion] of Object.entries(flujos))assert.strictEqual(G.padAction(+i),accion,"pad "+i);
+assert.strictEqual(G.padAction(99),null);
+assert.deepStrictEqual(G.moveCursor({x:0,y:0},-1,-1),{x:0,y:0});
+assert.deepStrictEqual(G.moveCursor({x:13,y:9},1,1),{x:13,y:9});
+assert.deepStrictEqual(G.moveCursor({x:6,y:3},1,-1),{x:7,y:2});
+assert.notStrictEqual(G.cycleTool("cafe",1),"cafe");
+assert.strictEqual(G.cycleTool(G.cycleTool("cafe",1),-1),"cafe");
+// guardado v2 roundtrip: tierra, distancia, edad, clima ENSO, velocidad, UI
+let gx=G.newGame(601); gx.money=200000;
+assert.ok(G.buyLand(gx,0,3).ok,"comprar tierra para guardado");
+assert.ok(G.build(gx,6,3,"cafe","densa").ok);
+G.tileAt(gx,6,3).age=41; gx.clima={fase:"nina",meses:5,ciclo:2};
+gx.climaActual={fase:"nina",lluvia:280,sol:"lluvia fuerte",tempDelta:-0.5};
+G.setSpeed(gx,"turbo");
+const uiIn={cursor:{x:6,y:3},tool:"cafe",layer:"sanidad",zoom:1.4,cam:{x:40,y:-20},panelDatos:true};
+const raw=G.serializeGame(gx,uiIn);
+const parsed=JSON.parse(raw);
+assert.strictEqual(parsed.version,2); assert.ok(parsed.savedAt);
+const back=G.deserializeSave(raw);
+assert.strictEqual(back.migrated,false);
+assert.strictEqual(G.tileAt(back.game,0,3).owned,true,"tierra comprada persiste");
+assert.strictEqual(G.tileAt(back.game,6,3).spacing,"densa","distancia por lote persiste");
+assert.strictEqual(G.tileAt(back.game,6,3).age,41,"edad persiste");
+assert.strictEqual(back.game.clima.fase,"nina","clima ENSO persiste");
+assert.strictEqual(back.game.speed,"turbo","velocidad persiste");
+assert.deepStrictEqual(back.ui,G.normalizeUI(uiIn),"UI cursor/cámara/capa/panel persiste");
+assert.ok(G.ownedAreaHa(back.game)>G.ownedAreaHa(G.newGame(601)),"hectáreas compradas persisten");
+// migración: partida plana vieja (sin version/ui) y speed alias
+let plano=JSON.parse(JSON.stringify(G.newGame(602))); plano.speed="2x"; delete plano.spacing;
+plano.tiles.forEach(c=>delete c.spacing);
+const mig=G.deserializeSave(JSON.stringify(plano));
+assert.strictEqual(mig.migrated,true); assert.strictEqual(mig.game.speed,"rapido");
+assert.deepStrictEqual(mig.ui,G.defaultUI());
+assert.ok(mig.game.tiles.filter(c=>["cafe","platano","cafeplatano"].includes(c.type)).every(c=>c.spacing==="estandar"));
+// guardado corrupto no revienta: partida nueva
+assert.ok(G.deserializeSave("{roto").error);
+assert.ok(Array.isArray(G.deserializeSave(null).game.tiles));
+// UI normalizada acota cursor/zoom/cámara y sanea herramienta/capa
+const uiSana=G.normalizeUI({cursor:{x:99,y:-5},tool:"inventada",layer:"inventada",zoom:9,cam:{x:9999,y:-9999}});
+assert.deepStrictEqual(uiSana.cursor,{x:13,y:0}); assert.strictEqual(uiSana.tool,"cafe");
+assert.strictEqual(uiSana.layer,"normal"); assert.strictEqual(uiSana.zoom,1.8);
+assert.deepStrictEqual(uiSana.cam,{x:320,y:-220});
+// capa navegador: mando completo + guardado v2 + foco TV
+const fuente6=fs6.readFileSync(__dirname+"/game.js","utf8");
+for(const marca of ["padAction","serializeGame","deserializeSave","togglePanelDatos","buyHectare","pad-focus","SAVE_KEY_VIEJA","axes[2]"])
+  assert.ok(fuente6.includes(marca),"capa Xbox sin "+marca);
+const html6=fs6.readFileSync(__dirname+"/index.html","utf8");
+assert.ok(html6.includes("pad-focus")&&html6.includes("5vh 5vw")&&html6.includes("L3"),"TV safe area/foco/L3 en index");
+// MSIX: placeholders sin inventar Identity/Publisher + checklist Dev Mode
+const pc=JSON.parse(fs6.readFileSync(__dirname+"/msix/partner-center.json","utf8"));
+assert.ok(pc.packageIdentityName.startsWith("REPLACE_WITH_"),"Identity debe ser placeholder, no inventado");
+assert.ok(pc.publisher.startsWith("REPLACE_WITH_"),"Publisher debe ser placeholder, no inventado");
+assert.strictEqual(pc.displayName,"Simulación de Cultivos");
+const checklist=fs6.readFileSync(__dirname+"/docs/XBOX-DEV-MODE-MSIX.md","utf8");
+for(const marca of ["PWABuilder","Dev Mode","11443","Product identity","LB+RB","guardado","sin publicar"])
+  assert.ok(checklist.includes(marca),"checklist MSIX sin "+marca);
+const man6=JSON.parse(fs6.readFileSync(__dirname+"/manifest.webmanifest","utf8"));
+assert.strictEqual(man6.display,"fullscreen"); assert.strictEqual(man6.orientation,"landscape");
+assert.ok(man6.icons.some(i=>i.sizes==="512x512"),"manifest icono 512");
+console.log("OK v0.4.2 Xbox/TV | mando 18 acciones, guardado v2 roundtrip+migración, MSIX placeholders+checklist Dev Mode");
