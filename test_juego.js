@@ -599,3 +599,66 @@ const man6=JSON.parse(fs6.readFileSync(__dirname+"/manifest.webmanifest","utf8")
 assert.strictEqual(man6.display,"fullscreen"); assert.strictEqual(man6.orientation,"landscape");
 assert.ok(man6.icons.some(i=>i.sizes==="512x512"),"manifest icono 512");
 console.log("OK v0.4.2 Xbox/TV | mando 18 acciones, guardado v2 roundtrip+migración, MSIX placeholders+checklist Dev Mode");
+
+// ---- v0.4.3 Paso 7: HUD coherente, sin lote sin plagas, TV compacta ----
+let ghud=G.newGame(701); const hs0=G.hudSummary(ghud);
+assert.strictEqual(hs0.areaInicialHa,0.08); assert.strictEqual(hs0.areaCompradaHa,0);
+assert.strictEqual(hs0.areaPropiaHa,0.08); assert.strictEqual(hs0.equivalenteCafe,400,"0,08 ha x 5000 = 400");
+assert.strictEqual(hs0.equivalenteCafe,Math.round(hs0.areaPropiaHa*G.P.cafe_densidad));
+assert.deepStrictEqual(hs0.colinos,{cafe:400,platano:120,total:520,calidad:72});
+assert.strictEqual(hs0.trabajadores.necesarios,G.laborNeeded(ghud));
+assert.strictEqual(hs0.trabajadores.capacidad,G.capacity(ghud));
+assert.strictEqual(ghud.pop,hs0.trabajadores.capacidad,"pop inicial coherente con capacidad");
+assert.strictEqual(ghud.workers,Math.min(hs0.trabajadores.capacidad,hs0.trabajadores.necesarios));
+assert.strictEqual(hs0.plantasSembradas,ghud.tiles.reduce((s,c)=>s+G.plantsOnTile(c),0));
+assert.ok(hs0.texto.includes("0,08")&&hs0.texto.includes("400")&&hs0.texto.includes("trabajadores"));
+ghud.money=200000; assert.ok(G.buyHectare(ghud).ok);
+const hs1=G.hudSummary(ghud);
+assert.strictEqual(hs1.areaPropiaHa,1.08); assert.strictEqual(hs1.areaCompradaHa,1);
+assert.strictEqual(hs1.equivalenteCafe,5400,"1,08 ha x 5000 = 5400, sin contradicción");
+// sin lote / bosque / quebrada: sin presiones de cultivo engañosas
+const vacia=ghud.tiles.find(c=>c.type==="vacio"&&c.terrain==="normal");
+const bosque=ghud.tiles.find(c=>c.terrain==="bosque"), quebrada=ghud.tiles.find(c=>c.terrain==="quebrada");
+for(const c of [vacia,bosque,quebrada]){
+  const d=G.diagnosticoSanitario(ghud,c);
+  assert.strictEqual(d.aplica,false); assert.strictEqual(d.dominante,"sin lote"); assert.deepStrictEqual(d.alertas,[]);
+  assert.strictEqual(G.layerValue(ghud,c,"sanidad"),null,"capa sanidad sin lote debe ser null (gris), no 100");
+  const ti=G.tileInfoText(ghud,c.x,c.y);
+  assert.ok(ti.includes("sin lote"),ti);
+  assert.ok(!/broca \d|roya \d|sigatoka \d|picudo \d/.test(ti),"tileinfo sin lote muestra presión: "+ti);
+}
+assert.ok(G.tileInfoText(ghud,bosque.x,bosque.y).includes("no se compra"));
+assert.ok(!G.tileInfoText(ghud,quebrada.x,quebrada.y).includes("cuesta $"),"quebrada no debe mostrar precio");
+// lote café: solo broca/roya; plátano: solo sigatoka/picudo/hojas; asocio: ambas
+const tiCafe=G.tileInfoText(ghud,6,4), tiPlat=G.tileInfoText(ghud,8,4), tiAso=G.tileInfoText(ghud,7,4);
+assert.ok(/broca \d/.test(tiCafe)&&!/sigatoka \d/.test(tiCafe),tiCafe);
+assert.ok(/sigatoka \d/.test(tiPlat)&&!/broca \d/.test(tiPlat),tiPlat);
+assert.ok(/broca \d/.test(tiAso)&&/sigatoka \d/.test(tiAso),tiAso);
+assert.strictEqual(G.diagnosticoSanitario(ghud,G.tileAt(ghud,6,4)).aplica,true);
+// stick derecho: flick horizontal distancia (con borde), vertical cámara
+assert.deepStrictEqual(G.rightStickAction(0.9,0,{x:0}),{accion:"distancia",dir:1});
+assert.strictEqual(G.rightStickAction(0.9,0,{x:0.9}).accion,null,"sin repetir distancia con stick sostenido");
+assert.strictEqual(G.rightStickAction(0,0.8,{x:0}).accion,"camara");
+assert.strictEqual(G.rightStickAction(0.1,0.1,{x:0}).accion,null);
+// guardado/migración con variables actuales v0.4.3 (tierra, distancia, edad, ENSO, velocidad, UI)
+let gsave=G.newGame(702); gsave.money=200000; G.buyHectare(gsave);
+assert.ok(G.build(gsave,6,3,"cafeplatano","amplia").ok); G.tileAt(gsave,6,3).age=20;
+gsave.clima={fase:"nino",meses:4,ciclo:1}; G.setSpeed(gsave,"rapido");
+const back7=G.deserializeSave(G.serializeGame(gsave,{cursor:{x:6,y:3},tool:"cafeplatano",layer:"sanidad",zoom:1.2,cam:{x:10,y:-10},panelDatos:false}));
+assert.strictEqual(G.hudSummary(back7.game).areaPropiaHa,1.08);
+assert.strictEqual(G.tileAt(back7.game,6,3).spacing,"amplia");
+assert.strictEqual(back7.game.clima.fase,"nino"); assert.strictEqual(back7.game.speed,"rapido");
+assert.strictEqual(back7.ui.layer,"sanidad");
+// layout TV compacto + tarjetas fusionadas + statusbar en index; clima-tierra se actualiza en render
+const html7=fs6.readFileSync(__dirname+"/index.html","utf8");
+for(const marca of ["statusbar","max-height:52vh","Misiones y objetivos","details","5vh 5vw","pad-focus","v0.4.3"])
+  assert.ok(html7.includes(marca),"index TV sin "+marca);
+assert.strictEqual((html7.match(/id="clima-tierra"/g)||[]).length,1);
+assert.strictEqual((html7.match(/id="credito-info"/g)||[]).length,1);
+assert.ok(!html7.includes("Capital inicial $50.000 y cupo"),"tarjeta capital repetida debe desaparecer");
+const fuente7=fs6.readFileSync(__dirname+"/game.js","utf8");
+assert.ok(fuente7.includes("hudSummary(g)")&&fuente7.includes("tileInfoText(g,cursor.x,cursor.y)"),"render debe usar fuente única");
+assert.ok((fuente7.match(/clima-tierra/g)||[]).length===1,"clima-tierra solo en render (no estático)");
+assert.ok(fuente7.includes("rightStickAction"),"stick derecho distancia ausente");
+console.log("OK v0.4.3 Paso 7 HUD/TV | 0,08 ha=400 -> 1,08 ha=5400, colinos 400+120, trabajadores",
+  hs0.trabajadores.necesarios+"/"+hs0.trabajadores.capacidad,"| sin lote sin presiones, capa sanidad null, statusbar y tarjetas fusionadas");

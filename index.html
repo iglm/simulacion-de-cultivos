@@ -13,33 +13,39 @@
   body{margin:0;font-family:system-ui,Segoe UI,Arial,sans-serif;background:#10240f;color:#f2f5ee;
        padding:5vh 5vw; /* TV safe area Xbox */
        min-height:100vh}
-  h1{margin:0 0 2px;font-size:clamp(22px,3.4vw,40px)}
-  .autor{opacity:.85;margin-bottom:10px;font-size:clamp(13px,1.6vw,18px)}
-  #hud{background:#1c3a1a;border:2px solid #57a773;border-radius:12px;padding:10px 14px;
-       font-size:clamp(15px,2vw,24px);margin-bottom:10px}
-  .layout{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:14px}
+  h1{margin:0;font-size:clamp(20px,2.6vw,32px);display:inline}
+  .autor{opacity:.85;margin:2px 0 6px;font-size:clamp(12px,1.3vw,15px)}
+  #hud{background:#1c3a1a;border:2px solid #57a773;border-radius:10px;padding:7px 12px;
+       font-size:clamp(14px,1.7vw,21px);margin-bottom:6px;line-height:1.35}
+  #statusbar{background:#0d1f0c;border:2px solid #c9a227;border-radius:10px;padding:6px 12px;
+       font-size:clamp(14px,1.6vw,20px);margin-bottom:6px}
+  .layout{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:10px;align-items:start}
   @media(max-width:900px){.layout{grid-template-columns:1fr}}
-  canvas{width:100%;height:auto;background:#7fae56;border:3px solid #57a773;border-radius:12px;touch-action:manipulation}
-  #palette{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:8px;margin:10px 0}
-  button{background:#234d20;color:#fff;border:2px solid #57a773;border-radius:10px;
-         padding:10px 8px;font-size:16px;cursor:pointer;text-align:left}
+  canvas{width:100%;height:auto;max-height:52vh;object-fit:contain;background:#7fae56;border:3px solid #57a773;border-radius:12px;touch-action:manipulation}
+  #palette{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:6px;margin:6px 0}
+  button{background:#234d20;color:#fff;border:2px solid #57a773;border-radius:9px;
+         padding:7px 7px;font-size:14px;cursor:pointer;text-align:left}
   button small{display:block;opacity:.8}
   button:hover{background:#2e6b34}
   button:focus-visible,canvas:focus-visible{outline:5px solid #ffd54d;outline-offset:3px}
   button.pad-focus{box-shadow:0 0 0 4px #111,0 0 0 8px #ffd54d;font-weight:800}
   button.sel{background:#c9a227;color:#111;border-color:#fff;font-weight:700}
-  .acciones{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
-  .acciones button{font-size:18px;padding:12px 16px}
-  .panel{background:#183016;border:2px solid #2e6b34;border-radius:12px;padding:12px;margin-bottom:10px;font-size:16px;line-height:1.45}
+  .acciones{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+  .acciones button{font-size:16px;padding:9px 12px}
+  .panel{background:#183016;border:2px solid #2e6b34;border-radius:10px;padding:9px 11px;margin-bottom:8px;font-size:15px;line-height:1.4}
+  .panel h2{font-size:16px;margin:0 0 4px}
+  details.panel summary{cursor:pointer;font-weight:700;font-size:16px}
+  #log{max-height:9em;overflow:hidden}
   #msg{font-weight:700;color:#ffd54d;min-height:1.4em}
   #log div{border-bottom:1px solid rgba(255,255,255,.12);padding:3px 0}
-  .ayuda{opacity:.9;font-size:15px}
+  .ayuda{opacity:.9;font-size:14px}
 </style>
 </head>
 <body>
 <h1>🌿 Simulación de Cultivos</h1>
-<div class="autor">Un Cities: Skylines de agronomía cafetera · Autor: <strong>Lucas Mateo Tabares Franco</strong> · v0.4.2 Xbox/TV: mando completo, guardado local v2 con migración y preparación MSIX Dev Mode; arranque 0,08 ha ≈ 400 árboles, compra de tierra, clima El Niño/La Niña, altitud, vivero y vista 3D</div>
+<div class="autor">Un Cities: Skylines de agronomía cafetera · Autor: <strong>Lucas Mateo Tabares Franco</strong> · v0.4.3 Paso 7 calidad/Xbox: HUD coherente, TV compacta, mando completo, guardado v2 y MSIX Dev Mode; arranque 0,08 ha ≈ 400 árboles</div>
 <div id="hud" aria-live="polite"></div>
+<div id="statusbar" aria-live="polite">🧰 Herramienta · 🗺️ Capa · 📐 Distancia · ⏱️ Velocidad</div>
 <div class="layout">
   <main>
     <div class="acciones"><button id="btn-layer">🗺️ Capa: Normal (C / Y)</button><button id="btn-zoom-out">➖ Zoom</button><button id="btn-zoom-in">➕ Zoom</button></div>
@@ -62,22 +68,18 @@
       <button id="btn-datos">📚 Datos de tus libros</button>
       <button id="btn-reset">🔄 Partida nueva</button>
     </div>
-    <p class="ayuda"><strong>Mando Xbox:</strong> cruceta/stick mueve el cursor · <strong>A</strong> construye/aplica · <strong>B</strong> demuele · <strong>X</strong> avanza mes · <strong>Menu</strong> pausa/normal/rápido/turbo · <strong>View</strong> pausa · <strong>Y</strong> cambia capa · <strong>LT/RT</strong> zoom · <strong>LB/RB</strong> cambia herramienta · <strong>R3</strong> distancia de siembra · <strong>stick derecho</strong> cámara · <strong>L3</strong> comprar hectárea · <strong>Guide/Share o LB+RB</strong> panel de datos (B cierra).
-    <strong>Teclado:</strong> flechas/WASD, Enter construye, Espacio mes, P pausa, 1 normal, 2 rápido, 3 turbo, F distancia, Q/E herramienta, C capa, H hectárea, I panel datos, Esc cierra panel, +/- zoom. <strong>Ratón/táctil:</strong> toca una casilla para construir ahí.</p>
+    <details class="panel ayuda"><summary>🎮 Controles mando Xbox / teclado</summary><strong>Mando Xbox:</strong> cruceta/stick mueve el cursor · <strong>A</strong> construye/aplica · <strong>B</strong> demuele · <strong>X</strong> avanza mes · <strong>Menu</strong> pausa/normal/rápido/turbo · <strong>View</strong> pausa · <strong>Y</strong> cambia capa · <strong>LT/RT</strong> zoom · <strong>LB/RB</strong> cambia herramienta · <strong>R3</strong> distancia de siembra · <strong>stick derecho ↔</strong> distancia · <strong>stick derecho ↕</strong> cámara · <strong>L3</strong> comprar hectárea · <strong>Guide/Share o LB+RB</strong> panel de datos (B cierra).
+    <strong>Teclado:</strong> flechas/WASD, Enter construye, Espacio mes, P pausa, 1 normal, 2 rápido, 3 turbo, F distancia, Q/E herramienta, C capa, H hectárea, I panel datos, Esc cierra panel, +/- zoom. <strong>Ratón/táctil:</strong> toca una casilla para construir ahí.</details>
   </main>
   <aside>
-    <div class="panel"><div id="msg"></div><div id="edu"></div><div id="tileinfo"></div></div>
-    <div class="panel"><strong>🧭 Minimapa</strong><br><canvas id="minimap" width="280" height="200" aria-label="Minimapa"></canvas><div id="layerinfo"></div></div>
-    <div class="panel"><strong>🏅 Misiones guiadas (primeros 10 minutos)</strong><div id="missions"></div></div>
-    <div class="panel"><div id="credito-info"></div></div>
+    <div class="panel"><div id="msg"></div><div id="edu"></div><div id="tileinfo"></div><div id="sanidad">🩺 Sanidad: mueve el cursor a una parcela.</div></div>
+    <div class="panel"><h2>🧭 Minimapa y capa</h2><canvas id="minimap" width="280" height="200" aria-label="Minimapa"></canvas><div id="layerinfo"></div></div>
+    <div class="panel"><h2>🏅 Misiones y objetivos</h2><div id="missions"></div><hr><div id="objectives"></div></div>
     <div class="panel"><div id="clima-tierra"></div></div>
-    <div class="panel"><div id="sanidad">🩺 Sanidad: mueve el cursor a una parcela.</div></div>
-    <div class="panel"><div id="flujo">💸 Flujo de caja: avanza un mes para ver el desglose.</div></div>
-    <div class="panel"><div id="estrategia"></div></div>
-    <div class="panel"><strong>🎯 Objetivos del mandato (72 meses)</strong><div id="objectives"></div></div>
-    <div class="panel"><strong>📰 Diario de la vereda</strong><div id="log"></div></div>
-    <div class="panel ayuda">Capital inicial $50.000 y cupo de crédito $60.000 al 1,5%/mes desde el inicio. Ganas con 25 cargas, caja ≥$90.000 y suelo ≥55. Pierdes si quiebras.
-    La partida se guarda sola en este equipo (guardado v2: tierra, distancia, edad, clima, velocidad, cursor/cámara/capa).</div>
+    <div class="panel"><div id="credito-info"></div><hr><div id="flujo">💸 Flujo de caja: avanza un mes para ver el desglose.</div>
+      <small>La partida se guarda sola en este equipo (guardado v2: tierra, distancia, edad, clima, velocidad, cursor/cámara/capa).</small></div>
+    <div class="panel"><h2>📰 Diario de la vereda</h2><div id="log"></div></div>
+    <details class="panel"><summary>⚖️ Café solo vs plátano vs asocio</summary><div id="estrategia"></div></details>
   </aside>
 </div>
 <div class="panel" id="panel-datos" hidden><div id="datos-libros"></div></div>

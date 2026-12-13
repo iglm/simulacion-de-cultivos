@@ -1,6 +1,6 @@
 # Simulación de Cultivos — Xbox Dev Mode y MSIX (checklist)
 
-Autor: **Lucas Mateo Tabares Franco** · v0.4.2 · Licencia MIT.
+Autor: **Lucas Mateo Tabares Franco** · v0.4.3 · Licencia MIT.
 Objetivo: probar el juego en la Xbox de Lucas en **Dev Mode**, sin publicar
 nada en Partner Center. La publicación es decisión posterior de Lucas.
 
@@ -24,7 +24,7 @@ nada en Partner Center. La publicación es decisión posterior de Lucas.
 2. *Package for Stores → Windows* (MSIX).
 3. En opciones del paquete escribe **exactos** el `Package/Identity/Name` y
    el `Publisher` de Partner Center (los de `msix/partner-center.json`), nombre
-   visible «Simulación de Cultivos» y versión `0.4.2.0` o la que corresponda.
+   visible «Simulación de Cultivos» y versión `0.4.3.0` o la que corresponda.
 4. Genera y descarga el paquete (`.msix` / `.msixbundle` y certificado de
    prueba si PWABuilder lo incluye para sideload).
 
@@ -41,9 +41,11 @@ nada en Partner Center. La publicación es decisión posterior de Lucas.
 ## 3. Checklist de prueba con mando (TV)
 
 - [ ] Arranca en pausa, área segura 5 % sin recortes, texto legible en TV.
+- [ ] Barra de estado visible: herramienta, capa, distancia, velocidad, cursor.
+- [ ] HUD coherente: 0,08 ha ≈ 400 árboles; sin lote/bosque/quebrada sin plagas.
 - [ ] Cruceta / stick izquierdo mueve el cursor (foco amarillo de alto contraste).
-- [ ] Stick derecho mueve la cámara; LT/RT zoom.
-- [ ] LB/RB cambia herramienta; R3 alterna distancia amplia/estándar/densa en
+- [ ] Stick derecho ↔ alterna distancia de siembra; ↕ mueve la cámara; LT/RT zoom.
+- [ ] LB/RB cambia herramienta; R3 también alterna distancia amplia/estándar/densa en
       café, plátano y asocio; A construye/aplica; B demuele.
 - [ ] L3 compra hectárea (y construir en tierra no propia la auto-compra).
 - [ ] X avanza un mes; Menu alterna pausa/normal/rápido/turbo; View pausa.

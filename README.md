@@ -5,13 +5,13 @@ de una vereda y construyes caminos, casas, bodega, beneficio, vivero, parcelas d
 plátano y asocio café+plátano, sombra y riego; aplicas ácidos húmicos y fertilización;
 controlas broca y roya; y sobrevives al clima, al precio del café y al crédito.
 
-**Autor: Lucas Mateo Tabares Franco** · v0.4.2 Xbox/TV: mando completo, guardado v2/migración y MSIX Dev Mode (2026-12-13) · Licencia MIT
+**Autor: Lucas Mateo Tabares Franco** · v0.4.3 Paso 7 calidad/Xbox: HUD coherente, TV compacta, mando completo, guardado v2 y MSIX Dev Mode (2026-12-13) · Licencia MIT
 
 📄 **Descripción completa v0.3.0 (PDF, 21 páginas, con capturas):**
 [`Simulacion-de-Cultivos-descripcion-completa-v0.3.0.pdf`](Simulacion-de-Cultivos-descripcion-completa-v0.3.0.pdf)
 — documento para pedir opinión a otra IA sin contexto previo: concepto, mecánicas,
 20 herramientas, 46 parámetros con fuente/etiqueta, arquitectura Xbox, límites,
-roadmap y preguntas de crítica. La v0.3.1 añadió el Paso 1, la v0.3.2 el Paso 2, la v0.3.3 el Paso 3, la v0.4.0 el salto de escala la v0.4.1 el Paso 5 y la v0.4.2 Xbox/TV/MSIX descritos abajo.
+roadmap y preguntas de crítica. La v0.3.1 añadió el Paso 1, la v0.3.2 el Paso 2, la v0.3.3 el Paso 3, la v0.4.0 el salto de escala la v0.4.1 el Paso 5, la v0.4.2 Xbox/TV/MSIX y la v0.4.3 el Paso 7 de calidad descritos abajo.
 
 ## Cómo jugar ya (sin instalar nada)
 
@@ -29,8 +29,8 @@ roadmap y preguntas de crítica. La v0.3.1 añadió el Paso 1, la v0.3.2 el Paso
 | Demoler | **B** | Herramienta Demoler + Enter | Herramienta Demoler + tocar |
 | Avanzar mes | **X** | Espacio | Botón «Avanzar mes» |
 | Pausa / Normal / Rápido / Turbo | **Menu** alterna, **View** pausa | P / 1 / 2 / 3 | Botones ⏸ · ▶ Normal · ⏩ Rápido · 🚀 Turbo |
-| Distancia de siembra | **R3** alterna amplia/estándar/densa | F | Botones 📐 Amplia · Estándar · Densa |
-| Cámara | **Stick derecho** | — | — |
+| Distancia de siembra | **Stick derecho ↔ / R3** alterna amplia/estándar/densa | F | Botones 📐 Amplia · Estándar · Densa |
+| Cámara | **Stick derecho ↕** | — | — |
 | Comprar hectárea | **L3** | H | Botón «Comprar hectárea» |
 | Panel datos de libros | **Guide/Share o LB+RB** abre, **B** cierra | I abre, Esc cierra | Botón «Datos de tus libros» |
 | Cambiar herramienta | **LB / RB** | Q / E | Tocar la paleta |
@@ -38,7 +38,17 @@ roadmap y preguntas de crítica. La v0.3.1 añadió el Paso 1, la v0.3.2 el Paso
 | Zoom | **LT / RT** | - / + | Botones zoom |
 
 Interfaz pensada para TV: área segura del 5 % (TV safe area), foco visible amarillo
-de alto contraste (cursor con doble borde y botones `.pad-focus`), texto grande.
+de alto contraste (cursor con doble borde y botones `.pad-focus`), texto grande,
+layout compacto con barra de estado siempre visible (herramienta, capa, distancia,
+velocidad y cursor) y tarjetas fusionadas sin bloques repetidos.
+
+**HUD coherente v0.4.3 (Paso 7):** una sola fuente (`hudSummary`) para hectáreas
+propias, equivalente en café, plantas sembradas, colinos de vivero y trabajadores:
+arranque 0,08 ha ≈ 400 árboles (0,08 × 5.000/ha), vivero 400 colinos café + 120
+plátano, trabajadores necesarios/capacidad; al comprar una hectárea pasa a
+1,08 ha ≈ 5.400. Casillas sin lote, bosque y quebrada no muestran presiones de
+broca/roya/sigatoka/picudo (capa sanidad en gris = no aplica) y cada lote solo
+muestra las plagas de su cultivo.
 
 **Guardado local v2 (v0.4.2):** se guarda solo con versión y UI —tierra comprada/
 hectáreas, distancia por lote, edad/etapa, clima El Niño/La Niña, velocidad,

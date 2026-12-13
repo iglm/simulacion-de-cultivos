@@ -143,6 +143,22 @@ extrapolado / balance de juego) en `datos-libros.json`.
   18 acciones, roundtrip/migración de guardado y placeholders MSIX; captura
   Paso 6; CI verde. Prueba dentro de la consola sigue pendiente de Lucas.
 
+## v0.4.3 — Paso 7 calidad/Xbox: HUD coherente y TV compacta (hecha, 2026-12-13)
+
+- HUD con fuente única `hudSummary`: 0,08 ha ≈ 400 árboles al arranque y
+  1,08 ha ≈ 5.400 tras comprar hectárea; colinos y trabajadores sin cifras
+  contradictorias entre paneles; panel clima/tierra/vivero se actualiza en
+  cada render (antes quedaba estático).
+- Sin lote/bosque/quebrada sin presiones de plagas engañosas: diagnóstico
+  `aplica:false`, capa sanidad `null` en gris y `tileInfoText` solo con las
+  plagas del cultivo del lote.
+- Layout TV compacto: barra de estado (herramienta/capa/distancia/velocidad/
+  cursor), mapa con altura acotada, tarjetas fusionadas y detalles plegables;
+  stick derecho ↔ distancia, ↕ cámara, R3 también distancia.
+- Guardado v2/migración y MSIX/checklist Dev Mode reverificados sin publicar.
+- **Aceptación verificada:** `node test_juego.js` en verde con bloque Paso 7;
+  captura Paso 7; CI verde. Prueba en consola sigue pendiente de Lucas.
+
 ## v0.7.0 — Xbox / MSIX de verdad
 
 - PWA empaquetada a MSIX con identidad exacta de Partner Center; iconos,
