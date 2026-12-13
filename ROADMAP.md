@@ -108,7 +108,15 @@ extrapolado / balance de juego) en `datos-libros.json`.
   distancia/costo/rendimiento/sanidad, capital/cupo y turbo; 60 parámetros
   etiquetados; captura Paso 5; CI verde.
 
-## v0.5.0 — Economía y mercado
+## v0.5.0 — Mapa continuo de finca real (hecha, 2026-12-13)
+
+- Relieve valle/laderas/alta montaña/ribera/bosque, cauce y camino continuos,
+  curvas de nivel, etiquetas, brújula/escala y retícula.
+- Cámara suave pan/zoom/inclinación; valor de tierra por geografía, altitud,
+  agua y camino; 64 parámetros etiquetados.
+- Servicio Hostinger salud/mapa/tiles/datos/sesión/respaldo con fallback local.
+
+## v0.6.0 — Economía y mercado
 
 - Precio de carga con serie histórica y eventos de mercado (helada en Brasil,
   dólar, prima de calidad); venta en pergamino o cereza con factor real.

@@ -1,6 +1,6 @@
 # Simulación de Cultivos — Xbox Dev Mode y MSIX (checklist)
 
-Autor: **Lucas Mateo Tabares Franco** · v0.4.3 · Licencia MIT.
+Autor: **Lucas Mateo Tabares Franco** · v0.5.0 · Licencia MIT.
 Objetivo: probar el juego en la Xbox de Lucas en **Dev Mode**, sin publicar
 nada en Partner Center. La publicación es decisión posterior de Lucas.
 

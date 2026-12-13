@@ -19,9 +19,9 @@
        font-size:clamp(14px,1.7vw,21px);margin-bottom:6px;line-height:1.35}
   #statusbar{background:#0d1f0c;border:2px solid #c9a227;border-radius:10px;padding:6px 12px;
        font-size:clamp(14px,1.6vw,20px);margin-bottom:6px}
-  .layout{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:10px;align-items:start}
+  .layout{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:10px;align-items:start} aside{max-height:82vh;overflow:auto;padding-right:2px} #palette{display:flex!important;overflow-x:auto;padding-bottom:4px} #palette button{min-width:118px}
   @media(max-width:900px){.layout{grid-template-columns:1fr}}
-  canvas{width:100%;height:auto;max-height:52vh;object-fit:contain;background:#7fae56;border:3px solid #57a773;border-radius:12px;touch-action:manipulation}
+  canvas{width:100%;height:auto;max-height:68vh;object-fit:contain;background:#7fae56;border:3px solid #57a773;border-radius:12px;touch-action:manipulation}
   #palette{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:6px;margin:6px 0}
   button{background:#234d20;color:#fff;border:2px solid #57a773;border-radius:9px;
          padding:7px 7px;font-size:14px;cursor:pointer;text-align:left}
@@ -43,13 +43,13 @@
 </head>
 <body>
 <h1>🌿 Simulación de Cultivos</h1>
-<div class="autor">Un Cities: Skylines de agronomía cafetera · Autor: <strong>Lucas Mateo Tabares Franco</strong> · v0.4.3 Paso 7 calidad/Xbox: HUD coherente, TV compacta, mando completo, guardado v2 y MSIX Dev Mode; arranque 0,08 ha ≈ 400 árboles</div>
+<div class="autor">Un Cities: Skylines de agronomía cafetera · Autor: <strong>Lucas Mateo Tabares Franco</strong> · v0.5.0 mapa continuo de finca real: relieve, valle/laderas, quebrada y camino, cámara suave, tierra con valor geográfico y Hostinger con fallback local</div>
 <div id="hud" aria-live="polite"></div>
 <div id="statusbar" aria-live="polite">🧰 Herramienta · 🗺️ Capa · 📐 Distancia · ⏱️ Velocidad</div>
 <div class="layout">
   <main>
-    <div class="acciones"><button id="btn-layer">🗺️ Capa: Normal (C / Y)</button><button id="btn-zoom-out">➖ Zoom</button><button id="btn-zoom-in">➕ Zoom</button></div>
-    <canvas id="map" width="1120" height="800" tabindex="0" aria-label="Mapa de la vereda, cuadrícula 14 por 10"></canvas>
+    <div class="acciones"><button id="btn-layer">🗺️ Capa: Normal (C / Y)</button><button id="btn-zoom-out">➖ Zoom</button><button id="btn-zoom-in">➕ Zoom</button><button id="btn-tilt">⛰️ Inclinación / relieve</button><button id="btn-sync">☁️ Hostinger / respaldo</button></div>
+    <canvas id="map" width="1120" height="800" tabindex="0" aria-label="Mapa continuo de la finca con relieve, valle, laderas, quebrada y camino; arrastra para explorar"></canvas>
     <div id="palette" aria-label="Herramientas de construcción"></div>
     <div class="panel"><div id="spacinginfo"><strong>📐 Distancia de siembra:</strong> elige Café, Plátano o Café+Plátano.</div>
       <div class="acciones" aria-label="Distancia de siembra">
@@ -69,7 +69,7 @@
       <button id="btn-reset">🔄 Partida nueva</button>
     </div>
     <details class="panel ayuda"><summary>🎮 Controles mando Xbox / teclado</summary><strong>Mando Xbox:</strong> cruceta/stick mueve el cursor · <strong>A</strong> construye/aplica · <strong>B</strong> demuele · <strong>X</strong> avanza mes · <strong>Menu</strong> pausa/normal/rápido/turbo · <strong>View</strong> pausa · <strong>Y</strong> cambia capa · <strong>LT/RT</strong> zoom · <strong>LB/RB</strong> cambia herramienta · <strong>R3</strong> distancia de siembra · <strong>stick derecho ↔</strong> distancia · <strong>stick derecho ↕</strong> cámara · <strong>L3</strong> comprar hectárea · <strong>Guide/Share o LB+RB</strong> panel de datos (B cierra).
-    <strong>Teclado:</strong> flechas/WASD, Enter construye, Espacio mes, P pausa, 1 normal, 2 rápido, 3 turbo, F distancia, Q/E herramienta, C capa, H hectárea, I panel datos, Esc cierra panel, +/- zoom. <strong>Ratón/táctil:</strong> toca una casilla para construir ahí.</details>
+    <strong>Teclado:</strong> flechas/WASD, Enter construye, Espacio mes, P pausa, 1 normal, 2 rápido, 3 turbo, F distancia, Q/E herramienta, C capa, H hectárea, I panel datos, Esc cierra panel, +/- zoom. <strong>Ratón/táctil:</strong> arrastra para explorar, rueda para zoom, toca una parcela para construir. <strong>[ ]</strong> inclinación.</details>
   </main>
   <aside>
     <div class="panel"><div id="msg"></div><div id="edu"></div><div id="tileinfo"></div><div id="sanidad">🩺 Sanidad: mueve el cursor a una parcela.</div></div>

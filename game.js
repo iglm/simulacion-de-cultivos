@@ -4,7 +4,7 @@
 const W = 14, H = 10;
 const DATOS = (typeof DATOS_LIBROS!=="undefined")?DATOS_LIBROS:require("./datos.js");
 const P = {}; DATOS.parametros.forEach(p=>P[p.id]=p.valor);
-/* v0.4.3 Paso 7 calidad/Xbox: HUD coherente (fuente única hudSummary), sin presiones en casillas sin lote, layout TV compacto. v0.4.2 Xbox/TV mando completo, guardado v2/migración y MSIX Dev Mode. v0.4.1 Paso 5: distancia de siembra, capital/crédito inicial y ritmo turbo. v0.4.0 salto escala: tierra/clima ENSO/altitud/vivero/3D. v0.3.3 Paso 3: manejo integrado sanitario sin soluciones mágicas. v0.3.2 Paso 2: balance café/plátano/asocio y flujo de caja transparente. v0.3.1 ritmo/misiones/mensajes; v0.3.0 terreno; v0.2.0 data-driven desde datos-libros.json (libros de Lucas). */
+/* v0.5.0 mapa continuo finca real: relieve/cámara suave/valor tierra/Hostinger fallback. v0.4.3 Paso 7 calidad/Xbox: HUD coherente (fuente única hudSummary), sin presiones en casillas sin lote, layout TV compacto. v0.4.2 Xbox/TV mando completo, guardado v2/migración y MSIX Dev Mode. v0.4.1 Paso 5: distancia de siembra, capital/crédito inicial y ritmo turbo. v0.4.0 salto escala: tierra/clima ENSO/altitud/vivero/3D. v0.3.3 Paso 3: manejo integrado sanitario sin soluciones mágicas. v0.3.2 Paso 2: balance café/plátano/asocio y flujo de caja transparente. v0.3.1 ritmo/misiones/mensajes; v0.3.0 terreno; v0.2.0 data-driven desde datos-libros.json (libros de Lucas). */
 const TOOLS = {
   camino:{name:"Camino",cost:240,icon:"🛣️",color:"#b8a888",desc:"Conecta parcelas: +rendimiento y cosecha más barata."},
   casa:{name:"Casa",cost:2700,icon:"🏠",color:"#e8b04b",desc:"Vivienda: +4 trabajadores disponibles."},
@@ -115,10 +115,85 @@ function altitudeFactor(altitude,crop){
   const fuera=altitude<range[0]?range[0]-altitude:altitude-range[1];
   return Math.max(crop==="platano"?0.55:0.5,1-fuera/900);
 }
-function landPrice(g,c){
-  const apt=Math.max(c.aptCafe||50,c.aptPlatano||50);
-  return Math.max(500,Math.round((P.precio_tierra_ha*P.parcela_ha*(0.75+apt/200)-Math.max(0,c.slope-35)*8)/50)*50);
+
+/* ---------- v0.5.0 geografía, valor de tierra, cámara y servidor (lógica pura) ---------- */
+function distTo(g,c,pred){let best=99;for(const o of g.tiles)if(pred(o))best=Math.min(best,Math.abs(o.x-c.x)+Math.abs(o.y-c.y));return best;}
+function terrainZone(c){
+  if(c.terrain==="quebrada")return{id:"ribera",label:"Ribera / quebrada",icon:"💧"};
+  if(c.terrain==="bosque")return{id:"bosque",label:"Bosque protector",icon:"🌳"};
+  if(c.altitude>=1900||c.slope>=48)return{id:"alta-montana",label:"Alta montaña",icon:"⛰️"};
+  if(c.slope>=32)return{id:"ladera-montanosa",label:"Ladera montañosa",icon:"🏔️"};
+  if(c.slope>=18)return{id:"ladera-suave",label:"Ladera suave",icon:"🌄"};
+  return{id:"valle-plano",label:"Valle / plano",icon:"🌾"};
 }
+function landValue(g,c){
+  ensureProgress(g);
+  const zona=terrainZone(c), dAgua=distTo(g,c,o=>o.terrain==="quebrada"), dCamino=distTo(g,c,o=>o.type==="camino");
+  const altCafe=altitudeFactor(c.altitude,"cafe"), altPlatano=altitudeFactor(c.altitude,"platano");
+  const pendienteFactor=Math.max(0.45,1-Math.max(0,c.slope-12)/90);
+  const potencialCafe=Math.round(Math.max(0,Math.min(100,(c.aptCafe||50)*altCafe*pendienteFactor+(dAgua<=2?6:0)+(dCamino<=1?5:0))));
+  const potencialPlatano=Math.round(Math.max(0,Math.min(100,(c.aptPlatano||50)*altPlatano*Math.max(0.55,1-Math.max(0,c.slope-15)/110)+(dAgua<=2?9:0)+(dCamino<=1?5:0))));
+  const potencial=Math.max(potencialCafe,potencialPlatano);
+  const factores={aptitud:+(0.65+potencial/130).toFixed(3),
+    pendiente:+(c.slope<=15?1.18:c.slope<=30?1:c.slope<=45?0.82:0.62),
+    agua:+(dAgua<=1?1.16:dAgua<=3?1.07:0.94),
+    camino:+(dCamino<=1?1.14:dCamino<=3?1.05:0.92),
+    altitud:+(((altCafe+altPlatano)/2)*0.35+0.72).toFixed(3)};
+  const mult=Object.values(factores).reduce((s,v)=>s*v,1);
+  const precio=c.terrain!=="normal"?0:Math.max(450,Math.round(P.precio_tierra_ha*P.parcela_ha*mult/50)*50);
+  const clase=potencial>=80?"premium":potencial>=62?"buena":potencial>=45?"regular":"difícil";
+  return{zona,distAgua:dAgua,distCamino:dCamino,potencialCafe,potencialPlatano,potencial,clase,factores,precio,
+    texto:zona.icon+" "+zona.label+" · potencial café "+potencialCafe+"/100 · plátano "+potencialPlatano+"/100 · tierra "+clase+
+      " · agua a "+dAgua+" · camino a "+dCamino+(precio?" · valor $"+precio+" / 0,1 ha":" · protegida, sin precio")};
+}
+function mapFeatures(g){
+  ensureProgress(g);const zonas={};let agua=0,bosque=0,caminos=0,cafe=0,platano=0,asocio=0,propias=0;
+  for(const c of g.tiles){const z=terrainZone(c).id;zonas[z]=(zonas[z]||0)+1;
+    if(c.terrain==="quebrada")agua++; if(c.terrain==="bosque")bosque++; if(c.type==="camino")caminos++;
+    if(c.type==="cafe")cafe++; if(c.type==="platano")platano++; if(c.type==="cafeplatano")asocio++; if(c.owned)propias++;}
+  const valores=g.tiles.filter(c=>c.terrain==="normal").map(c=>landValue(g,c).precio);
+  return{zonas,agua,bosque,caminos,coberturas:{cafe,platano,asocio,bosque,agua,caminos},propias,
+    precioMin:Math.min(...valores),precioMax:Math.max(...valores),
+    altitudMin:Math.min(...g.tiles.map(c=>c.altitude)),altitudMax:Math.max(...g.tiles.map(c=>c.altitude))};
+}
+function defaultCamera(){return{x:0,y:0,zoom:1,tilt:0.52,targetX:0,targetY:0,targetZoom:1,targetTilt:0.52};}
+function normalizeCamera(cam){
+  const d=defaultCamera(),u=(cam&&typeof cam==="object")?cam:{};
+  const num=(v,f)=>Number.isFinite(v)?v:f, clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+  return{x:clamp(num(u.x,0),-520,520),y:clamp(num(u.y,0),-360,360),zoom:clamp(num(u.zoom,1),0.65,2.6),tilt:clamp(num(u.tilt,0.52),0.28,0.78),
+    targetX:clamp(num(u.targetX,num(u.x,0)),-520,520),targetY:clamp(num(u.targetY,num(u.y,0)),-360,360),
+    targetZoom:clamp(num(u.targetZoom,num(u.zoom,1)),0.65,2.6),targetTilt:clamp(num(u.targetTilt,num(u.tilt,0.52)),0.28,0.78)};
+}
+function panCamera(cam,dx,dy){const c=normalizeCamera(cam);c.targetX+=dx;c.targetY+=dy;return normalizeCamera(c);}
+function zoomCamera(cam,factor){const c=normalizeCamera(cam);c.targetZoom*=factor;return normalizeCamera(c);}
+function tiltCamera(cam,delta){const c=normalizeCamera(cam);c.targetTilt+=delta;return normalizeCamera(c);}
+function stepCamera(cam,dtMs){
+  const c=normalizeCamera(cam),k=1-Math.pow(0.0015,Math.max(0,dtMs||16)/1000); // easing suave, independiente del framerate
+  for(const [a,b] of [["x","targetX"],["y","targetY"],["zoom","targetZoom"],["tilt","targetTilt"]])c[a]+=(c[b]-c[a])*k;
+  return normalizeCamera(c);
+}
+function projectTile(c,cam,width,height){
+  const cm=normalizeCamera(cam),sc=Math.min(width/25,height/15.5)*cm.zoom;
+  const elev=Math.max(0,(c.altitude-900)/1300)*58*cm.zoom*(0.45+cm.tilt);
+  return{x:width/2+cm.x+(c.x-c.y)*sc,y:height*0.08+cm.y+(c.x+c.y)*sc*cm.tilt-elev,sc,elev,tilt:cm.tilt};
+}
+const SERVER_BASE="https://simulacion.lucasmateo.cloud";
+const SERVER_ENDPOINTS={salud:SERVER_BASE+"/api/salud",mapa:SERVER_BASE+"/api/mapa",tiles:SERVER_BASE+"/api/tiles/{z}/{x}/{y}",
+  datos:SERVER_BASE+"/api/datos",sesion:SERVER_BASE+"/api/sesion",respaldo:SERVER_BASE+"/api/respaldo"};
+function checksumTexto(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return ("00000000"+(h>>>0).toString(16)).slice(-8);}
+function checksumSave(save){try{const d=JSON.parse(save);delete d.savedAt;return checksumTexto(JSON.stringify(d));}catch(e){return checksumTexto(save);}}
+function backupPayload(g,ui){
+  const save=serializeGame(g,ui);
+  return{version:1,tipo:"simulacion-de-cultivos-respaldo",checksum:checksumSave(save),bytes:save.length,save};
+}
+function syncPlan(g,online,ui){
+  const payload=backupPayload(g,ui);
+  return online?{modo:"hostinger",ok:true,endpoints:SERVER_ENDPOINTS,accion:"subir respaldo y pedir mapa/datos; si falla, seguir local",
+      payload:{checksum:payload.checksum,bytes:payload.bytes}}
+    :{modo:"local-offline",ok:true,endpoints:SERVER_ENDPOINTS,accion:"guardado local completo; sincronizar al volver conexión",
+      payload:{checksum:payload.checksum,bytes:payload.bytes}};
+}
+function landPrice(g,c){return landValue(g,c).precio;}
 function ownedAreaHa(g){ensureProgress(g);return +(g.areaInicialHa+g.tierraCompradaHa).toFixed(2);}
 function treeCapacity(g){ensureProgress(g);return Math.round(g.areaInicialHa*P.cafe_densidad+g.tierraCompradaHa*P.cafe_densidad);}
 function buyLand(g,x,y){
@@ -129,7 +204,7 @@ function buyLand(g,x,y){
   if(g.money<precio)return{ok:false,msg:"Sin presupuesto para tierra: casilla 0,1 ha cuesta $"+precio+" a "+c.altitude+" m s. n. m."};
   g.money-=precio;c.owned=true;g.tierraCompradaHa=+(g.tierraCompradaHa+P.parcela_ha).toFixed(2);
   g.pendientes.construccion+=precio;g._landPaidThisBuild=(g._landPaidThisBuild||0)+precio;
-  return{ok:true,msg:"🧭 Tierra comprada ("+x+","+y+"): +0,1 ha por $"+precio+" · "+c.altitude+" m s. n. m. · ahora "+ownedAreaHa(g)+" ha y capacidad "+treeCapacity(g)+" árboles.",precio};
+  const lv=landValue(g,c);return{ok:true,msg:"🧭 Tierra comprada ("+x+","+y+"): +0,1 ha por $"+precio+" · "+lv.texto+" · "+c.altitude+" m s. n. m. · ahora "+ownedAreaHa(g)+" ha y capacidad "+treeCapacity(g)+" árboles.",precio,valor:lv};
 }
 function buyHectare(g){
   ensureProgress(g);
@@ -335,8 +410,9 @@ function newGame(seed){
   const r = rnd(seed||20261213);
   const tiles=[];
   for(let y=0;y<H;y++)for(let x=0;x<W;x++){
-    const altitude=Math.round(980+x*72+(H-y)*42+(r()-0.5)*220); // 900-2200 m: altitud manda por cultivo
-    const slope=Math.max(3,Math.min(68,Math.round(10+Math.abs(x-6)*4+Math.abs(y-5)*3+r()*24)));
+    const ridge=Math.pow(Math.abs(x-6.5)/6.5,2)*420+Math.pow(Math.abs(y-4.5)/4.5,2)*260;
+    const altitude=Math.round(900+x*30+(H-y)*20+ridge*0.75+(r()-0.5)*130); // valle central -> montañas bordes, ~1050-2150 m
+    const slope=Math.max(2,Math.min(62,Math.round(4+Math.abs(x-6.5)*3.2+Math.abs(y-4.5)*2.6+ridge/38+r()*10)));
     tiles.push({x,y,type:"vacio",terrain:"normal",owned:(x>=2&&x<=11&&y>=3&&y<=6),altitude,slope,ph:+(4.6+r()*1.4).toFixed(1),moisture:35+Math.round(r()*45),
       aptCafe:aptitudeFor(altitude,slope,"cafe"),aptPlatano:aptitudeFor(altitude,slope,"platano"),trap:false,pruned:0,
       soil:45+Math.round(r()*35),age:0,health:80,broca:1+Math.round(r()*6),roya:2+Math.round(r()*8),sigatoka:2+Math.round(r()*8),picudo:1+Math.round(r()*5),moko:false,mokoRiesgo:0,deshojado:0,hojas:9,repase:0,boost:0,fert:0});
@@ -632,7 +708,7 @@ function hudSummary(g){
 }
 function tileInfoText(g,x,y){
   ensureProgress(g); const c=tileAt(g,x,y);
-  const base="Cursor ("+x+","+y+"): "+c.altitude+" m s. n. m. · pendiente "+c.slope+"% · pH "+c.ph+
+  const lv=landValue(g,c);const base="Cursor ("+x+","+y+"): "+lv.texto+" · "+c.altitude+" m s. n. m. · pendiente "+c.slope+"% · pH "+c.ph+
     " · humedad "+Math.round(c.moisture)+" · aptitud café "+c.aptCafe+" / plátano "+c.aptPlatano+" · suelo "+Math.round(c.soil);
   if(c.terrain==="quebrada"||c.terrain==="bosque")
     return base+" · "+c.terrain+" protector, sin lote: no se compra ni se construye; sin presión de plagas de cultivo.";
@@ -672,14 +748,13 @@ const PAD_MAP={0:"construir",1:"demoler-cerrar",2:"avanzar-mes",3:"capa",4:"herr
 function padAction(i){return PAD_MAP[i]||null;}
 function moveCursor(cursor,dx,dy){return{x:Math.max(0,Math.min(W-1,(cursor.x||0)+dx)),y:Math.max(0,Math.min(H-1,(cursor.y||0)+dy))};}
 function cycleTool(tool,dir){const ks=Object.keys(TOOLS);let i=ks.indexOf(tool);if(i<0)i=0;return ks[(i+(dir||1)+ks.length)%ks.length];}
-function defaultUI(){return{cursor:{x:6,y:3},tool:"cafe",layer:"normal",zoom:1,cam:{x:0,y:0},panelDatos:false};}
+function defaultUI(){return{cursor:{x:6,y:3},tool:"cafe",layer:"normal",zoom:1,cam:defaultCamera(),panelDatos:false};}
 function normalizeUI(ui){
   const d=defaultUI(),u=(ui&&typeof ui==="object")?ui:{};
   const cur=moveCursor({x:Number.isFinite(u.cursor&&u.cursor.x)?u.cursor.x:d.cursor.x,y:Number.isFinite(u.cursor&&u.cursor.y)?u.cursor.y:d.cursor.y},0,0);
+  const cam=normalizeCamera(Object.assign({},u.cam||{},{zoom:Number.isFinite(u.zoom)?u.zoom:(u.cam&&u.cam.zoom)}));
   return{cursor:cur,tool:TOOLS[u.tool]?u.tool:d.tool,layer:LAYERS.includes(u.layer)?u.layer:d.layer,
-    zoom:Math.max(1,Math.min(1.8,Number.isFinite(u.zoom)?u.zoom:1)),
-    cam:{x:Math.max(-320,Math.min(320,Number.isFinite(u.cam&&u.cam.x)?u.cam.x:0)),y:Math.max(-220,Math.min(220,Number.isFinite(u.cam&&u.cam.y)?u.cam.y:0))},
-    panelDatos:!!u.panelDatos};
+    zoom:cam.zoom,cam,panelDatos:!!u.panelDatos};
 }
 function serializeGame(g,ui){
   ensureProgress(g);
@@ -697,7 +772,7 @@ function deserializeSave(raw){
   return{game:newGame(),ui:defaultUI(),migrated:false,error:"sin-partida"};
 }
 if(typeof module!=="undefined"&&module.exports){
-  module.exports={W,H,TOOLS,DATOS,P,LAYERS,newGame,normalizeGame,build,advanceMonth,loan,payDebt,objectives,avgSoil,count,capacity,laborNeeded,tileAt,aptitudeFor,layerValue,cycleLayer,SPEED_MODES,MONTH_MS,setSpeed,cycleSpeed,tickTime,guidedMissions,claimMissions,educationFor,inspectTile,ensureProgress,balanceEstrategias,flujoTexto,diagnosticoSanitario,alertasSanitarias,buyLand,buyHectare,landPrice,ownedAreaHa,treeCapacity,altitudeFactor,stageForAge,climateStep,nurseryConsume,SPACING,SPACING_IDS,SPEED_FACTOR,SPEED_LABEL,CAPITAL_INICIAL,CUPO_CREDITO,META_CAJA,spacingFor,setSpacing,cycleSpacing,tileSpacing,plantsOnTile,creditInfo,SAVE_VERSION,SAVE_KEY,SAVE_KEY_VIEJA,PAD_MAP,padAction,moveCursor,cycleTool,defaultUI,normalizeUI,serializeGame,deserializeSave,fmtHa,plantasSembradas,hudSummary,tileInfoText,rightStickAction};
+  module.exports={W,H,TOOLS,DATOS,P,LAYERS,newGame,normalizeGame,build,advanceMonth,loan,payDebt,objectives,avgSoil,count,capacity,laborNeeded,tileAt,aptitudeFor,layerValue,cycleLayer,SPEED_MODES,MONTH_MS,setSpeed,cycleSpeed,tickTime,guidedMissions,claimMissions,educationFor,inspectTile,ensureProgress,balanceEstrategias,flujoTexto,diagnosticoSanitario,alertasSanitarias,buyLand,buyHectare,landPrice,ownedAreaHa,treeCapacity,altitudeFactor,stageForAge,climateStep,nurseryConsume,SPACING,SPACING_IDS,SPEED_FACTOR,SPEED_LABEL,CAPITAL_INICIAL,CUPO_CREDITO,META_CAJA,spacingFor,setSpacing,cycleSpacing,tileSpacing,plantsOnTile,creditInfo,SAVE_VERSION,SAVE_KEY,SAVE_KEY_VIEJA,PAD_MAP,padAction,moveCursor,cycleTool,defaultUI,normalizeUI,serializeGame,deserializeSave,fmtHa,plantasSembradas,hudSummary,tileInfoText,rightStickAction,terrainZone,landValue,mapFeatures,defaultCamera,normalizeCamera,panCamera,zoomCamera,tiltCamera,stepCamera,projectTile,SERVER_BASE,SERVER_ENDPOINTS,checksumTexto,checksumSave,backupPayload,syncPlan};
 }
 /* ---------- capa navegador / Xbox ---------- */
 if(typeof document!=="undefined"){
@@ -706,10 +781,10 @@ if(typeof document!=="undefined"){
     const cargado=deserializeSave(s);g=cargado.game;ui0=cargado.ui;
     if(cargado.migrated&&s)console.info("Guardado migrado a v"+SAVE_VERSION);
   }catch(e){g=newGame();}
-  let tool=ui0.tool,cursor=ui0.cursor,timer=null,layer=ui0.layer,zoom=ui0.zoom,cam=ui0.cam,panelDatosAbierto=ui0.panelDatos,lastTick=0;
+  let tool=ui0.tool,cursor=ui0.cursor,timer=null,layer=ui0.layer,cam=normalizeCamera(ui0.cam),zoom=cam.zoom,panelDatosAbierto=ui0.panelDatos,lastTick=0,serverStatus="local-offline (sin comprobar)";
   const $=id=>document.getElementById(id);
   const canvas=$("map"),ctx=canvas.getContext("2d");
-  function uiState(){return{cursor,tool,layer,zoom,cam,panelDatos:panelDatosAbierto};}
+  function uiState(){cam=normalizeCamera(cam);zoom=cam.zoom;return{cursor,tool,layer,zoom,cam,panelDatos:panelDatosAbierto};}
   function save(){try{localStorage.setItem(SAVE_KEY,serializeGame(g,uiState()));}catch(e){}}
   function togglePanelDatos(force){panelDatosAbierto=(typeof force==="boolean")?force:!panelDatosAbierto;
     const d=$("panel-datos");if(d)d.hidden=!panelDatosAbierto;
@@ -724,13 +799,19 @@ if(typeof document!=="undefined"){
     if(layer==="aptitud")return v>=85?"#2e7d32":v>=65?"#9ccc65":v>=45?"#ffb300":"#8d6e63";
     return "rgb("+(90+v)+","+(70+v)+",45)";
   }
-  function iso(c){
-    const sc=Math.min(canvas.width/25,canvas.height/15.5)*zoom;
-    const ox=canvas.width/2+cam.x, oy=canvas.height*0.08+cam.y;
-    const elev=Math.max(0,(c.altitude-900)/1300)*42*zoom;
-    return {x:ox+(c.x-c.y)*sc,y:oy+(c.x+c.y)*sc*0.5-elev,sc,elev};
+  function iso(c){return projectTile(c,cam,canvas.width,canvas.height);}
+  function poly(pts,fill,stroke){ctx.beginPath();pts.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();ctx.fillStyle=fill;ctx.fill();
+    if(stroke!==false){ctx.strokeStyle="rgba(30,50,25,.16)";ctx.lineWidth=1;ctx.stroke();}}
+  function smoothPath(tiles,color,width){
+    if(tiles.length<2)return;const pts=tiles.map(c=>iso(c));
+    ctx.strokeStyle=color;ctx.lineWidth=width;ctx.lineCap="round";ctx.lineJoin="round";ctx.beginPath();
+    ctx.moveTo(pts[0].x,pts[0].y);
+    for(let i=1;i<pts.length-1;i++){const mx=(pts[i].x+pts[i+1].x)/2,my=(pts[i].y+pts[i+1].y)/2;ctx.quadraticCurveTo(pts[i].x,pts[i].y,mx,my);}
+    ctx.lineTo(pts[pts.length-1].x,pts[pts.length-1].y);ctx.stroke();
   }
-  function poly(pts,fill){ctx.beginPath();pts.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();ctx.fillStyle=fill;ctx.fill();ctx.strokeStyle="rgba(0,0,0,.22)";ctx.stroke();}
+  function mapLabel(text,x,y){ctx.font="700 15px system-ui";ctx.textAlign="center";
+    ctx.fillStyle="rgba(255,255,255,.82)";const w=ctx.measureText(text).width+16;
+    ctx.beginPath();ctx.roundRect(x-w/2,y-13,w,24,12);ctx.fill();ctx.fillStyle="#17351c";ctx.fillText(text,x,y+4);}
   function shade(hex,f){const n=parseInt(hex.slice(1),16);let r=(n>>16)&255,g=(n>>8)&255,b=n&255;
     if(Number.isNaN(r))return hex;r=Math.min(255,Math.round(r*f));g=Math.min(255,Math.round(g*f));b=Math.min(255,Math.round(b*f));
     return "rgb("+r+","+g+","+b+")";}
@@ -765,7 +846,7 @@ if(typeof document!=="undefined"){
     if(g.climaActual&&g.climaActual.sol==="sol"){ctx.fillStyle="#ffd54d";ctx.beginPath();ctx.arc(canvas.width-90,72,38,0,7);ctx.fill();}
     const ordered=[...g.tiles].sort((a,b)=>(a.x+a.y)-(b.x+b.y)||a.altitude-b.altitude);
     for(const c of ordered){
-      const {x,y,sc,elev}=iso(c),hw=sc,hh=sc*0.5,depth=12+elev*0.35;
+      const {x,y,sc,elev}=iso(c),hw=sc,hh=sc*cam.tilt,depth=10+elev*0.38;
       const top=[[x,y-hh],[x+hw,y],[x,y+hh],[x-hw,y]];
       const base=layerColor(c);
       poly([[x-hw,y],[x,y+hh],[x,y+hh+depth],[x-hw,y+depth]],base.startsWith("#")?shade(base,0.55):"#4a5d3a");
@@ -780,6 +861,20 @@ if(typeof document!=="undefined"){
       if(c.trap){ctx.font="bold 15px sans-serif";ctx.fillText("🪤",x-hw*0.55,y-hh*0.4);}
       if(PARCEL.includes(c.type)&&diagnosticoSanitario(g,c).alertas.length){ctx.fillStyle="#ff5252";ctx.beginPath();ctx.arc(x+hw*0.62,y-hh*0.55,6,0,7);ctx.fill();}
     }
+    // capas cartográficas continuas: cauce, camino, curvas de nivel y etiquetas de zona
+    smoothPath(g.tiles.filter(c=>c.terrain==="quebrada").sort((a,b)=>a.x-b.x||a.y-b.y),"rgba(32,119,184,.88)",Math.max(7,34*cam.zoom*0.32));
+    smoothPath(g.tiles.filter(c=>c.terrain==="quebrada").sort((a,b)=>a.x-b.x||a.y-b.y),"rgba(191,233,255,.9)",Math.max(2,34*cam.zoom*0.1));
+    smoothPath(g.tiles.filter(c=>c.type==="camino").sort((a,b)=>a.x-b.x),"rgba(232,220,192,.96)",Math.max(6,34*cam.zoom*0.26));
+    smoothPath(g.tiles.filter(c=>c.type==="camino").sort((a,b)=>a.x-b.x),"rgba(120,96,62,.55)",2);
+    ctx.strokeStyle="rgba(90,65,35,.28)";ctx.lineWidth=1.2;
+    for(const level of [1300,1500,1700,1900]){const pts=g.tiles.filter(c=>Math.abs(c.altitude-level)<55).sort((a,b)=>a.x-b.x||a.y-b.y);
+      if(pts.length>2){ctx.beginPath();pts.forEach((c,i)=>{const q=iso(c);i?ctx.lineTo(q.x,q.y):ctx.moveTo(q.x,q.y);});ctx.stroke();}}
+    const labelAt=(x,y,t)=>{const q=iso(tileAt(g,x,y));mapLabel(t,q.x,q.y-34*cam.zoom);};
+    labelAt(5,7,"🌾 Valle");labelAt(1,3,"🌄 Ladera suave");labelAt(11,2,"⛰️ Alta montaña");labelAt(2,8,"💧 Quebrada");labelAt(9,5,"🛣️ Camino veredal");
+    ctx.fillStyle="rgba(255,255,255,.9)";ctx.beginPath();ctx.arc(canvas.width-54,118,28,0,7);ctx.fill();
+    ctx.fillStyle="#17351c";ctx.font="800 17px system-ui";ctx.textAlign="center";ctx.fillText("N ↑",canvas.width-54,124);
+    ctx.fillStyle="rgba(0,0,0,.55)";ctx.fillRect(24,canvas.height-38,150,8);ctx.fillStyle="#fff";ctx.font="13px system-ui";ctx.textAlign="left";
+    ctx.fillText("0 ——— 100 m",24,canvas.height-44);
     const cur=tileAt(g,cursor.x,cursor.y),ci=iso(cur);
     ctx.strokeStyle="#111";ctx.lineWidth=9;ctx.beginPath();
     [[ci.x,ci.y-ci.sc/2],[ci.x+ci.sc,ci.y],[ci.x,ci.y+ci.sc/2],[ci.x-ci.sc,ci.y]].forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));
@@ -787,6 +882,10 @@ if(typeof document!=="undefined"){
     ctx.strokeStyle="#ffd54d";ctx.lineWidth=5;ctx.beginPath();
     [[ci.x,ci.y-ci.sc/2],[ci.x+ci.sc,ci.y],[ci.x,ci.y+ci.sc/2],[ci.x-ci.sc,ci.y]].forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));
     ctx.closePath();ctx.stroke();
+    ctx.strokeStyle="#111";ctx.lineWidth=3;ctx.beginPath();
+    ctx.moveTo(ci.x-34,ci.y);ctx.lineTo(ci.x-14,ci.y);ctx.moveTo(ci.x+14,ci.y);ctx.lineTo(ci.x+34,ci.y);
+    ctx.moveTo(ci.x,ci.y-34);ctx.lineTo(ci.x,ci.y-14);ctx.moveTo(ci.x,ci.y+14);ctx.lineTo(ci.x,ci.y+34);ctx.stroke();
+    ctx.strokeStyle="#ffd54d";ctx.lineWidth=2;ctx.beginPath();ctx.arc(ci.x,ci.y,13,0,7);ctx.stroke();
     if(g.rain>110){ctx.strokeStyle="rgba(220,240,255,.75)";ctx.lineWidth=2;
       for(let i=0;i<Math.min(140,g.rain/2);i++){const rx=(i*97+g.month*131)%canvas.width,ry=(i*57+g.month*89)%canvas.height;
         ctx.beginPath();ctx.moveTo(rx,ry);ctx.lineTo(rx-7,ry+18);ctx.stroke();}}
@@ -809,7 +908,7 @@ if(typeof document!=="undefined"){
       " &nbsp;·&nbsp; 🗺️ Capa: <b>"+layer+"</b> (Y)"+
       " &nbsp;·&nbsp; 📐 Distancia: <b>"+(PARCEL.includes(tool)?spacingFor(tool,g.spacing[tool]).label:"elige café/plátano/asocio")+"</b> (stick der. ↔ / R3)"+
       " &nbsp;·&nbsp; ⏱️ <b>"+SPEED_LABEL[g.speed]+"</b> (Menu)"+
-      " &nbsp;·&nbsp; 🎯 Cursor ("+cursor.x+","+cursor.y+")";
+      " &nbsp;·&nbsp; 🎯 ("+cursor.x+","+cursor.y+") "+terrainZone(tileAt(g,cursor.x,cursor.y)).label+" &nbsp;·&nbsp; 🧭 Cámara "+cam.targetZoom.toFixed(1)+"× inclinación "+Math.round(cam.targetTilt*100)+"% &nbsp;·&nbsp; ☁️ "+serverStatus;
     $("objectives").innerHTML=objectives(g).map(o=>(o.done?"✅ ":"⬜ ")+o.label+" ("+o.now+"/"+o.goal+")").join("<br>");
     const gm=$("missions"); if(gm)gm.innerHTML=guidedMissions(g).map(m=>(m.done?"🏅 ":"⬜ ")+m.label+" ("+m.now+"/"+m.goal+")"+(m.done?"":"<br><small>"+m.hint+"</small>")).join("<br>");
     document.querySelectorAll("[data-spacing]").forEach(b=>{
@@ -840,6 +939,11 @@ if(typeof document!=="undefined"){
       b.classList.toggle("sel",b.dataset.tool===tool);b.classList.toggle("pad-focus",b.dataset.tool===tool);
       b.setAttribute("aria-pressed",b.dataset.tool===tool?"true":"false");
     });
+    const climaEl=$("clima-tierra"); if(climaEl){const mf=mapFeatures(g);
+      climaEl.innerHTML="<strong>🌦️ Clima, geografía y tierra</strong><br>"+g.climaActual.fase+" · "+g.climaActual.sol+" · "+g.rain+" mm. "+
+      "Mapa "+mf.altitudMin+"–"+mf.altitudMax+" m s. n. m.; precios $"+mf.precioMin+"–$"+mf.precioMax+" por 0,1 ha según valle/ladera, agua, camino y altitud.<br>"+
+      "🧭 "+ownedAreaHa(g)+" ha · "+treeCapacity(g)+" café equiv. · 🌱 vivero "+g.vivero.cafe+"+"+g.vivero.platano+
+      "<br><small>Servidor Hostinger: "+serverStatus+". Sin conexión, guardado local completo.</small>";}
     save();
   }
   function act(fn){const r=fn();render(r.msg+(r.edu?" 💡 "+r.edu:""));return r;}
@@ -859,30 +963,50 @@ if(typeof document!=="undefined"){
   });
   $("btn-month").onclick=nextMonth;
   $("btn-layer").onclick=()=>setLayer(cycleLayer(layer,1));
-  $("btn-zoom-in").onclick=()=>{zoom=Math.min(1.8,+(zoom+0.2).toFixed(1));render("Zoom "+zoom+"×");};
-  $("btn-zoom-out").onclick=()=>{zoom=Math.max(1,+(zoom-0.2).toFixed(1));render("Zoom "+zoom+"×");};
-  const climaEl=$("clima-tierra"); if(climaEl)climaEl.innerHTML="<strong>🌦️ Clima y tierra</strong><br>Fase: <b>"+g.climaActual.fase+"</b> ("+g.climaActual.sol+", "+g.rain+" mm, ΔT "+g.climaActual.tempDelta+" °C). El Niño seca y exige riego en plátano; La Niña empuja roya/sigatoka y erosiona laderas.<br>🧭 Tierra propia: <b>"+ownedAreaHa(g)+" ha</b> · capacidad "+treeCapacity(g)+" árboles de café · arranque 0,08 ha ≈ 400 árboles.<br>🌱 Vivero: "+g.vivero.cafe+" colinos café, "+g.vivero.platano+" plátano, calidad "+g.vivero.calidad+"/100. Construir vivero produce material cada mes.";
+  function applyCamera(next,msg){cam=normalizeCamera(next);zoom=cam.targetZoom;render(msg||("🧭 Cámara "+cam.targetZoom.toFixed(1)+"× · inclinación "+Math.round(cam.targetTilt*100)+"%"));}
+  $("btn-zoom-in").onclick=()=>applyCamera(zoomCamera(cam,1.22));
+  $("btn-zoom-out").onclick=()=>applyCamera(zoomCamera(cam,0.82));
+  const btnTilt=$("btn-tilt"); if(btnTilt)btnTilt.onclick=()=>applyCamera(tiltCamera(cam,cam.targetTilt>0.62?-0.22:0.14));
+  const btnSync=$("btn-sync");
+  async function syncServer(){
+    const plan=syncPlan(g,navigator.onLine!==false,uiState());
+    if(plan.modo!=="hostinger"){serverStatus="local-offline · respaldo "+plan.payload.checksum;render("☁️ Sin conexión: partida guardada localmente, sin perder jugabilidad.");return plan;}
+    try{
+      const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),3500);
+      const r=await fetch(SERVER_ENDPOINTS.salud,{signal:ctl.signal,cache:"no-store"});clearTimeout(to);
+      if(!r.ok)throw new Error("HTTP "+r.status);
+      serverStatus="Hostinger en línea · respaldo listo "+plan.payload.checksum;
+      render("☁️ Hostinger responde. Respaldo local verificado "+plan.payload.checksum+"; subir requiere token de sincronización configurado.");
+    }catch(e){serverStatus="local-offline (Hostinger no responde) · respaldo "+plan.payload.checksum;
+      render("☁️ Hostinger no responde todavía: sigues jugando y guardando localmente.");}
+    return plan;
+  }
+  if(btnSync)btnSync.onclick=syncServer;
   const panelDatos=$("datos-libros");
-  if(panelDatos)panelDatos.innerHTML="<strong>📚 Datos de tus libros (v0.4.3)</strong><br>"+DATOS.parametros.map(p=>
+  if(panelDatos)panelDatos.innerHTML="<strong>📚 Datos de tus libros (v0.5.0)</strong><br>"+DATOS.parametros.map(p=>
     "• <b>"+p.id+"</b>: "+p.valor+" "+p.unidad+" <i>["+p.etiqueta+"]</i><br><small>"+p.fuente+" — "+p.uso_en_juego+"</small>").join("<br>");
   const btnDatos=$("btn-datos"); if(btnDatos)btnDatos.onclick=()=>togglePanelDatos();
   $("btn-loan").onclick=()=>act(()=>loan(g));
   const btnHa=$("btn-hectarea"); if(btnHa)btnHa.onclick=()=>act(()=>buyHectare(g));
   $("btn-pay").onclick=()=>act(()=>payDebt(g));
-  $("btn-reset").onclick=()=>{clearInterval(timer);g=newGame();cursor={x:6,y:3};cam={x:0,y:0};render("Partida nueva en pausa con capital $50.000 y crédito $60.000: elige distancia, cumple misiones y pon Normal/Rápido/Turbo.");};
+  $("btn-reset").onclick=()=>{clearInterval(timer);g=newGame();cursor={x:6,y:3};cam=defaultCamera();zoom=1;render("Partida nueva en pausa con capital $50.000 y crédito $60.000: elige distancia, cumple misiones y pon Normal/Rápido/Turbo.");};
   function applySpeed(mode){const r=setSpeed(g,mode);clearInterval(timer);lastTick=Date.now();
     if(g.speed!=="pausa")timer=setInterval(()=>{const now=Date.now();const t=tickTime(g,now-lastTick);lastTick=now;if(t.months>0)render(t.msg);},200);
     render(r.msg);return r;}
   document.querySelectorAll("[data-speed]").forEach(b=>b.onclick=()=>applySpeed(b.dataset.speed));
-  canvas.addEventListener("pointerdown",e=>{
-    const r=canvas.getBoundingClientRect();
+  let drag=null;
+  canvas.addEventListener("pointerdown",e=>{drag={x:e.clientX,y:e.clientY,moved:false};canvas.setPointerCapture&&canvas.setPointerCapture(e.pointerId);});
+  canvas.addEventListener("pointermove",e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+    if(Math.abs(dx)+Math.abs(dy)>7)drag.moved=true;
+    if(drag.moved){cam=panCamera(cam,dx,dy);cam.x=cam.targetX;cam.y=cam.targetY;drag.x=e.clientX;drag.y=e.clientY;draw();}});
+  canvas.addEventListener("pointerup",e=>{
+    if(drag&&drag.moved){drag=null;render("🧭 Cámara desplazada. Toca una parcela para construir; arrastra para explorar.");return;}
+    drag=null;const r=canvas.getBoundingClientRect();
     const px=(e.clientX-r.left)/r.width*canvas.width,py=(e.clientY-r.top)/r.height*canvas.height;
-    const sc=Math.min(canvas.width/25,canvas.height/15.5)*zoom,ox=canvas.width/2+cam.x,oy=canvas.height*0.08+cam.y;
-    const dx=(px-ox)/sc,dy=(py-oy)/(sc*0.5);
-    cursor.x=Math.max(0,Math.min(W-1,Math.round((dx+dy)/2)));
-    cursor.y=Math.max(0,Math.min(H-1,Math.round((dy-dx)/2)));
-    buildHere();
+    let best=null,bd=1e18;for(const c of g.tiles){const q=iso(c),d=(q.x-px)**2+(q.y-py)**2;if(d<bd){bd=d;best=c;}}
+    if(best){cursor={x:best.x,y:best.y};buildHere();}
   });
+  canvas.addEventListener("wheel",e=>{e.preventDefault();applyCamera(zoomCamera(cam,e.deltaY<0?1.12:0.89));},{passive:false});
   const keys=Object.keys(TOOLS);
   document.addEventListener("keydown",e=>{
     const k=e.key.toLowerCase();
@@ -902,8 +1026,10 @@ if(typeof document!=="undefined"){
     else if(k==="h"){act(()=>buyHectare(g));return;}
     else if(k==="i"){togglePanelDatos();return;}
     else if(k==="escape"&&panelDatosAbierto){togglePanelDatos(false);return;}
-    else if(k==="+"||k==="="){zoom=Math.min(1.8,+(zoom+0.2).toFixed(1));}
-    else if(k==="-"||k==="_"){zoom=Math.max(1,+(zoom-0.2).toFixed(1));}
+    else if(k==="+"||k==="="){applyCamera(zoomCamera(cam,1.18));return;}
+    else if(k==="-"||k==="_"){applyCamera(zoomCamera(cam,0.85));return;}
+    else if(k==="["){applyCamera(tiltCamera(cam,-0.08));return;}
+    else if(k==="]"){applyCamera(tiltCamera(cam,0.08));return;}
     else return;
     render();
   });
@@ -924,7 +1050,7 @@ if(typeof document!=="undefined"){
         // stick derecho: flick horizontal = distancia de siembra; vertical = cámara
         const rs=rightStickAction(p.axes[2]||0,p.axes[3]||0,{x:padPrevAxes2});
         if(rs.accion==="distancia"){if(PARCEL.includes(tool)){const r=cycleSpacing(g,tool);render(r.msg);}else render("Distancia: elige Café, Plátano o Asocio y mueve el stick derecho ↔.");}
-        else if(rs.accion==="camara"){cam=normalizeUI({cam:{x:cam.x,y:cam.y-rs.dy*20}}).cam;render();}
+        else if(rs.accion==="camara"){cam=panCamera(cam,0,-rs.dy*24);draw();}
         padPrevAxes2=p.axes[2]||0;
       }
       if(edge(0))buildHere();
@@ -937,8 +1063,8 @@ if(typeof document!=="undefined"){
       if(edge(10))act(()=>buyHectare(g));
       if(edge(11)){if(PARCEL.includes(tool)){const r=cycleSpacing(g,tool);render(r.msg);}else render("Distancia: elige Café, Plátano o Asocio y pulsa R3 (stick derecho).");}
       if(edge(16)||edge(17)||(b[4]&&b[5]&&!(padPrev[4]&&padPrev[5])))togglePanelDatos();
-      if(edge(6)){zoom=Math.max(1,+(zoom-0.2).toFixed(1));render("Zoom "+zoom+"× (LT/RT)");}
-      if(edge(7)){zoom=Math.min(1.8,+(zoom+0.2).toFixed(1));render("Zoom "+zoom+"× (LT/RT)");}
+      if(edge(6))applyCamera(zoomCamera(cam,0.85),"Zoom "+cam.targetZoom.toFixed(1)+"× (LT/RT)");
+      if(edge(7))applyCamera(zoomCamera(cam,1.18),"Zoom "+cam.targetZoom.toFixed(1)+"× (LT/RT)");
       if(!(b[4]&&b[5])&&(edge(4)||edge(5))){tool=cycleTool(tool,edge(5)?1:-1);render(TOOLS[tool].name+": "+TOOLS[tool].desc);}
       padPrev=b;
     }
@@ -948,7 +1074,12 @@ if(typeof document!=="undefined"){
     advanceMonth:nextMonth,buyHectare:()=>act(()=>buyHectare(g)),buyLand:(x,y)=>act(()=>buyLand(g,x,y)),loan:()=>act(()=>loan(g)),render,tools:TOOLS,setSpeed:applySpeed,setSpacing:(crop,id)=>act(()=>setSpacing(g,crop,id)),cycleSpacing:(crop)=>act(()=>cycleSpacing(g,crop)),spacing:SPACING,creditInfo:()=>creditInfo(g),guidedMissions:()=>guidedMissions(g),inspectTile:(x,y)=>inspectTile(g,x,y),padAction,uiState,serialize:()=>serializeGame(g,uiState()),togglePanelDatos,setLayer:(l)=>setLayer(l)};
   if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
   if(panelDatosAbierto){const d=$("panel-datos");if(d)d.hidden=false;}
-  render("⏸ Mando Xbox listo: A construye, B demuele/cierra, X mes, Y capa, LB/RB herramienta, LT/RT zoom, L3 hectárea, R3 distancia, Menu velocidad, Guide/LB+RB datos. Guardado local v"+SAVE_VERSION+".");
+  render("🗺️ Mapa continuo v0.5.0: arrastra para explorar, rueda/LT-RT zoom, [ ] inclinación. Mando Xbox listo: A construye, B demuele/cierra, X mes, Y capa, LB/RB herramienta, LT/RT zoom, L3 hectárea, R3 distancia, Menu velocidad, Guide/LB+RB datos. Guardado local v"+SAVE_VERSION+".");
   if(g.speed!=="pausa")applySpeed(g.speed);
+  let lastFrame=performance.now();
+  function animateCamera(now){const dt=now-lastFrame;lastFrame=now;const before=cam;cam=stepCamera(cam,dt);zoom=cam.zoom;
+    if(Math.abs(cam.x-before.x)+Math.abs(cam.y-before.y)+Math.abs(cam.zoom-before.zoom)+Math.abs(cam.tilt-before.tilt)>0.0005)draw();
+    requestAnimationFrame(animateCamera);}
+  requestAnimationFrame(animateCamera);
   pollPad();
 }

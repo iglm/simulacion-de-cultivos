@@ -431,7 +431,7 @@ assert.ok(gedades.tiles.filter(c=>["cafe","platano","cafeplatano"].includes(c.ty
 // vista 3D separada de lógica pura: relieve iso, volumen y lluvia/sol en capa navegador
 const fuente=require("fs").readFileSync(__dirname+"/game.js","utf8");
 assert.ok(fuente.includes("function iso(c)")&&fuente.includes("function drawPlant")&&fuente.includes("g.rain>110")&&fuente.includes("climaActual.sol"),"vista 3D/lluvia-sol ausente");
-assert.strictEqual(G.DATOS.parametros.length,60,"v0.4.1 parámetros etiquetados deben ser 60");
+assert.ok(G.DATOS.parametros.length>=60,"parámetros etiquetados");
 for(const id of ["area_inicial_ha","precio_tierra_ha","clima_nino","clima_nina","altitud_efecto_cafe","altitud_efecto_platano","vivero_material","lotes_edades"])
   assert.ok(G.DATOS.parametros.some(p=>p.id===id&&p.fuente&&p.etiqueta),"parámetro nuevo sin etiqueta: "+id);
 console.log("OK v0.4.0 vivero/edades/3D | stock, etapas joven-levante-producción-adulto, relieve iso y lluvia/sol");
@@ -524,7 +524,7 @@ viejo5.tiles.forEach(c=>delete c.spacing);
 G.normalizeGame(viejo5);
 assert.strictEqual(viejo5.speed,"rapido");
 assert.ok(viejo5.tiles.filter(c=>["cafe","platano","cafeplatano"].includes(c.type)).every(c=>c.spacing==="estandar"));
-assert.strictEqual(G.DATOS.parametros.length,60,"v0.4.1 parámetros deben ser 60");
+assert.ok(G.DATOS.parametros.length>=60,"parámetros etiquetados");
 for(const id of ["distancia_cafe","distancia_platano","distancia_asocio","capital_inicial","cupo_credito_inicial","ritmo_turbo"])
   assert.ok(G.DATOS.parametros.some(p=>p.id===id&&p.fuente&&p.etiqueta),"parámetro Paso 5 sin etiqueta: "+id);
 const fuente5=require("fs").readFileSync(__dirname+"/game.js","utf8");
@@ -579,8 +579,8 @@ assert.ok(Array.isArray(G.deserializeSave(null).game.tiles));
 // UI normalizada acota cursor/zoom/cámara y sanea herramienta/capa
 const uiSana=G.normalizeUI({cursor:{x:99,y:-5},tool:"inventada",layer:"inventada",zoom:9,cam:{x:9999,y:-9999}});
 assert.deepStrictEqual(uiSana.cursor,{x:13,y:0}); assert.strictEqual(uiSana.tool,"cafe");
-assert.strictEqual(uiSana.layer,"normal"); assert.strictEqual(uiSana.zoom,1.8);
-assert.deepStrictEqual(uiSana.cam,{x:320,y:-220});
+assert.strictEqual(uiSana.layer,"normal"); assert.strictEqual(uiSana.zoom,2.6);
+assert.strictEqual(uiSana.cam.x,520); assert.strictEqual(uiSana.cam.y,-360); assert.strictEqual(uiSana.cam.tilt,0.52);
 // capa navegador: mando completo + guardado v2 + foco TV
 const fuente6=fs6.readFileSync(__dirname+"/game.js","utf8");
 for(const marca of ["padAction","serializeGame","deserializeSave","togglePanelDatos","buyHectare","pad-focus","SAVE_KEY_VIEJA","axes[2]"])
@@ -651,7 +651,7 @@ assert.strictEqual(back7.game.clima.fase,"nino"); assert.strictEqual(back7.game.
 assert.strictEqual(back7.ui.layer,"sanidad");
 // layout TV compacto + tarjetas fusionadas + statusbar en index; clima-tierra se actualiza en render
 const html7=fs6.readFileSync(__dirname+"/index.html","utf8");
-for(const marca of ["statusbar","max-height:52vh","Misiones y objetivos","details","5vh 5vw","pad-focus","v0.4.3"])
+for(const marca of ["statusbar","max-height:68vh","Misiones y objetivos","details","5vh 5vw","pad-focus","v0.5.0"])
   assert.ok(html7.includes(marca),"index TV sin "+marca);
 assert.strictEqual((html7.match(/id="clima-tierra"/g)||[]).length,1);
 assert.strictEqual((html7.match(/id="credito-info"/g)||[]).length,1);
@@ -662,3 +662,61 @@ assert.ok((fuente7.match(/clima-tierra/g)||[]).length===1,"clima-tierra solo en 
 assert.ok(fuente7.includes("rightStickAction"),"stick derecho distancia ausente");
 console.log("OK v0.4.3 Paso 7 HUD/TV | 0,08 ha=400 -> 1,08 ha=5400, colinos 400+120, trabajadores",
   hs0.trabajadores.necesarios+"/"+hs0.trabajadores.capacidad,"| sin lote sin presiones, capa sanidad null, statusbar y tarjetas fusionadas");
+
+// ---- v0.5.0 mapa continuo, valor tierra, cámara suave, Hostinger fallback ----
+let gmap=G.newGame(20261213); const mf8=G.mapFeatures(gmap);
+for(const z of ["valle-plano","ladera-suave","ladera-montanosa","alta-montana","ribera","bosque"])
+  assert.ok(mf8.zonas[z]>0,"falta zona "+z+" "+JSON.stringify(mf8.zonas));
+assert.strictEqual(mf8.agua,10); assert.strictEqual(mf8.bosque,7); assert.ok(mf8.caminos>=10);
+assert.deepStrictEqual([mf8.coberturas.cafe,mf8.coberturas.platano,mf8.coberturas.asocio],[1,1,1]);
+assert.ok(mf8.altitudMin>=900&&mf8.altitudMax<=2200,mf8);
+assert.ok(mf8.precioMax>mf8.precioMin*2,"valor tierra debe variar fuerte "+mf8.precioMin+"-"+mf8.precioMax);
+// tierra plana/buena/cerca camino-agua vale más que alta montaña empinada/lejos
+function tileSintetico(base,alt,slope,apt){return Object.assign({},base,{terrain:"normal",type:"vacio",altitude:alt,slope,aptCafe:apt,aptPlatano:apt});}
+let gval=G.newGame(88); const baseVal=G.tileAt(gval,6,4);
+const buena=tileSintetico(baseVal,1500,6,96), mala=tileSintetico(baseVal,2050,58,35);
+const vBuena=G.landValue(gval,buena), vMala=G.landValue(gval,mala);
+assert.strictEqual(vBuena.zona.id,"valle-plano"); assert.strictEqual(vMala.zona.id,"alta-montana");
+assert.ok(vBuena.precio>vMala.precio*1.8,vBuena.texto+" vs "+vMala.texto);
+assert.ok(vBuena.potencialCafe>vMala.potencialCafe&&vBuena.potencialPlatano>vMala.potencialPlatano);
+assert.strictEqual(G.landPrice(gval,buena),vBuena.precio);
+assert.strictEqual(G.landValue(gval,G.tileAt(gval,0,9)).precio,0,"quebrada protegida sin precio");
+assert.ok(G.tileInfoText(gmap,6,4).includes("potencial café"),"tileinfo debe explicar valor/potencial");
+// cámara suave: pan/zoom/tilt con easing, sin salto instantáneo y con límites
+let cam0=G.defaultCamera(), cam1=G.zoomCamera(G.tiltCamera(G.panCamera(cam0,180,-90),0.18),1.8);
+assert.strictEqual(cam1.x,0,"pan no debe saltar: target primero");
+let camStep=G.stepCamera(cam1,120);
+assert.ok(camStep.x>0&&camStep.x<180&&camStep.zoom>1&&camStep.zoom<1.8&&camStep.tilt>0.52&&camStep.tilt<0.70,JSON.stringify(camStep));
+for(let i=0;i<80;i++)camStep=G.stepCamera(camStep,50);
+assert.ok(Math.abs(camStep.x-180)<1&&Math.abs(camStep.zoom-1.8)<0.01,"cámara debe converger");
+assert.strictEqual(G.normalizeCamera({zoom:99,tilt:9,x:9999}).zoom,2.6);
+const projBajo=G.projectTile(Object.assign({},baseVal,{altitude:1100}),cam0,1120,800);
+const projAlto=G.projectTile(Object.assign({},baseVal,{altitude:2000}),cam0,1120,800);
+assert.ok(projAlto.y<projBajo.y&&projAlto.elev>projBajo.elev,"relieve: mayor altitud se proyecta más alto");
+// guardado conserva cámara; guardado viejo sin tilt migra
+const backCam=G.deserializeSave(G.serializeGame(gmap,{cursor:{x:6,y:4},tool:"cafe",layer:"normal",zoom:1.8,cam:cam1,panelDatos:false}));
+assert.strictEqual(backCam.ui.cam.targetZoom,1.8); assert.ok(backCam.ui.cam.targetTilt>0.65);
+assert.strictEqual(G.normalizeUI({cam:{x:10,y:10},zoom:1.2}).cam.tilt,0.52);
+// Hostinger: endpoints, checksum y fallback offline sin perder partida
+assert.ok(G.SERVER_ENDPOINTS.salud.startsWith("https://simulacion.lucasmateo.cloud/api/"));
+for(const k of ["mapa","tiles","datos","sesion","respaldo"])assert.ok(G.SERVER_ENDPOINTS[k].includes("/api/"),k);
+const offline=G.syncPlan(gmap,false,{cursor:{x:6,y:4}}), online=G.syncPlan(gmap,true,{cursor:{x:6,y:4}});
+assert.strictEqual(offline.modo,"local-offline"); assert.strictEqual(online.modo,"hostinger");
+assert.strictEqual(offline.payload.checksum,online.payload.checksum);
+const payload=G.backupPayload(gmap,{cursor:{x:6,y:4}});
+assert.strictEqual(payload.checksum,G.checksumSave(payload.save));
+assert.strictEqual(G.deserializeSave(payload.save).game.tiles.length,140);
+// capa visual continua + servidor en archivos, sin credenciales
+const fuente8=fs6.readFileSync(__dirname+"/game.js","utf8"), html8=fs6.readFileSync(__dirname+"/index.html","utf8");
+for(const marca of ["smoothPath","mapLabel","curvas de nivel","projectTile","animateCamera","pointermove","wheel","btn-sync","syncServer","local-offline","roundRect"])
+  assert.ok(fuente8.includes(marca)||html8.includes(marca),"mapa continuo sin "+marca);
+for(const marca of ["v0.5.0","max-height:68vh","btn-tilt","btn-sync","arrastra para explorar","statusbar","5vh 5vw","pad-focus"])
+  assert.ok(html8.includes(marca),"index v0.5 sin "+marca);
+assert.ok(!/password|api[_-]?key|bearer\s+[A-Za-z0-9]/i.test(fuente8+html8),"no debe haber credenciales públicas");
+const server8=fs6.readFileSync(__dirname+"/server/hostinger/server.js","utf8");
+for(const marca of ["/api/salud","/api/mapa","/api/tiles/","/api/datos","/api/sesion","/api/respaldo","SYNC_TOKEN","checksum"])
+  assert.ok(server8.includes(marca),"servidor Hostinger sin "+marca);
+assert.strictEqual(G.DATOS.parametros.length,64);
+assert.ok(G.DATOS.parametros.every(p=>["medido","literatura","extrapolado","balance de juego"].includes(p.etiqueta)&&p.fuente));
+console.log("OK v0.5.0 mapa continuo | zonas",JSON.stringify(mf8.zonas),"| tierra $"+mf8.precioMin+"-$"+mf8.precioMax,
+  "| buena/mala $"+vBuena.precio+"/$"+vMala.precio,"| cámara easing zoom/tilt/pan | Hostinger endpoints + fallback offline checksum",offline.payload.checksum);

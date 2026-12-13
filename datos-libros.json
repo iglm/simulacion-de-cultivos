@@ -1,5 +1,5 @@
 {
-  "version": "0.4.1",
+  "version": "0.5.0",
   "autor": "Lucas Mateo Tabares Franco",
   "nota": "Nada inventado como dato real: cada parámetro lleva fuente y etiqueta medido/literatura/extrapolado/balance de juego.",
   "parametros": [
@@ -482,6 +482,38 @@
       "etiqueta": "balance de juego",
       "fuente": "Ritmo Xbox pedido por Lucas: meses como minutos, paso a paso opcional",
       "uso_en_juego": "Menu/teclas P-1-2-3/botones; X/Espacio avanza un mes"
+    },
+    {
+      "id": "valor_tierra_geografia",
+      "valor": "valle/plano y cercanía agua/camino valen más; ladera montañosa y altitud fuera de rango valen menos",
+      "unidad": "factor precio",
+      "etiqueta": "balance de juego",
+      "fuente": "Aptitud altitudinal café 1200-1800 y plátano 0-1600 de libros del autor; factores jugables",
+      "uso_en_juego": "precio 0,1 ha y potencial café/plátano por zona"
+    },
+    {
+      "id": "relieve_mapa",
+      "valor": "valle central, laderas suaves/montañosas, alta montaña, ribera y bosque",
+      "unidad": "zona",
+      "etiqueta": "extrapolado",
+      "fuente": "Topografía cafetera de ladera y rangos altitudinales de libros del autor",
+      "uso_en_juego": "mapa continuo, curvas de nivel, cámara inclinada y etiquetas"
+    },
+    {
+      "id": "camara_mapa",
+      "valor": "zoom 0,65-2,6x, desplazamiento e inclinación 28-78% con easing",
+      "unidad": "cámara",
+      "etiqueta": "balance de juego",
+      "fuente": "Experiencia TV/Xbox pedida por Lucas",
+      "uso_en_juego": "explorar finca con mando, ratón, táctil y teclado"
+    },
+    {
+      "id": "servidor_hostinger",
+      "valor": "salud/mapa/tiles/datos/sesión/respaldo con fallback local offline",
+      "unidad": "endpoint",
+      "etiqueta": "balance de juego",
+      "fuente": "Arquitectura servidor Hostinger de Lucas; sin credenciales públicas",
+      "uso_en_juego": "sincronización opcional sin perder jugabilidad local"
     }
   ]
 }

@@ -1,0 +1,13 @@
+[Unit]
+Description=Simulacion de Cultivos soporte Hostinger
+After=network.target
+
+[Service]
+WorkingDirectory=/srv/simulacion-de-cultivos
+EnvironmentFile=-/srv/simulacion-de-cultivos/.env
+ExecStart=/usr/bin/node /srv/simulacion-de-cultivos/server.js
+Restart=on-failure
+User=www-data
+
+[Install]
+WantedBy=multi-user.target

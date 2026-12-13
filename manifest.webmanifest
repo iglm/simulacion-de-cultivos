@@ -34,11 +34,11 @@
   ],
   "screenshots": [
     {
-      "src": "captura-paso7.png",
+      "src": "captura-paso8.png",
       "sizes": "1280x720",
       "type": "image/png",
       "form_factor": "wide",
-      "label": "Simulación de Cultivos en TV"
+      "label": "Simulación de Cultivos mapa continuo v0.5.0"
     }
   ]
 }

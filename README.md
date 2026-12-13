@@ -5,13 +5,13 @@ de una vereda y construyes caminos, casas, bodega, beneficio, vivero, parcelas d
 plátano y asocio café+plátano, sombra y riego; aplicas ácidos húmicos y fertilización;
 controlas broca y roya; y sobrevives al clima, al precio del café y al crédito.
 
-**Autor: Lucas Mateo Tabares Franco** · v0.4.3 Paso 7 calidad/Xbox: HUD coherente, TV compacta, mando completo, guardado v2 y MSIX Dev Mode (2026-12-13) · Licencia MIT
+**Autor: Lucas Mateo Tabares Franco** · v0.5.0 mapa continuo de finca real: relieve, valor geográfico de la tierra, cámara suave y Hostinger con fallback local (2026-12-13) · Licencia MIT
 
 📄 **Descripción completa v0.3.0 (PDF, 21 páginas, con capturas):**
 [`Simulacion-de-Cultivos-descripcion-completa-v0.3.0.pdf`](Simulacion-de-Cultivos-descripcion-completa-v0.3.0.pdf)
 — documento para pedir opinión a otra IA sin contexto previo: concepto, mecánicas,
 20 herramientas, 46 parámetros con fuente/etiqueta, arquitectura Xbox, límites,
-roadmap y preguntas de crítica. La v0.3.1 añadió el Paso 1, la v0.3.2 el Paso 2, la v0.3.3 el Paso 3, la v0.4.0 el salto de escala la v0.4.1 el Paso 5, la v0.4.2 Xbox/TV/MSIX y la v0.4.3 el Paso 7 de calidad descritos abajo.
+roadmap y preguntas de crítica. La v0.3.1 añadió el Paso 1, la v0.3.2 el Paso 2, la v0.3.3 el Paso 3, la v0.4.0 el salto de escala la v0.4.1 el Paso 5, la v0.4.2 Xbox/TV/MSIX, la v0.4.3 el Paso 7 de calidad y la v0.5.0 el mapa continuo descritos abajo.
 
 ## Cómo jugar ya (sin instalar nada)
 
@@ -30,7 +30,7 @@ roadmap y preguntas de crítica. La v0.3.1 añadió el Paso 1, la v0.3.2 el Paso
 | Avanzar mes | **X** | Espacio | Botón «Avanzar mes» |
 | Pausa / Normal / Rápido / Turbo | **Menu** alterna, **View** pausa | P / 1 / 2 / 3 | Botones ⏸ · ▶ Normal · ⏩ Rápido · 🚀 Turbo |
 | Distancia de siembra | **Stick derecho ↔ / R3** alterna amplia/estándar/densa | F | Botones 📐 Amplia · Estándar · Densa |
-| Cámara | **Stick derecho ↕** | — | — |
+| Cámara | **Stick derecho ↕**, LT/RT zoom | **[ ]** inclinación, - / + zoom | Arrastrar desplaza, rueda zoom |
 | Comprar hectárea | **L3** | H | Botón «Comprar hectárea» |
 | Panel datos de libros | **Guide/Share o LB+RB** abre, **B** cierra | I abre, Esc cierra | Botón «Datos de tus libros» |
 | Cambiar herramienta | **LB / RB** | Q / E | Tocar la paleta |
@@ -59,6 +59,31 @@ anterior `vereda-viva` sin romper la partida; guardado corrupto arranca partida 
 (placeholders `REPLACE_WITH_*`: Identity/Publisher se copian exactos de Partner
 Center, nunca se inventan) y checklist completo en
 [`docs/XBOX-DEV-MODE-MSIX.md`](docs/XBOX-DEV-MODE-MSIX.md), sin publicar nada.
+
+
+## v0.5.0 — Mapa continuo de finca real
+
+![Mapa continuo v0.5.0](captura-paso8.png)
+
+La vista deja de sentirse como cuadrícula con tarjetas: mapa cartográfico continuo
+con valle central, laderas suaves y montañosas, alta montaña, ribera/quebrada,
+bosque protector, camino veredal, curvas de nivel, etiquetas de zona, brújula,
+escala y retícula de inspección. Cámara suave con desplazamiento, zoom
+0,65–2,6× e inclinación/relieve 28–78 % (arrastrar, rueda, `[ ]`, LT/RT y stick
+derecho), HUD limpio y paleta horizontal.
+
+**La tierra vale distinto según geografía:** precio y potencial café/plátano por
+zona, pendiente, altitud (café óptimo 1.200–1.800 m s. n. m.; plátano
+0–1.600), cercanía a agua y a camino. En la semilla base el valor va de
+$700 a $2.800 por 0,1 ha; una parcela plana premium de ejemplo vale $2.600
+frente a $650 en alta montaña empinada. Quebrada y bosque se protegen, sin precio.
+
+**Hostinger con fallback local:** arquitectura y servicio en
+[`server/hostinger/`](server/hostinger/README.md) con endpoints
+`/api/salud`, `/api/mapa`, `/api/tiles/{z}/{x}/{y}`, `/api/datos`,
+`/api/sesion` y `/api/respaldo`. El respaldo exige token solo del servidor y
+checksum; sin DNS/HTTPS/token o sin conexión, el juego sigue completo con
+guardado local. Desplegado el 2026-12-13 en el VPS Hostinger como servicio systemd interno `127.0.0.1:8793` (salud y tiles verificados). Falta crear DNS `simulacion.lucasmateo.cloud` y HTTPS delante; hasta entonces el cliente usa fallback local.
 
 ## Mecánicas (simulación por meses, mandato de 6 años)
 
@@ -154,7 +179,7 @@ Center, nunca se inventan) y checklist completo en
   Quiebra o fin del mandato sin metas → derrota. Guardado automático local.
 
 
-## Datos de tus libros (60 parámetros en v0.4.1)
+## Datos de tus libros (64 parámetros en v0.5.0)
 
 Orden de Lucas (2026-12-13): el juego usa los datos de cultivos de sus libros.
 Cada parámetro vive en `datos-libros.json` / `datos.js`, se muestra dentro del juego
@@ -262,7 +287,7 @@ $50.000, cupo crédito $60.000 visible y rechazo sobre cupo; distancia
 café 250/500/667 plantas por casilla con costo/vivero/jornales crecientes,
 rendimiento amplia < estándar < densa, barreras penalizan menos que mateado,
 denso presiona roya/sigatoka; ritmo pausa/normal/rápido/turbo (turbo 6 meses
-por intervalo normal) con alias 1x/2x y paso a paso; 60 parámetros
+por intervalo normal) con alias 1x/2x y paso a paso; 64 parámetros
 etiquetados. Captura Paso 5: `captura-paso5.png`.
 Resultado v0.4.0: `node test_juego.js` añade salto de escala — arranque
 0,08 ha/400 árboles, compra de casilla 0,1 ha, hectárea con descuento y
