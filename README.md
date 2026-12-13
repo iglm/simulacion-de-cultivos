@@ -5,7 +5,13 @@ de una vereda y construyes caminos, casas, bodega, beneficio, vivero, parcelas d
 plátano y asocio café+plátano, sombra y riego; aplicas ácidos húmicos y fertilización;
 controlas broca y roya; y sobrevives al clima, al precio del café y al crédito.
 
-**Autor: Lucas Mateo Tabares Franco** · v0.3.0 terreno, herramientas y capas (2026-12-13) · Licencia MIT
+**Autor: Lucas Mateo Tabares Franco** · v0.3.1 Paso 1: ritmo, misiones guiadas y mensajes educativos (2026-12-13) · Licencia MIT
+
+📄 **Descripción completa v0.3.0 (PDF, 21 páginas, con capturas):**
+[`Simulacion-de-Cultivos-descripcion-completa-v0.3.0.pdf`](Simulacion-de-Cultivos-descripcion-completa-v0.3.0.pdf)
+— documento para pedir opinión a otra IA sin contexto previo: concepto, mecánicas,
+20 herramientas, 46 parámetros con fuente/etiqueta, arquitectura Xbox, límites,
+roadmap y preguntas de crítica. La v0.3.1 añade el Paso 1 descrito abajo.
 
 ## Cómo jugar ya (sin instalar nada)
 
@@ -22,6 +28,7 @@ controlas broca y roya; y sobrevives al clima, al precio del café y al crédito
 | Construir / aplicar | **A** | Enter | Tocar la casilla |
 | Demoler | **B** | Herramienta Demoler + Enter | Herramienta Demoler + tocar |
 | Avanzar mes | **X** | Espacio | Botón «Avanzar mes» |
+| Pausa / 1x / 2x | **Menu** alterna, **View** pausa | P / 1 / 2 | Botones ⏸ Pausa · ▶ 1x · ⏩ 2x |
 | Cambiar herramienta | **LB / RB** | Q / E | Tocar la paleta |
 | Cambiar capa | **Y** | C | Botón «Capa» |
 | Zoom | **LT / RT** | - / + | Botones zoom |
@@ -48,11 +55,22 @@ texto grande y cursor de alto contraste.
 - **Terreno v0.3.0:** cada casilla tiene altitud, pendiente, pH, humedad y aptitud café/plátano; quebrada y bosque protector no son construibles y protegen agua/suelo vecino.
 - **Labores v0.3.0:** zoqueo de cafetal adulto, poda, deshoje selectivo, trampa de broca permanente y encalado según pH.
 - **Capas v0.3.0:** normal, suelo, sanidad, humedad y aptitud, con minimapa y zoom.
+- **Ritmo v0.3.1:** la partida arranca en **pausa** para planear; **1x** avanza
+  1 mes cada 1,6 s y **2x** el doble, además de avanzar mes a mes. Así esperar
+  plátano (9–12 meses) y café (18–36 meses) no se vuelve tedioso.
+- **Misiones guiadas v0.3.1 (primeros 10 minutos):** llegar a 3 parcelas con
+  plátano/asocio (flujo temprano), 3 con café/asocio (futuro), aplicar 2 labores
+  de manejo cultural (deshoje 8–9 hojas, poda, trampa o encalado) y sembrar
+  sombra junto a quebrada/bosque o en ladera; cada una paga bono único de $300
+  y convive con el mandato de 72 meses.
+- **Mensajes educativos v0.3.1:** al inspeccionar una casilla y al aplicar o
+  rechazar una labor, 1–2 líneas explican el porqué (p. ej. los ácidos húmicos
+  no curan sigatoka; el zoqueo es para cafetal adulto).
 - **Objetivos:** 25 cargas, caja ≥ $30.000 y suelo promedio ≥ 55 → victoria.
   Quiebra o fin del mandato sin metas → derrota. Guardado automático local.
 
 
-## Datos de tus libros (v0.3.0, 46 parámetros)
+## Datos de tus libros (46 parámetros, intactos en v0.3.1)
 
 Orden de Lucas (2026-12-13): el juego usa los datos de cultivos de sus libros.
 Cada parámetro vive en `datos-libros.json` / `datos.js`, se muestra dentro del juego
@@ -141,7 +159,7 @@ node --check game.js   # sintaxis
 node test_juego.js     # flujo construir → 24 meses → cosechar → crédito → fin de partida
 ```
 
-Resultado v0.3.0: `node test_juego.js` verifica flujo completo, 46 parámetros con fuente/etiqueta, terreno protegido, efecto/costo de zoqueo/poda/deshoje/trampa/encalado, capas y migración de guardado viejo. Render DOM/canvas con stub: 20 herramientas en paleta y minimapa. Capturas por capa: `captura-capa-normal.png`, `captura-capa-suelo.png`, `captura-capa-sanidad.png`, `captura-capa-humedad.png`, `captura-capa-aptitud.png`.
+Resultado v0.3.1: `node test_juego.js` verifica flujo completo, 46 parámetros con fuente/etiqueta, terreno protegido, efecto/costo de labores, capas, migración de guardado viejo y el Paso 1: pausa avanza 0 meses, 1x avanza 1 y 2x avanza 2 por intervalo; misiones de plátano temprano, manejo cultural y proteger agua se cumplen con bono único; mensajes de húmicos/sigatoka, deshoje 8–9 hojas, zoqueo y quebrada presentes y breves. Capturas por capa: `captura-capa-normal.png`, `captura-capa-suelo.png`, `captura-capa-sanidad.png`, `captura-capa-humedad.png`, `captura-capa-aptitud.png`; captura Paso 1: `captura-paso1.png`.
 Esta VM no tiene navegador gráfico; la captura es render PIL del estado real del juego.
 
 ## Estructura
@@ -159,13 +177,15 @@ icons/                icono SVG + PNG 192/512
 test_juego.js         prueba automatizada del flujo completo
 captura-mapa.png      captura normal tras 14 meses simulados
 captura-capa-*.png    captura de cada capa visual v0.3.0
+captura-paso1.png     captura v0.3.1: ritmo, misiones y mensaje educativo
+Simulacion-de-Cultivos-descripcion-completa-v0.3.0.pdf  descripción completa v0.3.0 (21 págs.)
 ```
 
 Sin datos personales, sin claves, sin red: todo corre local en el equipo del jugador.
 
 ## Estado y privacidad
 
-- **Estado:** v0.3.0 jugable en navegador/PWA; siguiente paso v0.4.0 según
+- **Estado:** v0.3.1 jugable en navegador/PWA; siguiente paso v0.4.0 según
   [`ROADMAP.md`](ROADMAP.md). Aún no ejecutado dentro de la Xbox ni publicado
   en Partner Center.
 - **Privacidad:** sin cuentas, sin claves, sin datos personales y sin red

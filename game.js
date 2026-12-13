@@ -4,7 +4,7 @@
 const W = 14, H = 10;
 const DATOS = (typeof DATOS_LIBROS!=="undefined")?DATOS_LIBROS:require("./datos.js");
 const P = {}; DATOS.parametros.forEach(p=>P[p.id]=p.valor);
-/* v0.3.0 terreno/herramientas/capas; v0.2.0 data-driven: valores salen de datos-libros.json (libros de Lucas), no de la cabeza del programador. */
+/* v0.3.1 Paso 1: ritmo, misiones guiadas y mensajes educativos. v0.3.0 terreno/herramientas/capas; v0.2.0 data-driven: valores salen de datos-libros.json (libros de Lucas), no de la cabeza del programador. */
 const TOOLS = {
   camino:{name:"Camino",cost:240,icon:"🛣️",color:"#b8a888",desc:"Conecta parcelas: +rendimiento y cosecha más barata."},
   casa:{name:"Casa",cost:2700,icon:"🏠",color:"#e8b04b",desc:"Vivienda: +4 trabajadores disponibles."},
@@ -30,6 +30,88 @@ const TOOLS = {
 const PARCEL = ["cafe","platano","cafeplatano"];
 const ACTIONS = ["humicos","fertilizar","broca","roya","zoqueo","poda","deshoje","trampa","encalado"];
 const LAYERS = ["normal","suelo","sanidad","humedad","aptitud"];
+
+const SPEED_MODES=["pausa","1x","2x"];
+const MONTH_MS=1600;
+const CULTURAL_ACTIONS=["deshoje","poda","trampa","encalado"];
+function ensureProgress(g){
+  g.speed=SPEED_MODES.includes(g.speed)?g.speed:"pausa";
+  g.speedAccum=Number.isFinite(g.speedAccum)?g.speedAccum:0;
+  g.stats=g.stats||{};
+  for(const k of ["platanoBuilt","cafeBuilt","culturalActions","sombraProteccion"])g.stats[k]=g.stats[k]||0;
+  g.missionsClaimed=Array.isArray(g.missionsClaimed)?g.missionsClaimed:[];
+  return g;
+}
+function setSpeed(g,mode){
+  ensureProgress(g);
+  if(!SPEED_MODES.includes(mode))return{ok:false,msg:"Velocidad inválida: usa pausa, 1x o 2x.",speed:g.speed};
+  g.speed=mode;g.speedAccum=0;
+  return{ok:true,msg:mode==="pausa"?"⏸ Tiempo en pausa: planea sin afán.":"▶ Tiempo a "+mode+": un mes cada "+(mode==="2x"?"0,8":"1,6")+" s.",speed:mode};
+}
+function cycleSpeed(g){ensureProgress(g);return setSpeed(g,SPEED_MODES[(SPEED_MODES.indexOf(g.speed)+1)%SPEED_MODES.length]);}
+function tickTime(g,elapsedMs){
+  ensureProgress(g);
+  if(g.over||g.speed==="pausa"||!(elapsedMs>0))return{ok:true,months:0,msg:"",speed:g.speed};
+  g.speedAccum+=elapsedMs*(g.speed==="2x"?2:1);
+  let months=0,last=null;
+  while(g.speedAccum>=MONTH_MS&&!g.over){g.speedAccum-=MONTH_MS;last=advanceMonth(g);months++;}
+  return{ok:true,months,msg:last?last.msg:"",speed:g.speed};
+}
+function guidedMissions(g){
+  ensureProgress(g);
+  const platano=count(g,"platano")+count(g,"cafeplatano");
+  const cafe=count(g,"cafe")+count(g,"cafeplatano");
+  const protegidas=g.tiles.filter(c=>c.terrain==="quebrada"||c.terrain==="bosque").length;
+  return [
+    {id:"platano-temprano",label:"Flujo temprano: llega a 3 parcelas con plátano/asocio",now:platano,goal:3,done:platano>=3,reward:300,
+     hint:"El plátano produce antes que el café nuevo y ayuda a pagar los primeros meses."},
+    {id:"cafe-futuro",label:"Café a futuro: llega a 3 parcelas con café/asocio",now:cafe,goal:3,done:cafe>=3,reward:300,
+     hint:"El café nuevo tarda 18 meses en dar y 36 en plena producción: siémbralo temprano."},
+    {id:"manejo-cultural",label:"Manejo cultural: aplica 2 labores (deshoje, poda, trampa o encalado)",now:Math.min(2,g.stats.culturalActions),goal:2,done:g.stats.culturalActions>=2,reward:300,
+     hint:"Primero manejo cultural: deshoje deja 8–9 hojas; poda y trampa bajan presión sin gastar de más."},
+    {id:"proteger-agua",label:"Protege agua y pendiente: siembra 1 sombra junto a quebrada/bosque o en ladera",now:Math.min(1,g.stats.sombraProteccion),goal:1,done:g.stats.sombraProteccion>=1,reward:300,
+     hint:"Quebrada y bosque no se construyen: cuidan agua, suelo y humedad de las parcelas vecinas."},
+    {id:"mandato",label:"Mandato de 72 meses: termina con finca viable",now:Math.min(72,g.month),goal:72,done:g.month>=72,reward:0,
+     hint:"Meta final: 25 cargas, caja ≥$30.000 y suelo ≥55 antes de que acabe el mandato."}
+  ];
+}
+function claimMissions(g){
+  ensureProgress(g);const done=[];
+  for(const m of guidedMissions(g)){
+    if(m.done&&m.reward>0&&!g.missionsClaimed.includes(m.id)){
+      g.missionsClaimed.push(m.id);g.money+=m.reward;done.push(m);
+      g.log.unshift("🏅 Misión cumplida: "+m.label+" (+$"+m.reward+").");
+    }
+  }
+  return done;
+}
+function educationFor(tool,c,g){
+  if(c&&(c.terrain==="quebrada"||c.terrain==="bosque"))return "Quebrada/bosque protector: no se construye; conserva agua, suelo y humedad para la finca.";
+  if(tool==="humicos")return "Ácidos húmicos: apoyan raíz y suelo, pero no curan sigatoka; esa se maneja con deshoje selectivo.";
+  if(tool==="deshoje")return "Deshoje selectivo: retira hojas enfermas y deja 8–9 hojas funcionales para llenar el racimo.";
+  if(tool==="zoqueo")return "Zoqueo: renueva cafetal adulto ("+P.zoqueo_edad_renovacion+"+ meses); en cafetal joven perderías años de espera.";
+  if(tool==="poda")return "Poda café: abre la planta, baja roya y ordena la estructura sin tumbar el lote.";
+  if(tool==="trampa")return "Trampa de broca: suma a la re-recolección; sola no reemplaza cosechar bien y repasar.";
+  if(tool==="encalado")return "Encalado: corrige pH ácido según análisis; si ya está en objetivo, encalar a ciegas gasta plata.";
+  if(tool==="platano"||tool==="cafeplatano")return "Plátano/asocio: da flujo más temprano y sombra productiva mientras el café nuevo madura.";
+  if(tool==="cafe")return "Café nuevo: primera cosecha hacia los 18 meses y plena hacia los 36; por eso conviene el plátano puente.";
+  if(tool==="sombra")return "Sombra: protege suelo y humedad, y ayuda a moderar roya en café.";
+  if(tool==="broca")return "Control broca: actúa al superar el umbral y repasa frutos caídos; la trampa ayuda todo el mes.";
+  if(tool==="roya")return "Control roya: manejo y nutrición primero; la sombra y la poda bajan la presión.";
+  if(tool==="fertilizar")return "Fertilizar: nutre este ciclo, pero no reemplaza suelo vivo, sombra ni manejo cultural.";
+  if(c&&c.slope>P.pendiente_maxima_siembra)return "Pendiente fuerte: mejor sombra/protección que siembra, para no perder suelo con la lluvia.";
+  return "";
+}
+function inspectTile(g,x,y){
+  const c=tileAt(g,x,y);
+  let edu="";
+  if(c.terrain!=="normal")edu=educationFor(null,c,g);
+  else if(c.type==="platano"||c.type==="cafeplatano")edu=(c.sigatoka>15?"Sigatoka alta: deshoja dejando 8–9 hojas; los húmicos no la curan.":educationFor("platano",c,g));
+  else if(c.type==="cafe")edu=c.age<P.cafe_edad_primera_cosecha?"Café joven: aún sin cosecha; primera hacia los 18 meses, plena hacia los 36.":(c.age>=P.zoqueo_edad_renovacion?"Cafetal adulto: ya se puede evaluar zoqueo para renovarlo.":"Café en producción: vigila broca/roya y cosecha en abr–may y oct–nov.");
+  else if(c.slope>P.pendiente_maxima_siembra)edu=educationFor(null,c,g);
+  else edu="Aptitud café "+c.aptCafe+"/100 y plátano "+c.aptPlatano+"/100: siembra donde el terreno ayuda.";
+  return{ok:true,tile:c,edu,msg:edu};
+}
 function aptitudeFor(altitude,slope,crop){
   const range=crop==="platano"?[0,1600]:[1200,1800];
   let a=altitude>=range[0]&&altitude<=range[1]?100:Math.max(25,100-Math.min(Math.abs(altitude-range[0]),Math.abs(altitude-range[1]))/8);
@@ -47,7 +129,7 @@ function cycleLayer(current,dir){let i=LAYERS.indexOf(current);if(i<0)i=0;return
 function normalizeGame(g){
   if(!g||!Array.isArray(g.tiles))return newGame();
   g.tiles.forEach((c,i)=>{c.x=c.x??i%W;c.y=c.y??Math.floor(i/W);c.terrain=c.terrain||"normal";c.slope=c.slope??15;c.altitude=c.altitude??1500;c.ph=c.ph??5.2;c.moisture=c.moisture??50;c.aptCafe=c.aptCafe??aptitudeFor(c.altitude,c.slope,"cafe");c.aptPlatano=c.aptPlatano??aptitudeFor(c.altitude,c.slope,"platano");c.trap=!!c.trap;c.pruned=c.pruned||0;});
-  return g;
+  return ensureProgress(g);
 }
 const MESES = ["Ene","Feb","Mar","Abr","May","Jun","Jul","Ago","Sep","Oct","Nov","Dic"];
 const LLUVIA_BASE = [90,110,160,210,200,130,80,90,170,230,210,140]; // mm/mes aprox. zona cafetera
@@ -64,7 +146,7 @@ function newGame(seed){
   }
   const g={money:25000,debt:0,month:0,year:1,price:Math.round(P.precio_carga_nov2025/1000),rain:120,workers:6,pop:6,
     cargasTotal:0,ingresosTotal:0,tiles,log:["Bienvenido, alcalde agrónomo. Construye caminos, casas y parcelas."],
-    over:null,seed:seed||20261213,harvests:0};
+    over:null,seed:seed||20261213,harvests:0,speed:"pausa",speedAccum:0,stats:{platanoBuilt:0,cafeBuilt:0,culturalActions:0,sombraProteccion:0},missionsClaimed:[]};
   // arranque jugable: camino central + casa + bodega + 2 parcelas
   const put=(x,y,t,age)=>{const c=tileAt(g,x,y);c.type=t;c.age=age||12;};
   for(let x=2;x<12;x++)put(x,5,"camino");
@@ -83,7 +165,7 @@ function nearRoad(g,c){
     const x=c.x+dx,y=c.y+dy; if(x>=0&&y>=0&&x<W&&y<H&&tileAt(g,x,y).type==="camino")return true;
   } return false;
 }
-function build(g,x,y,tool){
+function buildRaw(g,x,y,tool){
   if(g.over) return {ok:false,msg:"Partida terminada."};
   const c=tileAt(g,x,y), t=TOOLS[tool]; if(!t)return{ok:false,msg:"Herramienta inválida."};
   if(ACTIONS.includes(tool)){
@@ -128,6 +210,26 @@ function build(g,x,y,tool){
   g.pop=capacity(g);
   const apt=tool==="platano"?c.aptPlatano:["cafe","cafeplatano"].includes(tool)?c.aptCafe:null;
   return{ok:true,msg:t.name+" construido en ("+x+","+y+") por $"+cost+(apt!==null?" · aptitud "+apt+"/100 · "+c.altitude+" m · pendiente "+c.slope+"%":"")+"."};
+}
+
+function build(g,x,y,tool){
+  ensureProgress(g);
+  const c=tileAt(g,x,y);
+  const r=buildRaw(g,x,y,tool);
+  const edu=educationFor(tool,c,g);
+  if(r.ok){
+    if(tool==="platano"||tool==="cafeplatano")g.stats.platanoBuilt++;
+    if(tool==="cafe"||tool==="cafeplatano")g.stats.cafeBuilt++;
+    if(CULTURAL_ACTIONS.includes(tool))g.stats.culturalActions++;
+    if(tool==="sombra"){
+      const protege=c.slope>35||g.tiles.some(o=>(o.terrain==="quebrada"||o.terrain==="bosque")&&Math.abs(o.x-c.x)+Math.abs(o.y-c.y)<=1);
+      if(protege)g.stats.sombraProteccion++;
+    }
+    const claimed=claimMissions(g);
+    if(claimed.length)r.msg+=" 🏅 "+claimed.map(m=>m.label+" (+$"+m.reward+")").join(" · ");
+  }
+  if(edu)r.edu=edu;
+  return r;
 }
 function loan(g,amount){
   amount=amount||3000; if(g.debt+amount>20000)return{ok:false,msg:"Banco: cupo máximo $20.000 de deuda."};
@@ -207,6 +309,7 @@ function advanceMonth(g){
   if(g.money<-2000||g.debt>=20000&&g.money<0){g.over="derrota: quiebra. La vereda quedó endeudada.";}
   else if(g.cargasTotal>=25&&g.money>=30000&&soilAvg>=55){g.over="victoria: vereda próspera, 25+ cargas, caja sana y suelo vivo.";}
   else if(g.year>6){g.over=(g.money>0&&g.cargasTotal>=30)?"victoria: fin del mandato con finca viable.":"derrota: fin del mandato sin cumplir metas.";}
+  claimMissions(g);
   if(g.over)g.log.unshift("🏁 "+g.over);
   return{ok:true,msg:resumen,ingresos,gastos,cargas,eventos};
 }
@@ -220,12 +323,12 @@ function objectives(g){
   ];
 }
 if(typeof module!=="undefined"&&module.exports){
-  module.exports={W,H,TOOLS,DATOS,P,LAYERS,newGame,normalizeGame,build,advanceMonth,loan,payDebt,objectives,avgSoil,count,capacity,laborNeeded,tileAt,aptitudeFor,layerValue,cycleLayer};
+  module.exports={W,H,TOOLS,DATOS,P,LAYERS,newGame,normalizeGame,build,advanceMonth,loan,payDebt,objectives,avgSoil,count,capacity,laborNeeded,tileAt,aptitudeFor,layerValue,cycleLayer,SPEED_MODES,MONTH_MS,setSpeed,cycleSpeed,tickTime,guidedMissions,claimMissions,educationFor,inspectTile,ensureProgress};
 }
 /* ---------- capa navegador / Xbox ---------- */
 if(typeof document!=="undefined"){
   let g; try{const s=localStorage.getItem("simulacion-de-cultivos")||localStorage.getItem("vereda-viva");g=s?normalizeGame(JSON.parse(s)):newGame();}catch(e){g=newGame();}
-  let tool="cafe",cursor={x:6,y:3},playing=false,timer=null,layer="normal",zoom=1;
+  let tool="cafe",cursor={x:6,y:3},timer=null,layer="normal",zoom=1,lastTick=0;
   const $=id=>document.getElementById(id);
   const canvas=$("map"),ctx=canvas.getContext("2d");
   function save(){try{localStorage.setItem("simulacion-de-cultivos",JSON.stringify(g));}catch(e){}}
@@ -269,9 +372,12 @@ if(typeof document!=="undefined"){
       " &nbsp; ☕ Precio $"+g.price+" &nbsp; 🌧️ "+g.rain+" mm &nbsp; 👷 "+laborNeeded(g)+"/"+capacity(g)+
       " &nbsp; 🌍 Suelo "+avgSoil(g)+" &nbsp; 📦 "+g.cargasTotal.toFixed(1)+" cargas";
     $("objectives").innerHTML=objectives(g).map(o=>(o.done?"✅ ":"⬜ ")+o.label+" ("+o.now+"/"+o.goal+")").join("<br>");
+    const gm=$("missions"); if(gm)gm.innerHTML=guidedMissions(g).map(m=>(m.done?"🏅 ":"⬜ ")+m.label+" ("+m.now+"/"+m.goal+")"+(m.done?"":"<br><small>"+m.hint+"</small>")).join("<br>");
+    document.querySelectorAll("[data-speed]").forEach(b=>{b.classList.toggle("sel",b.dataset.speed===g.speed);b.setAttribute("aria-pressed",b.dataset.speed===g.speed?"true":"false");});
     const c=tileAt(g,cursor.x,cursor.y);
     $("tileinfo").textContent="Cursor ("+cursor.x+","+cursor.y+"): "+(c.terrain!=="normal"?c.terrain:c.type)+" · "+c.altitude+" m · pendiente "+c.slope+"% · pH "+c.ph+" · humedad "+Math.round(c.moisture)+" · aptitud café "+c.aptCafe+" / plátano "+c.aptPlatano+" · suelo "+Math.round(c.soil)+" · salud "+c.health+" · broca "+(+c.broca).toFixed(1)+"% · roya "+(+c.roya).toFixed(1)+"% · sigatoka "+(+(c.sigatoka||0)).toFixed(1)+"%"+" · edad "+c.age+" meses"+(c.trap?" · trampa instalada":"");
     $("log").innerHTML=g.log.slice(0,8).map(l=>"<div>"+l+"</div>").join("");
+    const eduEl=$("edu"); if(eduEl)eduEl.textContent="💡 "+inspectTile(g,cursor.x,cursor.y).edu;
     if(msg)$("msg").textContent=msg;
     document.querySelectorAll("[data-tool]").forEach(b=>{
       b.classList.toggle("sel",b.dataset.tool===tool);
@@ -279,7 +385,7 @@ if(typeof document!=="undefined"){
     });
     save();
   }
-  function act(fn){const r=fn();render(r.msg);return r;}
+  function act(fn){const r=fn();render(r.msg+(r.edu?" 💡 "+r.edu:""));return r;}
   function buildHere(){return act(()=>build(g,cursor.x,cursor.y,tool));}
   function nextMonth(){return act(()=>advanceMonth(g));}
   // paleta
@@ -295,14 +401,16 @@ if(typeof document!=="undefined"){
   $("btn-zoom-in").onclick=()=>{zoom=Math.min(1.8,+(zoom+0.2).toFixed(1));render("Zoom "+zoom+"×");};
   $("btn-zoom-out").onclick=()=>{zoom=Math.max(1,+(zoom-0.2).toFixed(1));render("Zoom "+zoom+"×");};
   const panelDatos=$("datos-libros");
-  if(panelDatos)panelDatos.innerHTML="<strong>📚 Datos de tus libros (v0.3.0)</strong><br>"+DATOS.parametros.map(p=>
+  if(panelDatos)panelDatos.innerHTML="<strong>📚 Datos de tus libros (v0.3.1)</strong><br>"+DATOS.parametros.map(p=>
     "• <b>"+p.id+"</b>: "+p.valor+" "+p.unidad+" <i>["+p.etiqueta+"]</i><br><small>"+p.fuente+" — "+p.uso_en_juego+"</small>").join("<br>");
   const btnDatos=$("btn-datos"); if(btnDatos)btnDatos.onclick=()=>{const d=$("panel-datos");d.hidden=!d.hidden;};
   $("btn-loan").onclick=()=>act(()=>loan(g));
   $("btn-pay").onclick=()=>act(()=>payDebt(g));
-  $("btn-reset").onclick=()=>{g=newGame();render("Partida nueva.");};
-  $("btn-play").onclick=()=>{playing=!playing;$("btn-play").textContent=playing?"⏸ Pausar":"▶ Auto";
-    clearInterval(timer); if(playing)timer=setInterval(nextMonth,1600);};
+  $("btn-reset").onclick=()=>{clearInterval(timer);g=newGame();render("Partida nueva en pausa: cumple las misiones guiadas y pon 1x o 2x.");};
+  function applySpeed(mode){const r=setSpeed(g,mode);clearInterval(timer);lastTick=Date.now();
+    if(g.speed!=="pausa")timer=setInterval(()=>{const now=Date.now();const t=tickTime(g,now-lastTick);lastTick=now;if(t.months>0)render(t.msg);},200);
+    render(r.msg);return r;}
+  document.querySelectorAll("[data-speed]").forEach(b=>b.onclick=()=>applySpeed(b.dataset.speed));
   canvas.addEventListener("pointerdown",e=>{
     const r=canvas.getBoundingClientRect();
     const px=(e.clientX-r.left)/r.width*canvas.width,py=(e.clientY-r.top)/r.height*canvas.height;
@@ -322,6 +430,9 @@ if(typeof document!=="undefined"){
     else if(k==="arrowdown"||k==="s")cursor.y=Math.min(H-1,cursor.y+1);
     else if(k==="enter"){buildHere();return;}
     else if(k===" "){e.preventDefault();nextMonth();return;}
+    else if(k==="p"){applySpeed("pausa");return;}
+    else if(k==="1"){applySpeed("1x");return;}
+    else if(k==="2"){applySpeed("2x");return;}
     else if(k==="q"||k==="e"){let i=keys.indexOf(tool);i=(i+(k==="e"?1:-1)+keys.length)%keys.length;tool=keys[i];}
     else if(k==="c"){setLayer(cycleLayer(layer,e.shiftKey?-1:1));return;}
     else if(k==="+"||k==="="){zoom=Math.min(1.8,+(zoom+0.2).toFixed(1));}
@@ -346,6 +457,8 @@ if(typeof document!=="undefined"){
       if(edge(0))buildHere();
       if(edge(1)){const old=tool;tool="demoler";buildHere();tool=old;render();}
       if(edge(2))nextMonth();
+      if(edge(9))applySpeed(SPEED_MODES[(SPEED_MODES.indexOf(g.speed)+1)%SPEED_MODES.length]);
+      if(edge(8))applySpeed("pausa");
       if(edge(3))setLayer(cycleLayer(layer,1));
       if(edge(6)){zoom=Math.max(1,+(zoom-0.2).toFixed(1));render("Zoom "+zoom+"×");}
       if(edge(7)){zoom=Math.min(1.8,+(zoom+0.2).toFixed(1));render("Zoom "+zoom+"×");}
@@ -355,8 +468,8 @@ if(typeof document!=="undefined"){
     requestAnimationFrame(pollPad);
   }
   if(typeof window!=="undefined")window.__game={get state(){return g;},buildAt:(x,y,t)=>{cursor={x,y};tool=t;return buildHere();},
-    advanceMonth:nextMonth,loan:()=>act(()=>loan(g)),render,tools:TOOLS};
+    advanceMonth:nextMonth,loan:()=>act(()=>loan(g)),render,tools:TOOLS,setSpeed:applySpeed,guidedMissions:()=>guidedMissions(g),inspectTile:(x,y)=>inspectTile(g,x,y)};
   if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
-  render("Elige herramienta y construye. Mando: cruceta mueve, A construye, X avanza mes, LB/RB cambia herramienta.");
+  render("⏸ En pausa. Misión 1: llega a 3 parcelas con plátano/asocio. Mando: A construye, X mes, Menu velocidad, LB/RB herramienta.");
   pollPad();
 }

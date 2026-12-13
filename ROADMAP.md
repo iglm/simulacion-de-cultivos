@@ -29,6 +29,20 @@ extrapolado / balance de juego) en `datos-libros.json`.
   deshoje, trampa y encalado, capas normal/suelo/sanidad/humedad/aptitud con
   minimapa y zoom, captura de cada capa y CI verde.
 
+## v0.3.1 — Paso 1: primeros 10 minutos (hecha, 2026-12-13)
+
+- Ritmo temporal: pausa (arranque), 1x, 2x y avanzar mes a mes, con mando
+  (Menu alterna, View pausa), teclado (P/1/2) y botones táctiles.
+- Misiones guiadas integradas al mandato de 72 meses: plátano para flujo
+  temprano, café a futuro, manejo cultural (deshoje 8–9 hojas, poda, trampa,
+  encalado) y proteger quebrada/bosque/pendiente con sombra; bono único $300.
+- Mensajes educativos breves (1–2 líneas) al inspeccionar, aplicar o rechazar
+  labores: húmicos no curan sigatoka, zoqueo solo en cafetal adulto, etc.
+- PDF de descripción completa v0.3.0 subido al repo y enlazado en README.
+- **Aceptación verificada:** `node test_juego.js` en verde con pruebas nuevas
+  de ritmo (pausa=0, 1x=1, 2x=2 meses por intervalo), misiones cumplidas con
+  bono único y mensajes presentes/breves; 46 parámetros intactos; CI verde.
+
 ## v0.4.0 — Economía y mercado
 
 - Precio de carga con serie histórica y eventos de mercado (helada en Brasil,

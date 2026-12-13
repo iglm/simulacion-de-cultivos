@@ -81,7 +81,7 @@ rr=G.build(gz,6,4,"zoqueo"); assert.ok(!rr.ok,"zoqueo en cafetal joven debe fall
 let gh=G.newGame(22); const cp=G.tileAt(gh,6,4); cp.roya=30; let mh=gh.money;
 rr=G.build(gh,6,4,"poda"); assert.ok(rr.ok&&cp.pruned===6&&cp.roya<30&&gh.money<mh,"poda sin efecto/costo");
 const cd=G.tileAt(gh,8,4); cd.sigatoka=35; mh=gh.money;
-rr=G.build(gh,8,4,"deshoje"); assert.ok(rr.ok&&cd.sigatoka===21&&gh.money<mh,"deshoje sin efecto/costo");
+rr=G.build(gh,8,4,"deshoje"); assert.ok(rr.ok&&cd.sigatoka===21&&gh.money===mh-140+300,"deshoje sin efecto/costo/bono misión cultural");
 cp.broca=20; mh=gh.money; rr=G.build(gh,6,4,"trampa"); assert.ok(rr.ok&&cp.trap&&cp.broca<20&&gh.money<mh,"trampa sin efecto/costo");
 rr=G.build(gh,6,4,"trampa"); assert.ok(!rr.ok,"trampa duplicada debe fallar");
 cp.ph=4.8; mh=gh.money; rr=G.build(gh,6,4,"encalado"); assert.ok(rr.ok&&cp.ph===5.2&&gh.money<mh,"encalado sin efecto/costo");
@@ -94,3 +94,58 @@ let viejo=JSON.parse(JSON.stringify(gt)); viejo.tiles.forEach(c=>{delete c.terra
 G.normalizeGame(viejo); assert.ok(viejo.tiles.every(c=>c.terrain&&c.aptCafe>=10),"migración guardado viejo falló");
 console.log("OK v0.3.0 terreno/herramientas/capas | quebrada:",gt.tiles.filter(c=>c.terrain==="quebrada").length,
   "bosque:",gt.tiles.filter(c=>c.terrain==="bosque").length,"parámetros:",G.DATOS.parametros.length);
+
+// --- v0.3.1 Paso 1: ritmo temporal pausa/1x/2x ---
+let gs=G.newGame(31);
+assert.deepStrictEqual(G.SPEED_MODES,["pausa","1x","2x"]);
+assert.strictEqual(gs.speed,"pausa");
+let mes0=gs.month; let tk=G.tickTime(gs,10000);
+assert.strictEqual(tk.months,0); assert.strictEqual(gs.month,mes0,"en pausa no debe avanzar el tiempo");
+assert.ok(G.setSpeed(gs,"1x").ok);
+tk=G.tickTime(gs,G.MONTH_MS); assert.strictEqual(tk.months,1); assert.strictEqual(gs.month,mes0+1);
+assert.ok(G.setSpeed(gs,"2x").ok);
+tk=G.tickTime(gs,G.MONTH_MS); assert.strictEqual(tk.months,2,"2x debe avanzar 2 meses por intervalo 1x");
+assert.strictEqual(gs.month,mes0+3);
+assert.ok(!G.setSpeed(gs,"turbo").ok,"velocidad inválida debe rechazarse");
+assert.strictEqual(G.cycleSpeed(gs).speed,"pausa");
+console.log("OK v0.3.1 ritmo | pausa=0 meses, 1x=1, 2x=2 por intervalo");
+// --- v0.3.1 misiones guiadas café/plátano integradas al mandato ---
+let gm=G.newGame(32);
+let ms=G.guidedMissions(gm);
+assert.strictEqual(ms.length,5);
+assert.ok(ms.some(m=>m.id==="platano-temprano")&&ms.some(m=>m.id==="manejo-cultural")&&ms.some(m=>m.id==="proteger-agua")&&ms.some(m=>m.id==="mandato"&&m.goal===72));
+assert.ok(!ms.find(m=>m.id==="platano-temprano").done,"misión plátano no debe venir cumplida");
+const libreP=gm.tiles.find(c=>c.type==="vacio"&&c.terrain==="normal"&&c.slope<=55);
+const dineroAntes=gm.money; rr=G.build(gm,libreP.x,libreP.y,"platano"); assert.ok(rr.ok,rr.msg);
+ms=G.guidedMissions(gm);
+assert.ok(ms.find(m=>m.id==="platano-temprano").done,"misión plátano temprano no se cumplió");
+assert.ok(gm.missionsClaimed.includes("platano-temprano"));
+assert.strictEqual(gm.money,dineroAntes-1200+300,"bono de misión plátano no aplicado una sola vez");
+const dinero2=gm.money; G.claimMissions(gm); assert.strictEqual(gm.money,dinero2,"bono de misión no debe repetirse");
+// manejo cultural: deshoje + poda cumplen la misión
+rr=G.build(gm,8,4,"deshoje"); assert.ok(rr.ok,rr.msg);
+rr=G.build(gm,6,4,"poda"); assert.ok(rr.ok,rr.msg);
+assert.ok(G.guidedMissions(gm).find(m=>m.id==="manejo-cultural").done,"misión manejo cultural no cumplida");
+// proteger agua/pendiente: sombra junto a quebrada
+const juntoAgua=gm.tiles.find(c=>c.type==="vacio"&&c.terrain==="normal"&&c.slope<=55&&
+  gm.tiles.some(o=>(o.terrain==="quebrada"||o.terrain==="bosque")&&Math.abs(o.x-c.x)+Math.abs(o.y-c.y)<=1));
+assert.ok(juntoAgua,"sin casilla libre junto a quebrada/bosque");
+rr=G.build(gm,juntoAgua.x,juntoAgua.y,"sombra"); assert.ok(rr.ok,rr.msg);
+assert.ok(G.guidedMissions(gm).find(m=>m.id==="proteger-agua").done,"misión proteger agua no cumplida");
+console.log("OK v0.3.1 misiones | cumplidas:",gm.missionsClaimed.join(","));
+// --- v0.3.1 mensajes educativos breves contextuales ---
+let ge=G.newGame(33);
+rr=G.build(ge,8,4,"humicos"); assert.ok(rr.ok&&rr.edu.includes("no curan sigatoka")&&rr.edu.includes("deshoje"),"falta mensaje húmicos/sigatoka");
+rr=G.build(ge,8,4,"deshoje"); assert.ok(rr.ok&&rr.edu.includes("8–9 hojas"),"falta mensaje deshoje 8-9 hojas");
+const joven=G.tileAt(ge,6,4); joven.age=10;
+rr=G.build(ge,6,4,"zoqueo"); assert.ok(!rr.ok&&rr.edu.includes("adulto")&&rr.edu.includes("joven"),"falta explicación zoqueo");
+const insp=G.inspectTile(ge,8,4); assert.ok(insp.edu.length>10&&insp.edu.length<=220,"mensaje inspección no breve");
+const q=ge.tiles.find(c=>c.terrain==="quebrada");
+rr=G.build(ge,q.x,q.y,"cafe"); assert.ok(!rr.ok&&rr.edu.includes("no se construye"),"falta mensaje quebrada");
+for(const t of ["humicos","deshoje","zoqueo","poda","trampa","encalado","cafe","platano"]){
+  const e=G.educationFor(t,G.tileAt(ge,6,4),ge);
+  assert.ok(e&&e.length<=220&&!e.includes("\n\n"),"mensaje educativo largo/ausente: "+t);
+}
+// parámetros intactos tras Paso 1
+assert.strictEqual(G.DATOS.parametros.length,46,"Paso 1 alteró los 46 parámetros");
+console.log("OK v0.3.1 mensajes educativos | húmicos, deshoje, zoqueo, quebrada e inspección");
