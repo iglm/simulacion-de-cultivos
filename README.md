@@ -61,6 +61,12 @@ Center, nunca se inventan) y checklist completo en
 [`docs/XBOX-DEV-MODE-MSIX.md`](docs/XBOX-DEV-MODE-MSIX.md), sin publicar nada.
 
 
+**Paso A (endurecimiento v0.5.0):** service worker purga cachés anteriores
+en `activate`, MSIX alineado a `0.5.0.0` sin tocar Identity/Publisher/URL,
+fallo de `localStorage` con aviso visible `save-warning` sin mutar la partida,
+y pruebas de purga, error de guardado, coherencia de versión y mando sin
+acciones huérfanas. Checklist en `docs/XBOX-DEV-MODE-MSIX.md`.
+
 ## v0.5.0 — Mapa continuo de finca real
 
 ![Mapa continuo v0.5.0](captura-paso8.png)

@@ -192,3 +192,13 @@ extrapolado / balance de juego) en `datos-libros.json`.
 - Datos nuevos solo desde libros/fuentes reales, con etiqueta de evidencia.
 - Sin secretos, sin datos privados, sin red obligatoria: el juego corre local.
 - Cada cierre actualiza README, este roadmap y la memoria del proyecto.
+
+
+## Paso A — Endurecimiento plataforma/guardado/Xbox (hecho, 2026-12-13)
+
+- [x] SW `activate` purga cachés de versiones anteriores.
+- [x] MSIX `0.5.0.0`, Identity/Publisher/URL intactos como placeholders.
+- [x] Fallo de `localStorage` visible (`save-warning`), estado/migración intactos.
+- [x] Pruebas purga, error guardado, coherencia versión y mando sin huérfanas.
+- [ ] Prueba real en Xbox Dev Mode por Lucas (12 meses mando, cerrar/reabrir,
+      offline, TV safe area), sin publicar en Partner Center.

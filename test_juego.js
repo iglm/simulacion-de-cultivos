@@ -716,3 +716,67 @@ assert.strictEqual(G.DATOS.parametros.length,64);
 assert.ok(G.DATOS.parametros.every(p=>["medido","literatura","extrapolado","balance de juego"].includes(p.etiqueta)&&p.fuente));
 console.log("OK v0.5.0 mapa continuo | zonas",JSON.stringify(mf8.zonas),"| tierra $"+mf8.precioMin+"-$"+mf8.precioMax,
   "| buena/mala $"+vBuena.precio+"/$"+vMala.precio,"| cámara easing zoom/tilt/pan | 100 % autónomo local checksum",planLocal.payload.checksum);
+
+// ---- Paso A v0.5.0: endurecimiento plataforma/guardado/Xbox Dev Mode ----
+(async()=>{
+  const vmA=require("vm");
+  // Service Worker: activate purga cachés de versiones anteriores y conserva la actual
+  const swFuente=fs6.readFileSync(__dirname+"/sw.js","utf8");
+  assert.ok(swFuente.includes('addEventListener("activate"')&&swFuente.includes("caches.keys()")&&swFuente.includes("caches.delete"),"sw activate debe purgar cachés viejas");
+  const handlersA={}; const borradasA=[]; let claimedA=false;
+  const sandboxA={console,
+    caches:{keys:async()=>["simulacion-de-cultivos-v0.4.3","simulacion-de-cultivos-v0.5.0","otra-cache-vieja"],
+      delete:async k=>{borradasA.push(k);return true;},
+      open:async()=>({addAll:async()=>{}}),match:async()=>null},
+    clients:{claim:async()=>{claimedA=true;}},
+    fetch:async()=>{throw new Error("sin red en prueba SW");}};
+  sandboxA.self={addEventListener:(t,fn)=>{handlersA[t]=fn;},skipWaiting:async()=>{}};
+  vmA.createContext(sandboxA); vmA.runInContext(swFuente,sandboxA);
+  assert.strictEqual(typeof handlersA.activate,"function","sw sin handler activate");
+  let promesaA=null; handlersA.activate({waitUntil:p=>{promesaA=p;}});
+  await promesaA;
+  assert.deepStrictEqual(borradasA.sort(),["otra-cache-vieja","simulacion-de-cultivos-v0.4.3"],"activate debe borrar solo cachés anteriores");
+  assert.strictEqual(claimedA,true,"activate debe reclamar clientes tras purgar");
+  // Guardado: fallo de localStorage visible, estado y migración intactos
+  let gA=G.newGame(1234); gA.money=77777; G.setSpeed(gA,"rapido");
+  const antesA=JSON.stringify(gA);
+  const storageRoto={setItem(){const e=new Error("cuota");e.name="QuotaExceededError";throw e;}};
+  const falloA=G.saveToStorage(storageRoto,gA,G.defaultUI());
+  assert.strictEqual(falloA.ok,false); assert.strictEqual(falloA.error,"QuotaExceededError");
+  assert.ok(falloA.msg.includes("No se pudo guardar")&&falloA.msg.includes("sigue en memoria"),falloA.msg);
+  assert.strictEqual(JSON.stringify(gA),antesA,"fallo de guardado no debe mutar la partida");
+  const memoriaA={}; const storageOk={setItem(k,v){memoriaA[k]=v;}};
+  const okA=G.saveToStorage(storageOk,gA,{cursor:{x:6,y:4},tool:"cafe",layer:"normal"});
+  assert.strictEqual(okA.ok,true); assert.ok(memoriaA[G.SAVE_KEY]);
+  assert.strictEqual(G.deserializeSave(memoriaA[G.SAVE_KEY]).game.money,77777,"guardado bueno sigue cargando");
+  const planoA=JSON.parse(JSON.stringify(G.newGame(1235))); planoA.speed="1x";
+  assert.strictEqual(G.deserializeSave(JSON.stringify(planoA)).game.speed,"normal","migración intacta tras Paso A");
+  const fuenteA=fs6.readFileSync(__dirname+"/game.js","utf8"), htmlA=fs6.readFileSync(__dirname+"/index.html","utf8");
+  for(const marca of ["saveToStorage(localStorage","save-warning","aviso.hidden=r.ok","aviso.textContent="])
+    assert.ok(fuenteA.includes(marca),"aviso visible de guardado sin "+marca);
+  assert.ok(htmlA.includes('id="save-warning"')&&htmlA.includes('role="alert"'),"index sin alerta visible de guardado");
+  // Coherencia de versión v0.5.0 / manifest / MSIX / SW / index
+  const pcA=JSON.parse(fs6.readFileSync(__dirname+"/msix/partner-center.json","utf8"));
+  const manA=JSON.parse(fs6.readFileSync(__dirname+"/manifest.webmanifest","utf8"));
+  assert.strictEqual(G.APP_VERSION,"0.5.0");
+  assert.strictEqual(pcA.version,G.APP_VERSION+".0","MSIX debe ser 0.5.0.0");
+  assert.ok(pcA.packageIdentityName.startsWith("REPLACE_WITH_")&&pcA.publisher.startsWith("REPLACE_WITH_")&&pcA.pwaUrl.startsWith("REPLACE_WITH_"),"identidad/publisher/URL no se tocan en Paso A");
+  assert.ok(swFuente.includes("simulacion-de-cultivos-v"+G.APP_VERSION),"cache SW debe llevar v0.5.0");
+  assert.ok(htmlA.includes("v"+G.APP_VERSION),"index debe mostrar v0.5.0");
+  assert.ok(JSON.stringify(manA).includes("v"+G.APP_VERSION),"manifest debe referenciar v0.5.0");
+  // Mando: cobertura completa sin acciones huérfanas y handler en capa navegador
+  const coberturaA=G.padMapCoverage();
+  assert.deepStrictEqual(coberturaA.huerfanas,[],"acciones de mando huérfanas");
+  assert.deepStrictEqual(coberturaA.sinBoton,[],"acciones declaradas sin botón");
+  assert.deepStrictEqual(coberturaA.botones,[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17]);
+  assert.strictEqual(coberturaA.acciones.length,17);
+  for(const i of [0,1,2,3,6,7,8,9,10,11,16,17])
+    assert.ok(fuenteA.includes("edge("+i+")"),"botón mando "+i+" sin handler");
+  for(const i of [4,5,12,13,14,15])
+    assert.ok(fuenteA.includes("b["+i+"]"),"botón mando "+i+" sin handler");
+  // Checklist Xbox Dev Mode completo
+  const checklistA=fs6.readFileSync(__dirname+"/docs/XBOX-DEV-MODE-MSIX.md","utf8");
+  for(const marca of ["PWABuilder","Package for Stores","Product identity","0.5.0.0","11443","12 meses","Cerrar y reabrir","offline","TV safe area","sin publicar","save-warning","cachés"])
+    assert.ok(checklistA.includes(marca),"checklist Paso A sin "+marca);
+  console.log("OK Paso A v0.5.0 endurecimiento | SW purga cachés viejas, guardado visible sin mutar estado, versión 0.5.0/0.5.0.0 coherente, mando 18 botones/17 acciones sin huérfanas, checklist Dev Mode");
+})().catch(e=>{console.error(e);process.exit(1);});

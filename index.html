@@ -37,6 +37,8 @@
   details.panel summary{cursor:pointer;font-weight:700;font-size:16px}
   #log{max-height:9em;overflow:hidden}
   #msg{font-weight:700;color:#ffd54d;min-height:1.4em}
+  #save-warning{background:#5c1616;border:3px solid #ffd54d;border-radius:10px;padding:9px 12px;
+       font-size:clamp(15px,1.8vw,21px);font-weight:800;margin-bottom:6px}
   #log div{border-bottom:1px solid rgba(255,255,255,.12);padding:3px 0}
   .ayuda{opacity:.9;font-size:14px}
 </style>
@@ -45,6 +47,7 @@
 <h1>🌿 Simulación de Cultivos</h1>
 <div class="autor">Un Cities: Skylines de agronomía cafetera · Autor: <strong>Lucas Mateo Tabares Franco</strong> · v0.5.0 mapa continuo de finca real: relieve, valle/laderas, quebrada y camino, cámara suave, tierra con valor geográfico · 100 % autónomo, sin conexión ni servidor externo</div>
 <div id="hud" aria-live="polite"></div>
+<div id="save-warning" role="alert" aria-live="assertive" hidden></div>
 <div id="statusbar" aria-live="polite">🧰 Herramienta · 🗺️ Capa · 📐 Distancia · ⏱️ Velocidad</div>
 <div class="layout">
   <main>

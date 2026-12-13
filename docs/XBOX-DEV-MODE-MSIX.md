@@ -24,7 +24,7 @@ nada en Partner Center. La publicación es decisión posterior de Lucas.
 2. *Package for Stores → Windows* (MSIX).
 3. En opciones del paquete escribe **exactos** el `Package/Identity/Name` y
    el `Publisher` de Partner Center (los de `msix/partner-center.json`), nombre
-   visible «Simulación de Cultivos» y versión `0.4.3.0` o la que corresponda.
+   visible «Simulación de Cultivos» y versión `0.5.0.0` (coherente con v0.5.0; `msix/partner-center.json`).
 4. Genera y descarga el paquete (`.msix` / `.msixbundle` y certificado de
    prueba si PWABuilder lo incluye para sideload).
 
@@ -51,13 +51,18 @@ nada en Partner Center. La publicación es decisión posterior de Lucas.
 - [ ] X avanza un mes; Menu alterna pausa/normal/rápido/turbo; View pausa.
 - [ ] Y cambia capas normal/suelo/sanidad/humedad/aptitud.
 - [ ] Guide/Share o LB+RB abre el panel «Datos de tus libros»; B lo cierra.
-- [ ] Juega 12 meses: plátano da flujo, clima El Niño/La Niña se anuncia,
+- [ ] Juega 12 meses solo con mando: plátano da flujo, clima El Niño/La Niña se anuncia,
       flujo de caja y sanidad se entienden sin teclado ni ratón.
-- [ ] Cierra el juego, vuelve a abrirlo: la partida sigue igual (guardado
-      local v2: tierra comprada, distancia por lote, edades, clima, velocidad,
-      cursor/cámara/capa/herramienta).
-- [ ] Sin conexión (desconecta red tras la primera carga): abre y juega
-      (service worker + guardado local).
+- [ ] Cerrar y reabrir: cierra el juego, vuelve a abrirlo y la partida sigue
+      igual (guardado local v2: tierra comprada, distancia por lote, edades,
+      clima, velocidad, cursor/cámara/capa/herramienta). Si el almacenamiento
+      falla, debe verse el aviso rojo `save-warning`, nunca fallar en silencio.
+- [ ] Modo offline: sin conexión (desconecta red tras la primera carga) abre
+      y juega (service worker + guardado local). Al actualizar de versión, el
+      service worker purga en `activate` las cachés anteriores: no debe
+      servir una build vieja.
+- [ ] TV safe area: con el 5 % de margen no se recorta HUD, barra de estado,
+      paleta ni avisos en los bordes de la TV.
 
 ## 4. Si algo falla
 

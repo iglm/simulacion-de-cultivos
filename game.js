@@ -737,11 +737,22 @@ function objectives(g){
 }
 
 /* ---------- v0.4.2 Xbox/TV: mando, guardado y migración (lógica pura) ---------- */
+const APP_VERSION="0.5.0";
 const SAVE_VERSION=2, SAVE_KEY="simulacion-de-cultivos", SAVE_KEY_VIEJA="vereda-viva";
 const PAD_MAP={0:"construir",1:"demoler-cerrar",2:"avanzar-mes",3:"capa",4:"herramienta-anterior",5:"herramienta-siguiente",
   6:"zoom-menos",7:"zoom-mas",8:"pausa",9:"velocidad",10:"comprar-hectarea",11:"distancia",
   12:"cursor-arriba",13:"cursor-abajo",14:"cursor-izquierda",15:"cursor-derecha",16:"panel-datos",17:"panel-datos"};
 function padAction(i){return PAD_MAP[i]||null;}
+const PAD_ACTIONS=["construir","demoler-cerrar","avanzar-mes","capa","herramienta-anterior","herramienta-siguiente","zoom-menos","zoom-mas","pausa","velocidad","comprar-hectarea","distancia","cursor-arriba","cursor-abajo","cursor-izquierda","cursor-derecha","panel-datos"];
+function padMapCoverage(){const acciones=[...new Set(Object.values(PAD_MAP))];
+  return{acciones,huerfanas:acciones.filter(a=>!PAD_ACTIONS.includes(a)),
+    sinBoton:PAD_ACTIONS.filter(a=>!acciones.includes(a)),
+    botones:Object.keys(PAD_MAP).map(Number).sort((a,b)=>a-b)};}
+function saveToStorage(storage,g,ui){
+  try{storage.setItem(SAVE_KEY,serializeGame(g,ui));
+    return{ok:true,msg:"💾 Partida guardada en este equipo."};}
+  catch(e){return{ok:false,error:String(e&&e.name||e||"error"),
+    msg:"⚠️ No se pudo guardar la partida en este equipo (almacenamiento lleno, bloqueado o no disponible). La partida sigue en memoria: no cierres el juego o perderás el avance."};}}
 function moveCursor(cursor,dx,dy){return{x:Math.max(0,Math.min(W-1,(cursor.x||0)+dx)),y:Math.max(0,Math.min(H-1,(cursor.y||0)+dy))};}
 function cycleTool(tool,dir){const ks=Object.keys(TOOLS);let i=ks.indexOf(tool);if(i<0)i=0;return ks[(i+(dir||1)+ks.length)%ks.length];}
 function defaultUI(){return{cursor:{x:6,y:3},tool:"cafe",layer:"normal",zoom:1,cam:defaultCamera(),panelDatos:false};}
@@ -768,7 +779,7 @@ function deserializeSave(raw){
   return{game:newGame(),ui:defaultUI(),migrated:false,error:"sin-partida"};
 }
 if(typeof module!=="undefined"&&module.exports){
-  module.exports={W,H,TOOLS,DATOS,P,LAYERS,newGame,normalizeGame,build,advanceMonth,loan,payDebt,objectives,avgSoil,count,capacity,laborNeeded,tileAt,aptitudeFor,layerValue,cycleLayer,SPEED_MODES,MONTH_MS,setSpeed,cycleSpeed,tickTime,guidedMissions,claimMissions,educationFor,inspectTile,ensureProgress,balanceEstrategias,flujoTexto,diagnosticoSanitario,alertasSanitarias,buyLand,buyHectare,landPrice,ownedAreaHa,treeCapacity,altitudeFactor,stageForAge,climateStep,nurseryConsume,SPACING,SPACING_IDS,SPEED_FACTOR,SPEED_LABEL,CAPITAL_INICIAL,CUPO_CREDITO,META_CAJA,spacingFor,setSpacing,cycleSpacing,tileSpacing,plantsOnTile,creditInfo,SAVE_VERSION,SAVE_KEY,SAVE_KEY_VIEJA,PAD_MAP,padAction,moveCursor,cycleTool,defaultUI,normalizeUI,serializeGame,deserializeSave,fmtHa,plantasSembradas,hudSummary,tileInfoText,rightStickAction,terrainZone,landValue,mapFeatures,defaultCamera,normalizeCamera,panCamera,zoomCamera,tiltCamera,stepCamera,projectTile,checksumTexto,checksumSave,backupPayload,localAutonomyPlan};
+  module.exports={W,H,TOOLS,DATOS,P,LAYERS,newGame,normalizeGame,build,advanceMonth,loan,payDebt,objectives,avgSoil,count,capacity,laborNeeded,tileAt,aptitudeFor,layerValue,cycleLayer,SPEED_MODES,MONTH_MS,setSpeed,cycleSpeed,tickTime,guidedMissions,claimMissions,educationFor,inspectTile,ensureProgress,balanceEstrategias,flujoTexto,diagnosticoSanitario,alertasSanitarias,buyLand,buyHectare,landPrice,ownedAreaHa,treeCapacity,altitudeFactor,stageForAge,climateStep,nurseryConsume,SPACING,SPACING_IDS,SPEED_FACTOR,SPEED_LABEL,CAPITAL_INICIAL,CUPO_CREDITO,META_CAJA,spacingFor,setSpacing,cycleSpacing,tileSpacing,plantsOnTile,creditInfo,APP_VERSION,SAVE_VERSION,SAVE_KEY,SAVE_KEY_VIEJA,PAD_MAP,PAD_ACTIONS,padAction,padMapCoverage,saveToStorage,moveCursor,cycleTool,defaultUI,normalizeUI,serializeGame,deserializeSave,fmtHa,plantasSembradas,hudSummary,tileInfoText,rightStickAction,terrainZone,landValue,mapFeatures,defaultCamera,normalizeCamera,panCamera,zoomCamera,tiltCamera,stepCamera,projectTile,checksumTexto,checksumSave,backupPayload,localAutonomyPlan};
 }
 /* ---------- capa navegador / Xbox ---------- */
 if(typeof document!=="undefined"){
@@ -781,7 +792,11 @@ if(typeof document!=="undefined"){
   const $=id=>document.getElementById(id);
   const canvas=$("map"),ctx=canvas.getContext("2d");
   function uiState(){cam=normalizeCamera(cam);zoom=cam.zoom;return{cursor,tool,layer,zoom,cam,panelDatos:panelDatosAbierto};}
-  function save(){try{localStorage.setItem(SAVE_KEY,serializeGame(g,uiState()));}catch(e){}}
+  function save(){const r=saveToStorage(localStorage,g,uiState());
+    const aviso=$("save-warning");
+    if(aviso){aviso.hidden=r.ok;aviso.textContent=r.ok?"":r.msg;}
+    if(!r.ok){const m=$("msg");if(m)m.textContent=r.msg;}
+    return r;}
   function togglePanelDatos(force){panelDatosAbierto=(typeof force==="boolean")?force:!panelDatosAbierto;
     const d=$("panel-datos");if(d)d.hidden=!panelDatosAbierto;
     render(panelDatosAbierto?"📚 Panel de datos abierto (B cierra).":"Panel de datos cerrado.");return panelDatosAbierto;}
@@ -1053,7 +1068,7 @@ if(typeof document!=="undefined"){
     requestAnimationFrame(pollPad);
   }
   if(typeof window!=="undefined")window.__game={get state(){return g;},balanceEstrategias,flujoTexto:()=>flujoTexto(g.flujo),buildAt:(x,y,t)=>{cursor={x,y};tool=t;return buildHere();},
-    advanceMonth:nextMonth,buyHectare:()=>act(()=>buyHectare(g)),buyLand:(x,y)=>act(()=>buyLand(g,x,y)),loan:()=>act(()=>loan(g)),render,tools:TOOLS,setSpeed:applySpeed,setSpacing:(crop,id)=>act(()=>setSpacing(g,crop,id)),cycleSpacing:(crop)=>act(()=>cycleSpacing(g,crop)),spacing:SPACING,creditInfo:()=>creditInfo(g),guidedMissions:()=>guidedMissions(g),inspectTile:(x,y)=>inspectTile(g,x,y),padAction,uiState,serialize:()=>serializeGame(g,uiState()),togglePanelDatos,setLayer:(l)=>setLayer(l)};
+    advanceMonth:nextMonth,buyHectare:()=>act(()=>buyHectare(g)),buyLand:(x,y)=>act(()=>buyLand(g,x,y)),loan:()=>act(()=>loan(g)),render,tools:TOOLS,setSpeed:applySpeed,setSpacing:(crop,id)=>act(()=>setSpacing(g,crop,id)),cycleSpacing:(crop)=>act(()=>cycleSpacing(g,crop)),spacing:SPACING,creditInfo:()=>creditInfo(g),guidedMissions:()=>guidedMissions(g),inspectTile:(x,y)=>inspectTile(g,x,y),padAction,save,uiState,serialize:()=>serializeGame(g,uiState()),togglePanelDatos,setLayer:(l)=>setLayer(l)};
   if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
   if(panelDatosAbierto){const d=$("panel-datos");if(d)d.hidden=false;}
   render("🗺️ Mapa continuo v0.5.0: arrastra para explorar, rueda/LT-RT zoom, [ ] inclinación. Mando Xbox listo: A construye, B demuele/cierra, X mes, Y capa, LB/RB herramienta, LT/RT zoom, L3 hectárea, R3 distancia, Menu velocidad, Guide/LB+RB datos. Guardado local v"+SAVE_VERSION+".");
