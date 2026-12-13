@@ -1,0 +1,157 @@
+# Vereda Viva — Simulador Agronómico
+
+Un juego tipo *Cities: Skylines* pero de **agronomía cafetera**: eres el alcalde agrónomo
+de una vereda y construyes caminos, casas, bodega, beneficio, vivero, parcelas de café,
+plátano y asocio café+plátano, sombra y riego; aplicas ácidos húmicos y fertilización;
+controlas broca y roya; y sobrevives al clima, al precio del café y al crédito.
+
+**Autor: Lucas Mateo Tabares Franco** · v0.2.0 data-driven (2026-12-13) · Licencia MIT
+
+## Cómo jugar ya (sin instalar nada)
+
+- **Un solo archivo:** abre `Vereda-Viva-jugable.html` en cualquier navegador (PC, celular, TV).
+- **Carpeta PWA:** sirve esta carpeta por HTTPS o en local:
+  `python3 -m http.server 8000` y abre `http://localhost:8000/`.
+  Como PWA se puede instalar y funciona sin conexión (service worker + guardado local).
+
+## Controles
+
+| Acción | Mando Xbox | Teclado | Ratón/táctil |
+|---|---|---|---|
+| Mover cursor | Cruceta / stick izquierdo | Flechas / WASD | — |
+| Construir / aplicar | **A** | Enter | Tocar la casilla |
+| Demoler | **B** | Herramienta Demoler + Enter | Herramienta Demoler + tocar |
+| Avanzar mes | **X** | Espacio | Botón «Avanzar mes» |
+| Cambiar herramienta | **LB / RB** | Q / E | Tocar la paleta |
+
+Interfaz pensada para TV: área segura del 5 % (TV safe area), foco visible amarillo,
+texto grande y cursor de alto contraste.
+
+## Mecánicas (simulación por meses, mandato de 6 años)
+
+- **Presupuesto y crédito:** caja inicial, crédito hasta $20.000 con interés 1,5 %/mes, abonos.
+- **Construcción:** caminos (conectividad +15 % rendimiento), casas (mano de obra),
+  bodega (menos pérdidas), beneficio (café +35 %), vivero (siembras más baratas y sanas),
+  sombra, riego.
+- **Parcelas:** café, plátano (ingreso mensual) y asocio café+plátano; café primera cosecha a los 18 meses y plena a los 36; plátano desde 9-12 meses (datos de libros).
+- **Suelo/fertilidad:** se agota con café solo; se recupera con plátano, asocio, sombra y
+  ácidos húmicos. Fertilización da impulso temporal.
+- **Sanidad:** presión de **broca** y **roya** según humedad, sombra y cultivo; herramientas
+  de control las bajan. Punto rojo en el mapa = alerta sanitaria.
+- **Clima:** lluvia mensual estacional tipo zona cafetera; meses secos castigan sin riego,
+  exceso de lluvia sube la roya.
+- **Cosecha:** café en abr–may y oct–nov (cargas de pergamino seco, unidad del juego);
+  precio del café con caminata aleatoria.
+- **Mano de obra:** cada cultivo/edificio pide jornales; sin casas suficientes, todo rinde menos.
+- **Objetivos:** 25 cargas, caja ≥ $30.000 y suelo promedio ≥ 55 → victoria.
+  Quiebra o fin del mandato sin metas → derrota. Guardado automático local.
+
+
+## Datos de tus libros (v0.2.0 data-driven)
+
+Orden de Lucas (2026-12-13): el juego usa los datos de cultivos de sus libros.
+Cada parámetro vive en `datos-libros.json` / `datos.js`, se muestra dentro del juego
+con el botón **«📚 Datos de tus libros»** y lleva etiqueta de evidencia:
+**medido**, **literatura**, **extrapolado** o **balance de juego**. Nada inventado
+se presenta como dato real; p. ej. los ácidos húmicos no bajan sigatoka porque en
+los libros del autor constan cero ensayos de humatos contra sigatoka/Foc en plátano.
+
+| Parámetro | Valor | Etiqueta | Fuente | Uso en el juego |
+|---|---|---|---|---|
+| parcela_ha | 0.1 ha/casilla | balance de juego | Escala del mapa 14x10 | cada casilla productiva = 0,1 ha |
+| cafe_densidad | 5000 plantas/ha | literatura | Ficha 2 plátano-café, ensayo La Catalina (Farfán Valencia 2005), cafe-platano-jornales/drive/ | 500 plantas por casilla de café |
+| cafe_densidad_rango | 2500-10000 plantas/ha | literatura | Ficha 2, ensayos barreras Líbano | rango mostrado en datos |
+| cafe_edad_primera_cosecha | 18 meses | extrapolado | Ciclo cafetero colombiano en libros de café del autor; cosecha comercial 18-24 meses | café no produce antes de 18 meses |
+| cafe_edad_plena | 36 meses | extrapolado | Ciclo cafetero en libros del autor | rampa 18-36 meses hasta plena producción |
+| cafe_cargas_ha_ano | 18 cargas pergamino seco/ha/año | extrapolado | El Agrado: 952,4 arrobas/ha en ciclo 69 meses (COSCAFE-A04, DOI 10.5281/zenodo.24722402) ≈16,6 cargas/ha/año; redondeo jugable | rendimiento base café |
+| cafe_variedades_brasil | Catiguá MG2 36,1-39,2; Arara 32,4-35,2; Paraíso 2 secano 24,9-27,1 cargas/ha | literatura | Fichas Zenodo del autor: 10.5281/zenodo.25133311, .25133322, .25133324; sin registro ICA verificado, no extrapolar a Colombia | techo potencial mostrado, no rendimiento local |
+| factor_cereza_pergamino | 5.0 kg cereza/kg pergamino seco | medido | COSCAFE-A04, estudio El Agrado | 1 carga=125 kg pergamino=625 kg cereza |
+| carga_kg | 125 kg pergamino seco | medido | COSCAFE-A04 | unidad de venta |
+| precio_carga_nov2025 | 2889633 COP/carga | medido | COSCAFE-A04, finca modelo nov-2025 | precio inicial escalado /1000 en dinero del juego |
+| jornal_modelo | 75000 COP/día | extrapolado | COSCAFE-A04: supuesto declarado finca modelo, no medición | costo mano de obra escalado |
+| rendimiento_recolector | 82.6 kg cereza/jornal | literatura | COSCAFE-A04: supuesto modelo Gallego Orrego 2017, no medición moderna | jornales de cosecha por carga |
+| destajo_cereza | 822 COP/kg cereza | medido | COSCAFE-A04, El Agrado pesos constantes base 2018 | costo recolección por carga |
+| recoleccion_peso_costo | 36,8-49 % costo | medido | COSCAFE-A04: ICAFE 36,8%, El Agrado 43,7% variable, suroeste Antioquia 49% | la cosecha es el gasto que manda |
+| broca_umbral_accion | 5 % frutos brocados | extrapolado | Manejo integrado en libros del autor; sondeo distrito 2026-11-12: 0,57% en una finca | alerta y control desde 5% |
+| roya_umbral_accion | 10 % incidencia | extrapolado | Manejo integrado en libros del autor; sondeo distrito 2026-11-12: roya 7,72% en una finca | alerta y control desde 10% |
+| fertilizacion_asocio | N 100-200, K ~300 kg/ha | literatura | Ficha 2 plátano-café, competencia por K | fertilizar rinde más en asocio si se cubre K |
+| sombra_luz_cafe | 29-49 % luz que llega al café | literatura | Ficha 2, estudio en finca 6 zonas CR/HN/NI/PE | sombra baja roya pero exceso castiga |
+| platano_densidad_asocio | 278 plantas/ha | literatura | Ficha 2, La Catalina Dominico Hartón | 28 plantas por casilla asocio |
+| platano_barreras | 12-16 m entre barreras, matas a 2 m m | literatura | Ficha 2, ensayo Líbano Moreno et al. 2005 | diseño mostrado en datos |
+| platano_rendimiento_asocio | 4,5-4,9 t/ha/ciclo | literatura | Ficha 2, La Catalina | ingreso plátano en asocio |
+| platano_rendimiento_mono | 6.6 t/ha | literatura | Ficha 2, promedio nacional monocultivo citado | ingreso plátano solo |
+| platano_racimo | 15.7 kg con 9 hojas a floración | literatura | Ficha 2, Cayón y Morales 2014 | mantener 8-9 hojas; deshoje en manejo |
+| platano_ciclo | 12 meses a primer racimo | extrapolado | Libro de plátano del autor (borrador) y ciclo Dominico Hartón | plátano produce desde mes 9-12 |
+| asocio_penalizacion_cafe | 25 fertilizado / 28 sin fertilizar % menos café | literatura | Ficha 2, La Catalina | café+plátano rinde 0,72-0,75 del café solo |
+| sigatoka_manejo | deshoje selectivo, 8-9 hojas floración, >=5 cosecha práctica | literatura | Ficha 2 y libro de plátano del autor | presión sigatoka con lluvia; control cultural |
+| moko_picudo | moko: erradicación/sanidad; picudo: trampas y material sano práctica | literatura | Libro de plátano del autor, fichas protocolo moko/sigatoka | eventos sanitarios plátano, sin cura mágica |
+| humicos_receta | 250 g leonardita + 41 g KOH en 1 L agua receta | medido | Receta real de Lucas, libro Ácidos húmicos v7/v9 DOI 10.5281/zenodo.25103078 / .25118805 | herramienta ácidos húmicos |
+| humicos_composicion | extracto húmico total 44,28%; húmicos 35,26%; fúlvicos 9,02%; C orgánico oxidable 32,1% % | medido | Leonardita FertiRaiz, libro Ácidos húmicos del autor | ficha del insumo |
+| humicos_dosis_vivero | 3-25 mL/L, 50 mL/planta, cada 15 días, >=4 aplicaciones drench vivero | literatura | Libro húmicos: Agrosavia musáceas y café vivero; confianza moderada, fase vivero no rendimiento campo | efecto suelo/raíz modesto, no cura plagas |
+| humicos_suelo_campo | sólidos 20-40 kg/ha/ciclo; líquidos 5-20 L/ha/ciclo dosis campo | literatura | Libro húmicos del autor, etiquetas/ensayos | costo y efecto acotados |
+| humicos_sin_evidencia | cero ensayos humatos contra sigatoka/Foc en plátano evidencia | literatura | Libro de plátano/húmicos del autor | húmicos NO bajan sigatoka en el juego |
+| lluvia_zona | estacional, picos abr-may y oct-nov mm/mes | extrapolado | Zona cafetera Sevilla, Valle; libros del autor | clima y cosechas |
+| interes_credito | 1.5 %/mes | balance de juego | Balance, no dato bancario | crédito |
+
+## Probarlo en Xbox (sin publicar nada)
+
+Ruta exacta, en orden:
+
+1. **Dev Mode (prueba en tu consola):** activa el modo desarrollador en la Xbox
+   (app *Xbox Dev Mode*, cuenta de desarrollador de Lucas ya aprobada), reinicia en Dev Mode
+   y abre el portal remoto desde el PC: `https://<IP-de-tu-Xbox>:11443`.
+2. **Empaquetar la PWA como MSIX:** sube esta carpeta a un hosting HTTPS propio
+   (p. ej. un subdominio de lucasmateo.cloud) y genera el paquete con
+   [PWABuilder](https://www.pwabuilder.com/) → *Package for Stores → Windows*,
+   usando el `Package/Identity/Name` y `Publisher` exactos de Partner Center.
+   Alternativa: empaquetar el HTML local con el mismo manifest.
+3. **Instalar en la consola:** en el portal remoto de Dev Mode → *Add* → sube el `.msix`
+   (o `.appx`) generado → *Launch*. El juego abre a pantalla completa y el mando
+   funciona de una vez (Gamepad API).
+4. **Partner Center (cuando Lucas decida publicar):** crear producto
+   *MSIX or PWA game*, reservar nombre, subir el paquete firmado con la identidad de la
+   cuenta, completar ficha (icono 512×512 ya incluido en `icons/`, capturas, descripción,
+   clasificación por edades) y enviar a certificación. **Nada de esto se ha publicado.**
+
+Nota honesta: el prototipo no se ha ejecutado todavía dentro de la consola; se verificó
+en esta VM con pruebas automatizadas de lógica y render (ver abajo). La primera prueba
+real en Dev Mode es el paso 1–3 de arriba.
+
+## Verificación
+
+```bash
+node --check game.js   # sintaxis
+node test_juego.js     # flujo construir → 24 meses → cosechar → crédito → fin de partida
+```
+
+Resultado v0.2.0: ver salida de `node test_juego.js` (flujo + 34 parámetros con fuente/etiqueta + expansión manejada).
+Render de la capa DOM/canvas ejercitado con stub (15 herramientas en paleta,
+5.097 llamadas de dibujo, 0 errores) y captura del mapa en `captura-mapa.png`.
+Esta VM no tiene navegador gráfico; la captura es render PIL del estado real del juego.
+
+## Estructura
+
+```
+index.html            interfaz (TV safe area, foco visible)
+datos-libros.json     parámetros de libros con fuente y etiqueta
+datos.js              mismos datos para navegador/PWA
+ROADMAP.md            desarrollo paso a paso por versiones jugables
+.github/workflows/    CI: sintaxis + datos + pruebas del juego
+game.js               simulación pura (testeable en Node) + canvas + mando/teclado/táctil
+manifest.webmanifest  PWA instalable (fullscreen, iconos 192/512)
+sw.js                 service worker (jugar sin conexión)
+icons/                icono SVG + PNG 192/512
+test_juego.js         prueba automatizada del flujo completo
+captura-mapa.png      captura del mapa tras 14 meses simulados
+```
+
+Sin datos personales, sin claves, sin red: todo corre local en el equipo del jugador.
+
+## Estado y privacidad
+
+- **Estado:** v0.2.0 jugable en navegador/PWA; siguiente paso v0.3.0 según
+  [`ROADMAP.md`](ROADMAP.md). Aún no ejecutado dentro de la Xbox ni publicado
+  en Partner Center.
+- **Privacidad:** sin cuentas, sin claves, sin datos personales y sin red
+  obligatoria; el guardado vive solo en el equipo del jugador.
+- **Licencia:** MIT, autor Lucas Mateo Tabares Franco.
