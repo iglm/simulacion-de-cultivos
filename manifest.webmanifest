@@ -34,11 +34,11 @@
   ],
   "screenshots": [
     {
-      "src": "captura-paso9.png",
+      "src": "captura-paso10.png",
       "sizes": "1280x720",
       "type": "image/png",
       "form_factor": "wide",
-      "label": "Simulación de Cultivos mapa continuo v0.5.1"
+      "label": "Simulación de Cultivos props Text3D v0.6.0"
     }
   ]
 }

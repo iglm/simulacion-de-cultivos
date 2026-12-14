@@ -4,7 +4,7 @@
   "publisher": "REPLACE_WITH_PUBLISHER_FROM_PARTNER_CENTER",
   "publisherDisplayName": "Lucas Mateo Tabares Franco",
   "displayName": "Simulación de Cultivos",
-  "version": "0.5.1.0",
+  "version": "0.6.0.0",
   "pwaUrl": "REPLACE_WITH_HTTPS_URL_WHERE_THIS_PWA_IS_HOSTED",
   "manifest": "../manifest.webmanifest",
   "icons": ["../icons/icon-192.png", "../icons/icon-512.png", "../icons/icon.svg"]

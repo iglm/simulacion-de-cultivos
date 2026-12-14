@@ -3,14 +3,17 @@
    Lógica pura testeable en Node + capa DOM/canvas/mando para Xbox PWA. */
 const W = 14, H = 10;
 const DATOS = (typeof DATOS_LIBROS!=="undefined")?DATOS_LIBROS:require("./datos.js");
+const PROPS = (typeof PROPS_TEXT3D!=="undefined")?PROPS_TEXT3D:require("./props-text3d.js");
 const P = {}; DATOS.parametros.forEach(p=>P[p.id]=p.valor);
-/* v0.5.1 render cartográfico continuo: superficie interpolada hillshade/curvas/capas con leyenda/HUD flotante. v0.5.0 mapa continuo finca real: relieve/cámara suave/valor tierra/100 % autónomo local. v0.4.3 Paso 7 calidad/Xbox: HUD coherente (fuente única hudSummary), sin presiones en casillas sin lote, layout TV compacto. v0.4.2 Xbox/TV mando completo, guardado v2/migración y MSIX Dev Mode. v0.4.1 Paso 5: distancia de siembra, capital/crédito inicial y ritmo turbo. v0.4.0 salto escala: tierra/clima ENSO/altitud/vivero/3D. v0.3.3 Paso 3: manejo integrado sanitario sin soluciones mágicas. v0.3.2 Paso 2: balance café/plátano/asocio y flujo de caja transparente. v0.3.1 ritmo/misiones/mensajes; v0.3.0 terreno; v0.2.0 data-driven desde datos-libros.json (libros de Lucas). */
+/* v0.6.0 props Text3D: casa/bodega/beneficiadero/vivero/tanque/cerca son geometría paramétrica real de Text3D Engine (motor propio MIT), horneada en props-text3d.js, proyectada isométrico en canvas; tanque y cerca construibles con efecto de balance. v0.5.1 render cartográfico continuo: superficie interpolada hillshade/curvas/capas con leyenda/HUD flotante. v0.5.0 mapa continuo finca real: relieve/cámara suave/valor tierra/100 % autónomo local. v0.4.3 Paso 7 calidad/Xbox: HUD coherente (fuente única hudSummary), sin presiones en casillas sin lote, layout TV compacto. v0.4.2 Xbox/TV mando completo, guardado v2/migración y MSIX Dev Mode. v0.4.1 Paso 5: distancia de siembra, capital/crédito inicial y ritmo turbo. v0.4.0 salto escala: tierra/clima ENSO/altitud/vivero/3D. v0.3.3 Paso 3: manejo integrado sanitario sin soluciones mágicas. v0.3.2 Paso 2: balance café/plátano/asocio y flujo de caja transparente. v0.3.1 ritmo/misiones/mensajes; v0.3.0 terreno; v0.2.0 data-driven desde datos-libros.json (libros de Lucas). */
 const TOOLS = {
   camino:{name:"Camino",cost:240,icon:"🛣️",color:"#b8a888",desc:"Conecta parcelas: +rendimiento y cosecha más barata."},
   casa:{name:"Casa",cost:2700,icon:"🏠",color:"#e8b04b",desc:"Vivienda: +4 trabajadores disponibles."},
   bodega:{name:"Bodega",cost:3600,icon:"🏚️",color:"#9c6b4f",desc:"Guarda cosecha: menos pérdidas poscosecha."},
   beneficio:{name:"Beneficio",cost:7500,icon:"🏭",color:"#7d8ca3",desc:"Despulpado/secado: café vale +35%."},
   vivero:{name:"Vivero",cost:2100,icon:"🌱",color:"#57a773",desc:"Colinos sanos: siembras nuevas +calidad."},
+  tanque:{name:"Tanque de agua",cost:1600,icon:"🛢️",color:"#2e6da4",desc:"Reserva de agua: parcelas vecinas +humedad y menos castigo en mes seco (balance de juego)."},
+  cerca:{name:"Cerca",cost:500,icon:"🚧",color:"#9a6b43",desc:"Delimita el lote: parcelas vecinas con menos presión de broca/picudo (balance de juego)."},
   cafe:{name:"Café",cost:1800,icon:"☕",color:"#2e6b34",desc:"Parcela de café. Cosecha abr–may y oct–nov."},
   platano:{name:"Plátano",cost:1200,icon:"🍌",color:"#8fbf3f",desc:"Ingreso mensual, sombra y materia orgánica."},
   cafeplatano:{name:"Café+Plátano",cost:2550,icon:"🌿",color:"#3f8f4f",desc:"Asocio: café con sombra productiva."},
@@ -255,6 +258,40 @@ function tileRenderPlan(g,c,layer,zoom){
     simbolos:layer==="normal"?[]:[],precioEnMapa:false,precioInspector:lv.precio,
     valorTematico:layer==="normal"?null:layerValue(g,c,layer),cobertura:coverageVisual(c,zoom)};
 }
+/* ---------- v0.6.0 props Text3D (lógica pura) ----------
+   Geometría paramétrica de Text3D Engine (MIT) horneada en
+   props-text3d.js. Aquí solo se proyecta: isométrico con el mismo
+   tilt de la cámara, caras traseras fuera, sombreado por normal y
+   orden del pintor. Sin red, sin motor en tiempo de ejecución. */
+const PROP_FOR_TYPE={casa:"casa",bodega:"bodega",beneficio:"beneficiadero",vivero:"vivero",tanque:"tanque",cerca:"cerca"};
+const PROP_ESCALA={casa:0.14,bodega:0.155,beneficiadero:0.135,vivero:0.17,tanque:0.22,cerca:0.2};
+function propForType(type){return PROP_FOR_TYPE[type]||null;}
+const _propCache={};
+function propPolygons(type,tilt){
+  const nombre=propForType(type); if(!nombre||!PROPS[nombre])return[];
+  const t=Math.max(0.28,Math.min(0.78,tilt||0.52));
+  const clave=nombre+"|"+t.toFixed(2);
+  if(_propCache[clave])return _propCache[clave];
+  const prop=PROPS[nombre],esc=PROP_ESCALA[nombre]||0.15;
+  const luz=[-0.45,-0.35,0.82],polys=[];
+  for(const tri of prop.tris){
+    const [x1,y1,z1,x2,y2,z2,x3,y3,z3,ci,pi]=tri;
+    const ux=x2-x1,uy=y2-y1,uz=z2-z1,vx=x3-x1,vy=y3-y1,vz=z3-z1;
+    let nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;
+    const len=Math.hypot(nx,ny,nz); if(!len)continue;
+    nx/=len;ny/=len;nz/=len;
+    if(nx+ny+nz*1.35<=0.02)continue; // cara trasera: el espectador está al sureste y arriba
+    const sombra=0.7+0.42*Math.max(0,nx*luz[0]+ny*luz[1]+nz*luz[2]);
+    const rgb=hexRgb(prop.colores[ci]).map(v=>Math.max(0,Math.min(255,Math.round(v*sombra))));
+    const pts=[[x1,y1,z1],[x2,y2,z2],[x3,y3,z3]].map(([x,y,z])=>[
+      +((x-y)*esc).toFixed(4),+(((x+y)*t-z*1.35)*esc).toFixed(4)]);
+    polys.push({pts,color:"rgb("+rgb.join(",")+")",parte:prop.partes[pi],
+      depth:+(((x1+x2+x3)+(y1+y2+y3))/3).toFixed(3)});
+  }
+  polys.sort((a,b)=>a.depth-b.depth); // pintor: lo lejano primero
+  _propCache[clave]=polys;
+  return polys;
+}
 function checksumTexto(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return ("00000000"+(h>>>0).toString(16)).slice(-8);}
 function checksumSave(save){try{const d=JSON.parse(save);delete d.savedAt;return checksumTexto(JSON.stringify(d));}catch(e){return checksumTexto(save);}}
 function backupPayload(g,ui){
@@ -406,6 +443,8 @@ function educationFor(tool,c,g){
   if(tool==="cafeplatano")return "Asocio: plátano da flujo y sombra, pero el café rinde 0,75 fertilizado / 0,72 sin fertilizar: nutre, sobre todo potasio.";
   if(tool==="cafe")return "Café nuevo: primera cosecha hacia los 18 meses y plena hacia los 36; por eso conviene el plátano puente.";
   if(tool==="sombra")return "Sombra: protege suelo y humedad, y ayuda a moderar roya en café.";
+  if(tool==="tanque")return "Tanque de agua: reserva para el mes seco; las parcelas vecinas conservan humedad y el castigo por sequía baja (balance de juego, no reemplaza el riego).";
+  if(tool==="cerca")return "Cerca: delimita y ordena el lote; las parcelas vecinas reciben menos presión de broca y picudo (balance de juego; el manejo sanitario sigue mandando).";
   if(tool==="broca")return "Control broca: re-recolección/repase al superar 5% de frutos brocados; baja fuerte, no elimina la plaga.";
   if(tool==="roya")return "Control roya: actúa sobre 10% de incidencia; poda, sombra y nutrición bajan la presión. No cura sigatoka.";
   if(tool==="fertilizar")return "Fertilizar: nutre este ciclo, pero no reemplaza suelo vivo, sombra ni manejo cultural.";
@@ -514,6 +553,11 @@ function laborNeeded(g){
     return s+({beneficio:2,vivero:1,bodega:1}[c.type]||0);
   },0).toFixed(2);
 }
+function nearType(g,c,type){
+  for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){
+    const x=c.x+dx,y=c.y+dy; if(x>=0&&y>=0&&x<W&&y<H&&tileAt(g,x,y).type===type)return true;
+  } return false;
+}
 function nearRoad(g,c){
   for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){
     const x=c.x+dx,y=c.y+dy; if(x>=0&&y>=0&&x<W&&y<H&&tileAt(g,x,y).type==="camino")return true;
@@ -572,7 +616,7 @@ function buildRaw(g,x,y,tool,spacingId){
   }
   if(tool==="demoler"){ if(c.type==="vacio")return{ok:false,msg:"Ya está vacío."}; c.type="vacio";c.age=0;c.spacing=null;c.trap=false;c.pruned=0;c.moko=false;c.mokoRiesgo=0;c.picudo=0;c.deshojado=0;c.hojas=9;c.repase=0;return{ok:true,msg:"Demolido."}; }
   if(c.type!=="vacio")return{ok:false,msg:"Casilla ocupada por "+c.type+"."};
-  if(c.slope>P.pendiente_maxima_siembra&&!["camino","sombra"].includes(tool))return{ok:false,msg:"Pendiente "+c.slope+"% demasiado fuerte para "+t.name+"; deja sombra/protección."};
+  if(c.slope>P.pendiente_maxima_siembra&&!["camino","sombra","cerca"].includes(tool))return{ok:false,msg:"Pendiente "+c.slope+"% demasiado fuerte para "+t.name+"; deja sombra/protección."};
   const sp=PARCEL.includes(tool)?spacingFor(tool,spacingId||g.spacing[tool]||"estandar"):null;
   if(PARCEL.includes(tool)&&!sp)return{ok:false,msg:"Distancia inválida: usa amplia, estandar o densa."};
   let cost=t.cost; if(sp)cost=Math.round(cost*sp.costFactor); if(PARCEL.includes(tool)&&count(g,"vivero")>0)cost=Math.round(cost*0.85);
@@ -640,7 +684,7 @@ function advanceMonth(g){
   const secano=g.rain<80, exceso=g.rain>260, nino=clima.fase==="nino", nina=clima.fase==="nina";
   const cap=capacity(g), need=laborNeeded(g);
   const laborFactor=need===0?1:Math.min(1,cap/Math.max(1,need));
-  const beneficio=count(g,"beneficio")>0, bodega=count(g,"bodega")>0, riegoN=count(g,"riego");
+  const beneficio=count(g,"beneficio")>0, bodega=count(g,"bodega")>0, riegoN=count(g,"riego"), tanqueN=count(g,"tanque");
   let ingresoCafe=0,ingresoPlatano=0,cargas=0,recoleccion=0; const eventos=[];
   for(const c of g.tiles){
     if(c.type!=="vacio")c.age++; c.etapa=stageForAge(c);
@@ -652,14 +696,15 @@ function advanceMonth(g){
     else c.soil=Math.max(0,c.soil-(c.fert>0?0.05:0.18)); // café solo agota suelo si no se nutre ni hay sombra
     const humedad=g.rain/200;
     const aguaCerca=g.tiles.some(o=>(o.terrain==="quebrada"||o.terrain==="bosque")&&Math.abs(o.x-c.x)+Math.abs(o.y-c.y)<=1);
-    c.moisture=Math.max(5,Math.min(100,Math.round(g.rain/2.6+(aguaCerca?18:0)+(riegoN>0?12:0)-Math.max(0,c.slope-30)*0.35)));
+    const tanqueCerca=nearType(g,c,"tanque"), cercaCerca=nearType(g,c,"cerca"); // props v0.6.0: efecto balance de juego
+    c.moisture=Math.max(5,Math.min(100,Math.round(g.rain/2.6+(aguaCerca?18:0)+(riegoN>0?12:0)+(tanqueCerca?10:0)-Math.max(0,c.slope-30)*0.35)));
     const esCafe=["cafe","cafeplatano"].includes(c.type), esPlatano=["platano","cafeplatano"].includes(c.type);
     if(esCafe){
       if(c.trap)c.broca=Math.max(0,+(c.broca-1.2).toFixed(1));
       if(c.repase>0){c.repase--;c.broca=Math.max(0,+(c.broca-0.8).toFixed(1));}
       if(c.pruned>0){c.pruned--;c.roya=Math.max(0,+(c.roya-0.8).toFixed(1));}
       // broca: sube con frutos/cosecha y humedad; baja fuera de cosecha con repase/trampa
-      c.broca=Math.max(0,Math.min(40,+(c.broca+((cosechaCafe&&c.age>=P.cafe_edad_primera_cosecha?1.1:-0.5)+(humedad>1?0.4:-0.2))*tileSpacing(c).sanidad).toFixed(1)));
+      c.broca=Math.max(0,Math.min(40,+(c.broca+((cosechaCafe&&c.age>=P.cafe_edad_primera_cosecha?1.1:-0.5)+(humedad>1?0.4:-0.2))*tileSpacing(c).sanidad*(cercaCerca?0.85:1)).toFixed(1))); // cerca vecina: menos presión (balance)
       // roya: humedad/lluvia la empuja; sombra moderada, poda y nutrición la moderan
       c.roya=Math.max(0,Math.min(60,+(c.roya+(((nina?1.2:0)+(humedad>1?2.4:humedad>0.6?0.6:-1.4))*tileSpacing(c).sanidad)-(sombraCerca?0.9:0)-(c.fert>0?0.5:0)+(c.age>=60?0.4:0)).toFixed(1)));
     }
@@ -667,7 +712,7 @@ function advanceMonth(g){
       if(c.deshojado>0)c.deshojado--;
       if(c.trap)c.picudo=Math.max(0,+((c.picudo??2)-1.1).toFixed(1));
       c.sigatoka=Math.max(0,Math.min(60,+((c.sigatoka??3)+(((nina?1.1:0)+(humedad>1?2.1:humedad>0.6?0.5:-1.1))*tileSpacing(c).sanidad)-(c.deshojado>0?1.6:0)).toFixed(1)));
-      c.picudo=Math.max(0,Math.min(50,+((c.picudo??2)+((secano?0.5:0.25)+(c.age>24?0.2:0))*tileSpacing(c).sanidad).toFixed(1))); // deshoje no baja picudo; denso presiona más
+      c.picudo=Math.max(0,Math.min(50,+((c.picudo??2)+((secano?0.5:0.25)+(c.age>24?0.2:0))*tileSpacing(c).sanidad*(cercaCerca?0.85:1)).toFixed(1))); // deshoje no baja picudo; denso presiona más
       // hojas: la planta emite; sigatoka alta quema follaje. Objetivo 8-9 floración, >=5 cosecha.
       c.hojas=Math.max(3,Math.min(11,+(((c.hojas??9)+(c.sigatoka>28?-0.7:c.sigatoka>18?-0.3:0.25))).toFixed(1)));
       // moko: riesgo solo con sanidad muy mala y humedad alta; manejo = erradicar, no deshojar
@@ -692,14 +737,14 @@ function advanceMonth(g){
       const rampaPlatano=Math.min(1,(c.age-8)/4); // 9 meses 25% → 12 meses 100%
       const hojasFactor=(c.hojas??9)>=8?1:(c.hojas??9)>=5?0.78:0.5; // 8-9 hojas floración, >=5 cosecha
       const sanitarioPlatano=Math.max(0.3,1-(c.sigatoka||0)/160-(c.picudo||0)/220-(c.moko?0.55:0))*hojasFactor;
-      let ing=tHa*1000*P.parcela_ha/12*1.9*base*altPlatano*rampaPlatano*sanitarioPlatano*tileSpacing(c).yieldPlatano*(secano&&riegoN===0?(nino?0.38:0.55):1); // precio plátano balance $1,9/kg
+      let ing=tHa*1000*P.parcela_ha/12*1.9*base*altPlatano*rampaPlatano*sanitarioPlatano*tileSpacing(c).yieldPlatano*(secano&&riegoN===0?(tanqueN>0?(nino?0.55:0.72):(nino?0.38:0.55)):1); // tanque amortigua el mes seco (balance); precio plátano $1,9/kg
       ingresoPlatano+=ing;
     }
     // café: cargas/ha/año de El Agrado x 0,1 ha, repartidas en 4 meses de cosecha; edad 18-36 rampa
     const edadFactor=c.age<P.cafe_edad_primera_cosecha?0:Math.min(1,0.35+0.65*(c.age-P.cafe_edad_primera_cosecha)/(P.cafe_edad_plena-P.cafe_edad_primera_cosecha));
     if(edadFactor>0&&cosechaCafe&&(c.type==="cafe"||c.type==="cafeplatano")){
       const sanitarioCafe=Math.max(0.45,1-c.broca/220-c.roya/280); // broca/roya castigan cosecha además de salud
-      let cg=P.cafe_cargas_ha_ano*P.parcela_ha/4*edadFactor*base*altCafe*sanitarioCafe*tileSpacing(c).yieldCafe*(secano&&riegoN===0?(nino?0.48:0.6):1)*(exceso?0.85:1);
+      let cg=P.cafe_cargas_ha_ano*P.parcela_ha/4*edadFactor*base*altCafe*sanitarioCafe*tileSpacing(c).yieldCafe*(secano&&riegoN===0?(tanqueN>0?(nino?0.65:0.75):(nino?0.48:0.6)):1)*(exceso?0.85:1);
       if(c.type==="cafeplatano"){const sp=tileSpacing(c);cg*=(c.fert>0?(sp.penalCafeFert??0.75):(sp.penalCafeSin??0.72));} // estándar La Catalina 0,75/0,72; barreras menos competencia, denso más
       if(!bodega)cg*=0.9; // sin bodega: 10% pérdida poscosecha (balance)
       cargas+=cg;
@@ -713,7 +758,7 @@ function advanceMonth(g){
   if(cargas>0){g.harvests++;g.cargasTotal+=cargas;}
   // Paso 2: flujo de caja transparente, cada rubro separado
   const jornales=Math.round(need*38); // jornales según distancia: denso exige más mano de obra
-  const mantenimiento=count(g,"camino")*4 + count(g,"beneficio")*120 + count(g,"bodega")*40 + count(g,"vivero")*50;
+  const mantenimiento=count(g,"camino")*4 + count(g,"beneficio")*120 + count(g,"bodega")*40 + count(g,"vivero")*50 + tanqueN*25 + count(g,"cerca")*10;
   const interes=Math.round(g.debt*(P.interes_credito/100)); // 1,5%/mes, parámetro balance de juego
   ingresoCafe=Math.round(ingresoCafe); ingresoPlatano=Math.round(ingresoPlatano);
   recoleccion=Math.round(recoleccion);
@@ -816,7 +861,7 @@ function objectives(g){
 }
 
 /* ---------- v0.4.2 Xbox/TV: mando, guardado y migración (lógica pura) ---------- */
-const APP_VERSION="0.5.1";
+const APP_VERSION="0.6.0";
 const SAVE_VERSION=2, SAVE_KEY="simulacion-de-cultivos", SAVE_KEY_VIEJA="vereda-viva";
 const PAD_MAP={0:"construir",1:"demoler-cerrar",2:"avanzar-mes",3:"capa",4:"herramienta-anterior",5:"herramienta-siguiente",
   6:"zoom-menos",7:"zoom-mas",8:"pausa",9:"velocidad",10:"comprar-hectarea",11:"distancia",
@@ -858,7 +903,7 @@ function deserializeSave(raw){
   return{game:newGame(),ui:defaultUI(),migrated:false,error:"sin-partida"};
 }
 if(typeof module!=="undefined"&&module.exports){
-  module.exports={W,H,TOOLS,DATOS,P,LAYERS,newGame,normalizeGame,build,advanceMonth,loan,payDebt,objectives,avgSoil,count,capacity,laborNeeded,tileAt,aptitudeFor,layerValue,cycleLayer,SPEED_MODES,MONTH_MS,setSpeed,cycleSpeed,tickTime,guidedMissions,claimMissions,educationFor,inspectTile,ensureProgress,balanceEstrategias,flujoTexto,diagnosticoSanitario,alertasSanitarias,buyLand,buyHectare,landPrice,ownedAreaHa,treeCapacity,altitudeFactor,stageForAge,climateStep,nurseryConsume,SPACING,SPACING_IDS,SPEED_FACTOR,SPEED_LABEL,CAPITAL_INICIAL,CUPO_CREDITO,META_CAJA,spacingFor,setSpacing,cycleSpacing,tileSpacing,plantsOnTile,creditInfo,APP_VERSION,SAVE_VERSION,SAVE_KEY,SAVE_KEY_VIEJA,PAD_MAP,PAD_ACTIONS,padAction,padMapCoverage,saveToStorage,moveCursor,cycleTool,defaultUI,normalizeUI,serializeGame,deserializeSave,fmtHa,plantasSembradas,hudSummary,tileInfoText,rightStickAction,terrainZone,landValue,mapFeatures,defaultCamera,normalizeCamera,panCamera,zoomCamera,tiltCamera,stepCamera,projectTile,checksumTexto,checksumSave,backupPayload,localAutonomyPlan,LAYER_LEGENDS,layerLegend,thematicColor,elevationAt,elevationGradient,hillshadeAt,contourSegments,projectPoint,smoothPolyline,coverageVisual,tileRenderPlan};
+  module.exports={W,H,TOOLS,DATOS,P,LAYERS,newGame,normalizeGame,build,advanceMonth,loan,payDebt,objectives,avgSoil,count,capacity,laborNeeded,tileAt,aptitudeFor,layerValue,cycleLayer,SPEED_MODES,MONTH_MS,setSpeed,cycleSpeed,tickTime,guidedMissions,claimMissions,educationFor,inspectTile,ensureProgress,balanceEstrategias,flujoTexto,diagnosticoSanitario,alertasSanitarias,buyLand,buyHectare,landPrice,ownedAreaHa,treeCapacity,altitudeFactor,stageForAge,climateStep,nurseryConsume,SPACING,SPACING_IDS,SPEED_FACTOR,SPEED_LABEL,CAPITAL_INICIAL,CUPO_CREDITO,META_CAJA,spacingFor,setSpacing,cycleSpacing,tileSpacing,plantsOnTile,creditInfo,APP_VERSION,SAVE_VERSION,SAVE_KEY,SAVE_KEY_VIEJA,PAD_MAP,PAD_ACTIONS,padAction,padMapCoverage,saveToStorage,moveCursor,cycleTool,defaultUI,normalizeUI,serializeGame,deserializeSave,fmtHa,plantasSembradas,hudSummary,tileInfoText,rightStickAction,terrainZone,landValue,mapFeatures,defaultCamera,normalizeCamera,panCamera,zoomCamera,tiltCamera,stepCamera,projectTile,checksumTexto,checksumSave,backupPayload,localAutonomyPlan,LAYER_LEGENDS,layerLegend,thematicColor,elevationAt,elevationGradient,hillshadeAt,contourSegments,projectPoint,smoothPolyline,coverageVisual,tileRenderPlan,PROPS,PROP_FOR_TYPE,propForType,propPolygons,nearType};
 }
 /* ---------- capa navegador / Xbox ---------- */
 if(typeof document!=="undefined"){
@@ -906,6 +951,19 @@ if(typeof document!=="undefined"){
     ctx.fillStyle="rgba(255,255,255,.82)";const w=ctx.measureText(text).width+16;
     ctx.beginPath();ctx.roundRect(x-w/2,y-13,w,24,12);ctx.fill();ctx.fillStyle="#17351c";ctx.fillText(text,x,y+4);}
   function shade(hex,f){return shadeRgb(hex,f);}
+  function drawProp(c,cx,cy,sc){
+    // Prop Text3D: sombra de contacto + polígonos isométricos ya
+    // ordenados por el pintor (propPolygons, lógica pura testeada).
+    ctx.fillStyle="rgba(20,40,18,.28)";ctx.beginPath();
+    ctx.ellipse(cx,cy+sc*0.3,sc*0.78,sc*0.3*cam.tilt+2,0,0,7);ctx.fill();
+    ctx.lineJoin="round";
+    for(const p of propPolygons(c.type,cam.tilt)){
+      ctx.beginPath();
+      p.pts.forEach(([px,py],i)=>i?ctx.lineTo(cx+px*sc,cy+py*sc):ctx.moveTo(cx+px*sc,cy+py*sc));
+      ctx.closePath();ctx.fillStyle=p.color;ctx.fill();
+      ctx.strokeStyle="rgba(25,35,20,.16)";ctx.lineWidth=0.6;ctx.stroke();
+    }
+  }
   function drawPlant(c,cx,cy,sc){
     const vis=coverageVisual(c,cam.zoom),n=Math.max(1,vis.plantasVisibles);
     const offsets=[[-.42,-.08],[0,.08],[.42,-.06],[-.25,.22],[.28,.2],[-.5,.16],[.52,.14],[-.12,-.2],[.15,-.22],[0,-.02]];
@@ -930,12 +988,7 @@ if(typeof document!=="undefined"){
     if(c.type==="sombra"||c.terrain==="bosque")
       for(let i=0;i<Math.max(2,Math.round(n*0.7));i++){const [ox,oy]=offsets[i%offsets.length];
         drawTree(ox*sc,oy*sc*cam.tilt,sc*vis.alturaBosque,"#174d26",sc*0.42);}
-    if(["casa","bodega","beneficio","vivero"].includes(c.type)){
-      const h=sc*(c.type==="beneficio"?1.25:0.85),w=sc*0.95;
-      poly([[cx-w/2,cy],[cx,cy-h],[cx+w/2,cy],[cx,cy+sc*0.28]],TOOLS[c.type].color);
-      poly([[cx-w/2,cy],[cx,cy+sc*0.28],[cx,cy+sc*0.28+h*0.45],[cx-w/2,cy+h*0.45]],shadeRgb(TOOLS[c.type].color,0.65));
-      ctx.font=Math.round(sc*0.55)+"px serif";ctx.textAlign="center";ctx.fillText(TOOLS[c.type].icon,cx,cy-h*0.25);
-    }
+    if(propForType(c.type))drawProp(c,cx,cy,sc);
   }
   function drawSurface(){
     const step=cam.zoom>1.55?0.34:cam.zoom>0.95?0.5:0.67;
@@ -1098,7 +1151,7 @@ if(typeof document!=="undefined"){
   const btnTilt=$("btn-tilt"); if(btnTilt)btnTilt.onclick=()=>applyCamera(tiltCamera(cam,cam.targetTilt>0.62?-0.22:0.14));
   const btnLocal=$("btn-local"); if(btnLocal)btnLocal.onclick=()=>{const p=localAutonomyPlan(g,uiState());render("📴 100 % autónomo local: sin conexión ni servidor externo. Respaldo local "+p.payload.checksum+".");};
   const panelDatos=$("datos-libros");
-  if(panelDatos)panelDatos.innerHTML="<strong>📚 Datos de tus libros (v0.5.1)</strong><br>"+DATOS.parametros.map(p=>
+  if(panelDatos)panelDatos.innerHTML="<strong>📚 Datos de tus libros (v0.6.0)</strong><br>"+DATOS.parametros.map(p=>
     "• <b>"+p.id+"</b>: "+p.valor+" "+p.unidad+" <i>["+p.etiqueta+"]</i><br><small>"+p.fuente+" — "+p.uso_en_juego+"</small>").join("<br>");
   const btnDatos=$("btn-datos"); if(btnDatos)btnDatos.onclick=()=>togglePanelDatos();
   $("btn-loan").onclick=()=>act(()=>loan(g));
@@ -1189,7 +1242,7 @@ if(typeof document!=="undefined"){
     advanceMonth:nextMonth,buyHectare:()=>act(()=>buyHectare(g)),buyLand:(x,y)=>act(()=>buyLand(g,x,y)),loan:()=>act(()=>loan(g)),render,tools:TOOLS,setSpeed:applySpeed,setSpacing:(crop,id)=>act(()=>setSpacing(g,crop,id)),cycleSpacing:(crop)=>act(()=>cycleSpacing(g,crop)),spacing:SPACING,creditInfo:()=>creditInfo(g),guidedMissions:()=>guidedMissions(g),inspectTile:(x,y)=>inspectTile(g,x,y),padAction,save,uiState,serialize:()=>serializeGame(g,uiState()),togglePanelDatos,setLayer:(l)=>setLayer(l)};
   if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
   if(panelDatosAbierto){const d=$("panel-datos");if(d)d.hidden=false;}
-  render("🗺️ Render cartográfico continuo v0.5.1: arrastra para explorar, rueda/LT-RT zoom, [ ] inclinación. Mando Xbox listo: A construye, B demuele/cierra, X mes, Y capa, LB/RB herramienta, LT/RT zoom, L3 hectárea, R3 distancia, Menu velocidad, Guide/LB+RB datos. Guardado local v"+SAVE_VERSION+".");
+  render("🏠 v0.6.0 props Text3D (casa, beneficiadero, tanque, cerca, vivero) sobre el render cartográfico: arrastra para explorar, rueda/LT-RT zoom, [ ] inclinación. Mando Xbox listo: A construye, B demuele/cierra, X mes, Y capa, LB/RB herramienta, LT/RT zoom, L3 hectárea, R3 distancia, Menu velocidad, Guide/LB+RB datos. Guardado local v"+SAVE_VERSION+".");
   if(g.speed!=="pausa")applySpeed(g.speed);
   let lastFrame=performance.now();
   function animateCamera(now){const dt=now-lastFrame;lastFrame=now;const before=cam;cam=stepCamera(cam,dt);zoom=cam.zoom;

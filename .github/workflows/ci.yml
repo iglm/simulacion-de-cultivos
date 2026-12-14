@@ -20,6 +20,7 @@ jobs:
         run: |
           node --check game.js
           node --check datos.js
+          node --check props-text3d.js
           node --check sw.js
           node --check test_juego.js
       - name: Datos de libros válidos

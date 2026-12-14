@@ -1,17 +1,17 @@
 # Simulación de Cultivos
 
 Un juego tipo *Cities: Skylines* pero de **agronomía cafetera**: eres el alcalde agrónomo
-de una vereda y construyes caminos, casas, bodega, beneficio, vivero, parcelas de café,
+de una vereda y construyes caminos, casas, bodega, beneficio, vivero, tanque de agua, cerca, parcelas de café,
 plátano y asocio café+plátano, sombra y riego; aplicas ácidos húmicos y fertilización;
 controlas broca y roya; y sobrevives al clima, al precio del café y al crédito.
 
-**Autor: Lucas Mateo Tabares Franco** · v0.5.1 render cartográfico continuo: superficie interpolada hillshade/curvas, capas con leyenda, HUD flotante · 100 % autónomo local (2026-12-13) · Licencia MIT
+**Autor: Lucas Mateo Tabares Franco** · v0.6.0 props Text3D: edificios en geometría paramétrica propia sobre el render cartográfico continuo · 100 % autónomo local (2026-12-14) · Licencia MIT
 
 📄 **Descripción completa v0.3.0 (PDF, 21 páginas, con capturas):**
 [`Simulacion-de-Cultivos-descripcion-completa-v0.3.0.pdf`](Simulacion-de-Cultivos-descripcion-completa-v0.3.0.pdf)
 — documento para pedir opinión a otra IA sin contexto previo: concepto, mecánicas,
 20 herramientas, 46 parámetros con fuente/etiqueta, arquitectura Xbox, límites,
-roadmap y preguntas de crítica. La v0.3.1 añadió el Paso 1, la v0.3.2 el Paso 2, la v0.3.3 el Paso 3, la v0.4.0 el salto de escala la v0.4.1 el Paso 5, la v0.4.2 Xbox/TV/MSIX, la v0.4.3 el Paso 7 de calidad y la v0.5.0 el mapa continuo y la v0.5.1 el render cartográfico descritos abajo.
+roadmap y preguntas de crítica. La v0.3.1 añadió el Paso 1, la v0.3.2 el Paso 2, la v0.3.3 el Paso 3, la v0.4.0 el salto de escala la v0.4.1 el Paso 5, la v0.4.2 Xbox/TV/MSIX, la v0.4.3 el Paso 7 de calidad la v0.5.0 el mapa continuo, la v0.5.1 el render cartográfico y la v0.6.0 los props Text3D descritos abajo.
 
 ## Cómo jugar ya (sin instalar nada)
 
@@ -62,10 +62,33 @@ Center, nunca se inventan) y checklist completo en
 
 
 **Paso A (endurecimiento v0.5.0):** service worker purga cachés anteriores
-en `activate`, MSIX alineado a `0.5.1.0` sin tocar Identity/Publisher/URL,
+en `activate`, MSIX alineado a `0.6.0.0` sin tocar Identity/Publisher/URL,
 fallo de `localStorage` con aviso visible `save-warning` sin mutar la partida,
 y pruebas de purga, error de guardado, coherencia de versión y mando sin
 acciones huérfanas. Checklist en `docs/XBOX-DEV-MODE-MSIX.md`.
+
+## v0.6.0 — Props Text3D: edificios de verdad, no emoji
+
+![Props Text3D v0.6.0](captura-paso10.png)
+
+Casa, bodega, beneficiadero, vivero, tanque de agua y cerca ya no son un
+emoji sobre un prisma: son **geometría paramétrica real** generada con
+[Text3D Engine](https://github.com/iglm/text3d-engine), el motor 3D por
+texto propio del autor (licencia MIT). Cada pieza nace de una línea DSL
+—`casa(ancho=6, fondo=5) | rotar(grados=180)`,
+`beneficiadero(ancho=6.4, fondo=4.6)`, `tanque(radio=1.0, alto=2.0)`,
+`cerca(largo=9, postes=5)`, `vivero(ancho=5.2, fondo=3.6, filas=2)`— con
+partes semánticas (techo, tolva, tapa, largueros, polisombra). La malla
+(1.228 triángulos) quedó **horneada en `props-text3d.js`**: el juego la
+proyecta isométrico en canvas con caras traseras fuera, sombreado por
+normal y orden del pintor, sin depender del motor, sin red y sin ninguna
+dependencia GPL. Regenerar los props es un comando con una copia local
+del motor: `python3 tools/generar-props-text3d.py --motor <ruta>`.
+
+Dos construcciones nuevas con efecto (etiqueta: balance de juego):
+**tanque de agua** ($1.600) da +10 de humedad a las parcelas vecinas y
+amortigua el castigo del mes seco; **cerca** ($500) baja la presión de
+broca y picudo en las parcelas vecinas. Total: 23 herramientas.
 
 ## v0.5.1 — Render cartográfico continuo
 
@@ -295,7 +318,7 @@ real en Dev Mode es el paso 1–3 de arriba.
 ## Verificación
 
 ```bash
-node --check game.js   # sintaxis
+node --check game.js && node --check props-text3d.js   # sintaxis
 node test_juego.js     # flujo construir → 24 meses → cosechar → crédito → fin de partida
 ```
 
@@ -339,6 +362,8 @@ Esta VM no tiene navegador gráfico; la captura es render PIL del estado real de
 index.html            interfaz (TV safe area, foco visible)
 datos-libros.json     parámetros de libros con fuente y etiqueta
 datos.js              mismos datos para navegador/PWA
+props-text3d.js       geometría Text3D horneada (6 props, 1.228 triángulos, MIT)
+tools/generar-props-text3d.py  regenera los props desde Text3D Engine local
 ROADMAP.md            desarrollo paso a paso por versiones jugables
 .github/workflows/    CI: sintaxis + datos + pruebas del juego
 game.js               simulación pura (testeable en Node) + canvas + mando/teclado/táctil
@@ -354,6 +379,7 @@ captura-paso3.png     captura v0.3.3: diagnóstico sanitario, umbrales y capa sa
 captura-paso4.png     captura v0.4.0: tierra en venta, ENSO, relieve 3D y lluvia
 captura-paso5.png     captura v0.4.1: distancia de siembra, capital/crédito y turbo
 captura-paso9.png     captura v0.5.1: render cartográfico continuo hillshade/curvas/leyenda
+captura-paso10.png    render v0.6.0: props Text3D en la escena (PIL, no Xbox)
 Simulacion-de-Cultivos-descripcion-completa-v0.3.0.pdf  descripción completa v0.3.0 (21 págs.)
 ```
 
@@ -361,7 +387,7 @@ Sin datos personales, sin claves, sin red: todo corre local en el equipo del jug
 
 ## Estado y privacidad
 
-- **Estado:** v0.4.1 jugable en navegador/PWA; siguiente paso según
+- **Estado:** v0.6.0 jugable en navegador/PWA; siguiente paso según
   [`ROADMAP.md`](ROADMAP.md). Aún no ejecutado dentro de la Xbox ni publicado
   en Partner Center.
 - **Privacidad:** sin cuentas, sin claves, sin datos personales y sin red

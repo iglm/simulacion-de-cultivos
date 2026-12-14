@@ -651,7 +651,7 @@ assert.strictEqual(back7.game.clima.fase,"nino"); assert.strictEqual(back7.game.
 assert.strictEqual(back7.ui.layer,"sanidad");
 // layout TV compacto + tarjetas fusionadas + statusbar en index; clima-tierra se actualiza en render
 const html7=fs6.readFileSync(__dirname+"/index.html","utf8");
-for(const marca of ["statusbar","max-height:68vh","Misiones y objetivos","details","5vh 5vw","pad-focus","v0.5.1"])
+for(const marca of ["statusbar","max-height:68vh","Misiones y objetivos","details","5vh 5vw","pad-focus","v0.6.0"])
   assert.ok(html7.includes(marca),"index TV sin "+marca);
 assert.strictEqual((html7.match(/id="clima-tierra"/g)||[]).length,1);
 assert.strictEqual((html7.match(/id="credito-info"/g)||[]).length,1);
@@ -708,7 +708,7 @@ assert.ok(goff.month>0&&G.hudSummary(goff).areaPropiaHa>1,"simulación local com
 const fuente8=fs6.readFileSync(__dirname+"/game.js","utf8"), html8=fs6.readFileSync(__dirname+"/index.html","utf8");
 for(const marca of ["smoothPath","mapLabel","curvas de nivel","projectTile","animateCamera","pointermove","wheel","btn-local","localAutonomyPlan","100 % autónomo","roundRect"])
   assert.ok(fuente8.includes(marca)||html8.includes(marca),"mapa continuo sin "+marca);
-for(const marca of ["v0.5.1","max-height:68vh","btn-tilt","btn-local","arrastra para explorar","statusbar","5vh 5vw","pad-focus","sin conexión ni servidor externo"])
+for(const marca of ["v0.6.0","max-height:68vh","btn-tilt","btn-local","arrastra para explorar","statusbar","5vh 5vw","pad-focus","sin conexión ni servidor externo"])
   assert.ok(html8.includes(marca),"index v0.5 sin "+marca);
 assert.ok(!/hostinger|simulacion\.lucasmateo|SERVER_ENDPOINTS|syncServer|fetch\s*\(/i.test(fuente8+html8),"no debe depender de servidor externo");
 assert.ok(!fs6.existsSync(__dirname+"/server"),"no debe existir carpeta de servidor");
@@ -725,7 +725,7 @@ console.log("OK v0.5.0 mapa continuo | zonas",JSON.stringify(mf8.zonas),"| tierr
   assert.ok(swFuente.includes('addEventListener("activate"')&&swFuente.includes("caches.keys()")&&swFuente.includes("caches.delete"),"sw activate debe purgar cachés viejas");
   const handlersA={}; const borradasA=[]; let claimedA=false;
   const sandboxA={console,
-    caches:{keys:async()=>["simulacion-de-cultivos-v0.4.3","simulacion-de-cultivos-v0.5.1","otra-cache-vieja"],
+    caches:{keys:async()=>["simulacion-de-cultivos-v0.4.3","simulacion-de-cultivos-v0.5.1","simulacion-de-cultivos-v0.6.0","otra-cache-vieja"],
       delete:async k=>{borradasA.push(k);return true;},
       open:async()=>({addAll:async()=>{}}),match:async()=>null},
     clients:{claim:async()=>{claimedA=true;}},
@@ -735,7 +735,7 @@ console.log("OK v0.5.0 mapa continuo | zonas",JSON.stringify(mf8.zonas),"| tierr
   assert.strictEqual(typeof handlersA.activate,"function","sw sin handler activate");
   let promesaA=null; handlersA.activate({waitUntil:p=>{promesaA=p;}});
   await promesaA;
-  assert.deepStrictEqual(borradasA.sort(),["otra-cache-vieja","simulacion-de-cultivos-v0.4.3"],"activate debe borrar solo cachés anteriores");
+  assert.deepStrictEqual(borradasA.sort(),["otra-cache-vieja","simulacion-de-cultivos-v0.4.3","simulacion-de-cultivos-v0.5.1"],"activate debe borrar solo cachés anteriores");
   assert.strictEqual(claimedA,true,"activate debe reclamar clientes tras purgar");
   // Guardado: fallo de localStorage visible, estado y migración intactos
   let gA=G.newGame(1234); gA.money=77777; G.setSpeed(gA,"rapido");
@@ -758,12 +758,12 @@ console.log("OK v0.5.0 mapa continuo | zonas",JSON.stringify(mf8.zonas),"| tierr
   // Coherencia de versión v0.5.0 / manifest / MSIX / SW / index
   const pcA=JSON.parse(fs6.readFileSync(__dirname+"/msix/partner-center.json","utf8"));
   const manA=JSON.parse(fs6.readFileSync(__dirname+"/manifest.webmanifest","utf8"));
-  assert.strictEqual(G.APP_VERSION,"0.5.1");
-  assert.strictEqual(pcA.version,G.APP_VERSION+".0","MSIX debe ser 0.5.1.0");
+  assert.strictEqual(G.APP_VERSION,"0.6.0");
+  assert.strictEqual(pcA.version,G.APP_VERSION+".0","MSIX debe ser 0.6.0.0");
   assert.ok(pcA.packageIdentityName.startsWith("REPLACE_WITH_")&&pcA.publisher.startsWith("REPLACE_WITH_")&&pcA.pwaUrl.startsWith("REPLACE_WITH_"),"identidad/publisher/URL no se tocan en Paso A");
-  assert.ok(swFuente.includes("simulacion-de-cultivos-v"+G.APP_VERSION),"cache SW debe llevar v0.5.1");
-  assert.ok(htmlA.includes("v"+G.APP_VERSION),"index debe mostrar v0.5.1");
-  assert.ok(JSON.stringify(manA).includes("v"+G.APP_VERSION),"manifest debe referenciar v0.5.1");
+  assert.ok(swFuente.includes("simulacion-de-cultivos-v"+G.APP_VERSION),"cache SW debe llevar v0.6.0");
+  assert.ok(htmlA.includes("v"+G.APP_VERSION),"index debe mostrar v0.6.0");
+  assert.ok(JSON.stringify(manA).includes("v"+G.APP_VERSION),"manifest debe referenciar v0.6.0");
   // Mando: cobertura completa sin acciones huérfanas y handler en capa navegador
   const coberturaA=G.padMapCoverage();
   assert.deepStrictEqual(coberturaA.huerfanas,[],"acciones de mando huérfanas");
@@ -776,9 +776,9 @@ console.log("OK v0.5.0 mapa continuo | zonas",JSON.stringify(mf8.zonas),"| tierr
     assert.ok(fuenteA.includes("b["+i+"]"),"botón mando "+i+" sin handler");
   // Checklist Xbox Dev Mode completo
   const checklistA=fs6.readFileSync(__dirname+"/docs/XBOX-DEV-MODE-MSIX.md","utf8");
-  for(const marca of ["PWABuilder","Package for Stores","Product identity","0.5.1.0","11443","12 meses","Cerrar y reabrir","offline","TV safe area","sin publicar","save-warning","cachés"])
+  for(const marca of ["PWABuilder","Package for Stores","Product identity","0.6.0.0","11443","12 meses","Cerrar y reabrir","offline","TV safe area","sin publicar","save-warning","cachés"])
     assert.ok(checklistA.includes(marca),"checklist Paso A sin "+marca);
-  console.log("OK Paso A v0.5.0 endurecimiento | SW purga cachés viejas, guardado visible sin mutar estado, versión 0.5.1/0.5.1.0 coherente, mando 18 botones/17 acciones sin huérfanas, checklist Dev Mode");
+  console.log("OK Paso A v0.5.0 endurecimiento | SW purga cachés viejas, guardado visible sin mutar estado, versión 0.6.0/0.6.0.0 coherente, mando 18 botones/17 acciones sin huérfanas, checklist Dev Mode");
 })().catch(e=>{console.error(e);process.exit(1);});
 
 
@@ -842,7 +842,7 @@ console.log("OK v0.5.0 mapa continuo | zonas",JSON.stringify(mf8.zonas),"| tierr
   const platJoven=Object.assign({},joven,{type:"platano",age:4}),platAdulto=Object.assign({},platJoven,{age:14});
   assert.ok(G.coverageVisual(platAdulto,1).alturaPlatano>G.coverageVisual(platJoven,1).alturaPlatano);
   // HUD flotante mínimo + inspector + leyenda sobre el mapa
-  for(const marca of ["map-shell","map-overlay","map-inspector","layer-legend","legend-gradient","v0.5.1"])
+  for(const marca of ["map-shell","map-overlay","map-inspector","layer-legend","legend-gradient","v0.6.0"])
     assert.ok(htmlC.includes(marca),"HUD flotante sin "+marca);
   for(const marca of ["drawSurface","hillshadeAt","contourSegments","smoothPolyline","thematicColor","updateLegend","map-inspector","layer-legend","coverageVisual","projectPoint"])
     assert.ok(fuenteC.includes(marca),"render cartográfico sin "+marca);
@@ -855,4 +855,74 @@ console.log("OK v0.5.0 mapa continuo | zonas",JSON.stringify(mf8.zonas),"| tierr
   assert.strictEqual(G.DATOS.parametros.length,64);
   console.log("OK v0.5.1 render cartográfico | superficie bilineal continua, hillshade",Math.min(...shades).toFixed(2)+"-"+Math.max(...shades).toFixed(2),
     "| curvas",totalSegs,"segmentos | 6 capas con leyenda/gradiente, sin $ por casilla | HUD flotante inspector+leyenda | simulación intacta");
+}
+
+// ---- v0.6.0 props Text3D: geometría propia MIT, tanque y cerca ----
+{
+  const fsP=require("fs");
+  // Geometría horneada: 6 props con DSL paramétrico y partes semánticas
+  assert.deepStrictEqual(Object.keys(G.PROPS).sort(),
+    ["beneficiadero","bodega","casa","cerca","tanque","vivero"]);
+  let trisTotal=0;
+  for(const [nombre,prop] of Object.entries(G.PROPS)){
+    assert.ok(prop.dsl.includes("("),"prop sin DSL: "+nombre);
+    assert.ok(prop.tris.length>=100,"prop pobre: "+nombre);
+    assert.ok(prop.partes.length>=2&&prop.colores.length>=1,"prop sin partes/colores: "+nombre);
+    assert.ok(prop.tris.every(t=>t.length===11&&t.slice(0,9).every(Number.isFinite)),"triángulo inválido: "+nombre);
+    trisTotal+=prop.tris.length;
+  }
+  assert.ok(trisTotal>1000,"geometría total insuficiente: "+trisTotal);
+  assert.ok(G.PROPS.casa.partes.includes("techo")&&G.PROPS.beneficiadero.partes.includes("tolva")
+    &&G.PROPS.tanque.partes.includes("tapa")&&G.PROPS.cerca.partes.includes("largueros")
+    &&G.PROPS.vivero.partes.includes("polisombra"),"partes semánticas Text3D");
+  // Proyección isométrica pura: polígonos visibles, ordenados, acotados a la casilla
+  for(const tipo of ["casa","bodega","beneficio","vivero","tanque","cerca"]){
+    const polys=G.propPolygons(tipo,0.52);
+    assert.ok(polys.length>=40,"pocos polígonos visibles: "+tipo+" "+polys.length);
+    assert.ok(polys.every(p=>p.pts.length===3&&p.pts.flat().every(Number.isFinite)&&/^rgb\(/.test(p.color)&&p.parte),"polígono inválido: "+tipo);
+    for(let i=1;i<polys.length;i++)assert.ok(polys[i].depth>=polys[i-1].depth,"pintor desordenado: "+tipo);
+    const xs=polys.flatMap(p=>p.pts.map(q=>q[0])),ys=polys.flatMap(p=>p.pts.map(q=>q[1]));
+    assert.ok(Math.max(...xs)-Math.min(...xs)<=2.0,"prop se sale de la casilla: "+tipo);
+    assert.ok(Math.max(...ys)-Math.min(...ys)<=1.8,"prop demasiado alto: "+tipo);
+  }
+  assert.deepStrictEqual(G.propPolygons("cafe",0.52),[],"parcela sin prop");
+  assert.strictEqual(G.propForType("beneficio"),"beneficiadero");
+  // Tanque y cerca: herramientas construibles, demoler y educación de balance
+  assert.strictEqual(Object.keys(G.TOOLS).length,23);
+  let gp=G.newGame(606); gp.money=100000;
+  const dineroAntes=gp.money;
+  assert.ok(G.build(gp,5,3,"tanque").ok); assert.ok(G.build(gp,9,3,"cerca").ok);
+  assert.strictEqual(gp.money,dineroAntes-G.TOOLS.tanque.cost-G.TOOLS.cerca.cost);
+  assert.ok(G.educationFor("tanque",G.tileAt(gp,5,3),gp).includes("balance de juego"));
+  assert.ok(G.educationFor("cerca",G.tileAt(gp,9,3),gp).includes("balance de juego"));
+  assert.ok(G.build(gp,9,3,"demoler").ok); assert.strictEqual(G.tileAt(gp,9,3).type,"vacio");
+  // Efecto tanque: parcela vecina conserva +10 de humedad, mismo clima (dinero igualado)
+  const conTanque=G.newGame(707),sinTanque=G.newGame(707);
+  conTanque.money=sinTanque.money=100000;
+  assert.ok(G.build(conTanque,6,3,"tanque").ok); // vecina del café (6,4)
+  conTanque.money=sinTanque.money; // igualar semilla de clima del mes
+  G.advanceMonth(conTanque); G.advanceMonth(sinTanque);
+  assert.strictEqual(G.tileAt(conTanque,6,4).moisture-G.tileAt(sinTanque,6,4).moisture,10,
+    "tanque debe dar +10 humedad vecina");
+  // Efecto cerca: menos presión de picudo en plátano vecino, mismo clima
+  const conCerca=G.newGame(808),sinCerca=G.newGame(808);
+  conCerca.money=sinCerca.money=100000;
+  assert.ok(G.build(conCerca,8,3,"cerca").ok); // vecina del plátano (8,4)
+  conCerca.money=sinCerca.money;
+  G.tileAt(conCerca,8,4).picudo=G.tileAt(sinCerca,8,4).picudo=10;
+  G.advanceMonth(conCerca); G.advanceMonth(sinCerca);
+  assert.ok(G.tileAt(conCerca,8,4).picudo<G.tileAt(sinCerca,8,4).picudo,
+    "cerca debe bajar presión de picudo: "+G.tileAt(conCerca,8,4).picudo+" vs "+G.tileAt(sinCerca,8,4).picudo);
+  // Offline y sin GPL: props locales en SW/index, cero red en la geometría
+  const htmlP=fsP.readFileSync(__dirname+"/index.html","utf8");
+  const swP=fsP.readFileSync(__dirname+"/sw.js","utf8");
+  const propsFuente=fsP.readFileSync(__dirname+"/props-text3d.js","utf8");
+  const juegoFuente=fsP.readFileSync(__dirname+"/game.js","utf8");
+  assert.ok(htmlP.indexOf("props-text3d.js")<htmlP.indexOf("game.js"),"props debe cargar antes que game.js");
+  assert.ok(swP.includes('"props-text3d.js"'),"SW debe cachear props para offline");
+  assert.ok(!/https?:\/\/|fetch\s*\(/i.test(propsFuente),"props sin red");
+  assert.ok(juegoFuente.includes("drawProp")&&juegoFuente.includes("propPolygons(c.type,cam.tilt)"),"canvas debe dibujar props");
+  assert.ok(!juegoFuente.includes('fillText(TOOLS[c.type].icon'),"edificios ya no son emoji");
+  assert.ok(fsP.existsSync(__dirname+"/tools/generar-props-text3d.py"),"generador reproducible en el repo");
+  console.log("OK v0.6.0 props Text3D | 6 props,",trisTotal,"triángulos horneados MIT | tanque +10 humedad vecina, cerca baja picudo | 23 herramientas | offline sin red ni GPL");
 }

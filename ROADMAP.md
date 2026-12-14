@@ -125,7 +125,22 @@ extrapolado / balance de juego) en `datos-libros.json`.
   agua y camino; 64 parámetros etiquetados.
 - Autonomía total local: sin conexión, endpoints ni servidor externo.
 
-## v0.6.0 — Economía y mercado
+## v0.6.0 — Props Text3D (hecha, 2026-12-14)
+
+- Casa, bodega, beneficiadero, vivero, tanque y cerca como geometría
+  paramétrica de Text3D Engine (motor propio MIT), horneada en
+  `props-text3d.js` (1.228 triángulos, partes semánticas) y proyectada
+  isométrico en canvas: caras traseras fuera, sombreado por normal,
+  orden del pintor. Sin dependencia en tiempo de ejecución, sin red,
+  sin GPL. Generador reproducible en `tools/generar-props-text3d.py`.
+- Herramientas nuevas: tanque de agua (+10 humedad vecina y menos
+  castigo en mes seco) y cerca (menos presión broca/picudo vecina),
+  etiqueta balance de juego. Total 23 herramientas.
+- Aceptación: `node test_juego.js` 24 bloques OK (geometría/DSL/partes,
+  proyección acotada y ordenada, construir/demoler, efectos tanque/cerca
+  con clima igualado, offline sin red), captura Paso 10, CI verde.
+
+## v0.7.0 — Economía y mercado
 
 - Precio de carga con serie histórica y eventos de mercado (helada en Brasil,
   dólar, prima de calidad); venta en pergamino o cereza con factor real.
@@ -136,7 +151,7 @@ extrapolado / balance de juego) en `datos-libros.json`.
   asocio, plátano primero) que terminan en victoria o derrota explicable;
   ningún precio/costo sin fuente o etiqueta de balance; CI verde.
 
-## v0.6.0 — Clima y plagas vivas
+## v0.7.0 — Clima y plagas vivas
 
 - Clima por meses con sequía/lluvia extrema y pronóstico de 3 meses.
 - Broca, roya, sigatoka, moko y picudo con dinámica poblacional, umbrales de
@@ -176,7 +191,7 @@ extrapolado / balance de juego) en `datos-libros.json`.
 - **Aceptación verificada:** `node test_juego.js` en verde con bloque Paso 7;
   captura Paso 7; CI verde. Prueba en consola sigue pendiente de Lucas.
 
-## v0.7.0 — Xbox / MSIX de verdad
+## v0.8.0 — Xbox / MSIX de verdad
 
 - PWA empaquetada a MSIX con identidad exacta de Partner Center; iconos,
   capturas y ficha en español; foco de mando auditado pantalla por pantalla.
@@ -206,7 +221,7 @@ extrapolado / balance de juego) en `datos-libros.json`.
 ## Paso A — Endurecimiento plataforma/guardado/Xbox (hecho, 2026-12-13)
 
 - [x] SW `activate` purga cachés de versiones anteriores.
-- [x] MSIX `0.5.1.0`, Identity/Publisher/URL intactos como placeholders.
+- [x] MSIX `0.6.0.0`, Identity/Publisher/URL intactos como placeholders.
 - [x] Fallo de `localStorage` visible (`save-warning`), estado/migración intactos.
 - [x] Pruebas purga, error guardado, coherencia versión y mando sin huérfanas.
 - [ ] Prueba real en Xbox Dev Mode por Lucas (12 meses mando, cerrar/reabrir,
