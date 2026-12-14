@@ -32,6 +32,17 @@ const TOOLS = {
   demoler:{name:"Demoler",cost:0,icon:"🧹",color:"#888",desc:"Quita lo construido (sin reembolso)."}
 };
 const PARCEL = ["cafe","platano","cafeplatano"];
+/* v0.6.1 menú por categorías: 23 herramientas agrupadas para no desparramarlas.
+   Orden pensado para un jugador nuevo: primero sembrar, luego construir. */
+const TOOL_CATEGORIES=[
+  {id:"sembrar",icon:"🌱",name:"Sembrar",hint:"Cultivos y sombra para parcelas vacías.",tools:["cafe","platano","cafeplatano","sombra","riego"]},
+  {id:"construir",icon:"🏠",name:"Construir",hint:"Edificios e infraestructura de la finca.",tools:["camino","casa","bodega","beneficio","vivero","tanque","cerca"]},
+  {id:"manejo",icon:"🧪",name:"Manejo de parcela",hint:"Labores que se aplican sobre un lote ya sembrado.",tools:["humicos","fertilizar","encalado","zoqueo","poda","deshoje"]},
+  {id:"sanidad",icon:"🪲",name:"Sanidad",hint:"Control de broca, roya y trampas, sin soluciones mágicas.",tools:["broca","roya","trampa"]},
+  {id:"tierra",icon:"🧭",name:"Tierra",hint:"Comprar casillas nuevas o demoler lo construido.",tools:["comprar","demoler"]}
+];
+function categoryOfTool(tool){const c=TOOL_CATEGORIES.find(c=>c.tools.includes(tool));return c?c.id:null;}
+
 const ACTIONS = ["humicos","fertilizar","broca","roya","zoqueo","poda","deshoje","trampa","encalado"];
 const LAYERS = ["normal","suelo","sanidad","humedad","aptitud","tierra"];
 /* Distancias de siembra (Paso 5): esquemas coherentes con densidades de los libros.
@@ -861,7 +872,7 @@ function objectives(g){
 }
 
 /* ---------- v0.4.2 Xbox/TV: mando, guardado y migración (lógica pura) ---------- */
-const APP_VERSION="0.6.0";
+const APP_VERSION="0.6.1";
 const SAVE_VERSION=2, SAVE_KEY="simulacion-de-cultivos", SAVE_KEY_VIEJA="vereda-viva";
 const PAD_MAP={0:"construir",1:"demoler-cerrar",2:"avanzar-mes",3:"capa",4:"herramienta-anterior",5:"herramienta-siguiente",
   6:"zoom-menos",7:"zoom-mas",8:"pausa",9:"velocidad",10:"comprar-hectarea",11:"distancia",
@@ -903,7 +914,7 @@ function deserializeSave(raw){
   return{game:newGame(),ui:defaultUI(),migrated:false,error:"sin-partida"};
 }
 if(typeof module!=="undefined"&&module.exports){
-  module.exports={W,H,TOOLS,DATOS,P,LAYERS,newGame,normalizeGame,build,advanceMonth,loan,payDebt,objectives,avgSoil,count,capacity,laborNeeded,tileAt,aptitudeFor,layerValue,cycleLayer,SPEED_MODES,MONTH_MS,setSpeed,cycleSpeed,tickTime,guidedMissions,claimMissions,educationFor,inspectTile,ensureProgress,balanceEstrategias,flujoTexto,diagnosticoSanitario,alertasSanitarias,buyLand,buyHectare,landPrice,ownedAreaHa,treeCapacity,altitudeFactor,stageForAge,climateStep,nurseryConsume,SPACING,SPACING_IDS,SPEED_FACTOR,SPEED_LABEL,CAPITAL_INICIAL,CUPO_CREDITO,META_CAJA,spacingFor,setSpacing,cycleSpacing,tileSpacing,plantsOnTile,creditInfo,APP_VERSION,SAVE_VERSION,SAVE_KEY,SAVE_KEY_VIEJA,PAD_MAP,PAD_ACTIONS,padAction,padMapCoverage,saveToStorage,moveCursor,cycleTool,defaultUI,normalizeUI,serializeGame,deserializeSave,fmtHa,plantasSembradas,hudSummary,tileInfoText,rightStickAction,terrainZone,landValue,mapFeatures,defaultCamera,normalizeCamera,panCamera,zoomCamera,tiltCamera,stepCamera,projectTile,checksumTexto,checksumSave,backupPayload,localAutonomyPlan,LAYER_LEGENDS,layerLegend,thematicColor,elevationAt,elevationGradient,hillshadeAt,contourSegments,projectPoint,smoothPolyline,coverageVisual,tileRenderPlan,PROPS,PROP_FOR_TYPE,propForType,propPolygons,nearType};
+  module.exports={W,H,TOOLS,DATOS,P,LAYERS,newGame,normalizeGame,build,advanceMonth,loan,payDebt,objectives,avgSoil,count,capacity,laborNeeded,tileAt,aptitudeFor,layerValue,cycleLayer,SPEED_MODES,MONTH_MS,setSpeed,cycleSpeed,tickTime,guidedMissions,claimMissions,educationFor,inspectTile,ensureProgress,balanceEstrategias,flujoTexto,diagnosticoSanitario,alertasSanitarias,buyLand,buyHectare,landPrice,ownedAreaHa,treeCapacity,altitudeFactor,stageForAge,climateStep,nurseryConsume,SPACING,SPACING_IDS,SPEED_FACTOR,SPEED_LABEL,CAPITAL_INICIAL,CUPO_CREDITO,META_CAJA,spacingFor,setSpacing,cycleSpacing,tileSpacing,plantsOnTile,creditInfo,APP_VERSION,SAVE_VERSION,SAVE_KEY,SAVE_KEY_VIEJA,PAD_MAP,PAD_ACTIONS,padAction,padMapCoverage,saveToStorage,moveCursor,cycleTool,defaultUI,normalizeUI,serializeGame,deserializeSave,fmtHa,plantasSembradas,hudSummary,tileInfoText,rightStickAction,terrainZone,landValue,mapFeatures,defaultCamera,normalizeCamera,panCamera,zoomCamera,tiltCamera,stepCamera,projectTile,checksumTexto,checksumSave,backupPayload,localAutonomyPlan,LAYER_LEGENDS,layerLegend,thematicColor,elevationAt,elevationGradient,hillshadeAt,contourSegments,projectPoint,smoothPolyline,coverageVisual,tileRenderPlan,PROPS,PROP_FOR_TYPE,propForType,propPolygons,nearType,TOOL_CATEGORIES,categoryOfTool};
 }
 /* ---------- capa navegador / Xbox ---------- */
 if(typeof document!=="undefined"){
@@ -1117,6 +1128,7 @@ if(typeof document!=="undefined"){
     const estEl=$("estrategia"); if(estEl&&!estEl.dataset.done){estEl.dataset.done="1";
       estEl.innerHTML="<strong>⚖️ Café solo vs plátano vs asocio</strong><br>"+balanceEstrategias().map(e=>"<b>"+e.nombre+"</b>: "+e.cuando+". "+e.potencial+". <i>"+e.riesgo+"</i>").join("<br>");}
       if(msg)$("msg").textContent=msg;
+    if(window.__abrirCategoriaDeHerramienta)window.__abrirCategoriaDeHerramienta();
     document.querySelectorAll("[data-tool]").forEach(b=>{
       b.classList.toggle("sel",b.dataset.tool===tool);b.classList.toggle("pad-focus",b.dataset.tool===tool);
       b.setAttribute("aria-pressed",b.dataset.tool===tool?"true":"false");
@@ -1133,12 +1145,37 @@ if(typeof document!=="undefined"){
   function nextMonth(){return act(()=>advanceMonth(g));}
   // paleta
   const pal=$("palette");
-  Object.entries(TOOLS).forEach(([k,t],i)=>{
-    const b=document.createElement("button");b.dataset.tool=k;b.className="tool";
-    b.innerHTML=t.icon+" "+t.name+"<small>$"+t.cost+"</small>";b.title=t.desc;
-    b.onclick=()=>{tool=k;render(t.name+": "+t.desc);};
-    pal.appendChild(b);
-  });
+  let categoriaAbierta=categoryOfTool(tool)||"sembrar";
+  function pintarPaleta(){
+    pal.innerHTML="";
+    const barra=document.createElement("div");barra.className="categorias";barra.setAttribute("role","tablist");barra.setAttribute("aria-label","Categorías de herramientas");
+    TOOL_CATEGORIES.forEach(cat=>{
+      const b=document.createElement("button");b.type="button";b.className="categoria"+(cat.id===categoriaAbierta?" sel":"");
+      b.dataset.categoria=cat.id;b.setAttribute("aria-expanded",cat.id===categoriaAbierta?"true":"false");
+      b.innerHTML=cat.icon+" "+cat.name+" "+(cat.id===categoriaAbierta?"▾":"▸");
+      b.onclick=()=>{categoriaAbierta=(categoriaAbierta===cat.id?null:cat.id);pintarPaleta();
+        render(cat.icon+" "+cat.name+": "+cat.hint);};
+      barra.appendChild(b);
+    });
+    pal.appendChild(barra);
+    const cat=TOOL_CATEGORIES.find(c=>c.id===categoriaAbierta);
+    if(cat){
+      const ayuda=document.createElement("div");ayuda.className="categoria-ayuda";
+      ayuda.textContent=cat.icon+" "+cat.name+" — "+cat.hint+" Toca una herramienta y luego una parcela del mapa.";
+      pal.appendChild(ayuda);
+      const fila=document.createElement("div");fila.className="herramientas-categoria";
+      cat.tools.forEach(k=>{const t=TOOLS[k];
+        const b=document.createElement("button");b.type="button";b.dataset.tool=k;b.className="tool"+(k===tool?" sel pad-focus":"");
+        b.setAttribute("aria-pressed",k===tool?"true":"false");
+        b.innerHTML=t.icon+" "+t.name+"<small>$"+t.cost+" · "+t.desc+"</small>";b.title=t.desc;
+        b.onclick=()=>{tool=k;pintarPaleta();render(t.name+" ($"+t.cost+"): "+t.desc);};
+        fila.appendChild(b);
+      });
+      pal.appendChild(fila);
+    }
+  }
+  pintarPaleta();
+  window.__abrirCategoriaDeHerramienta=function(){const c=categoryOfTool(tool);if(c&&c!==categoriaAbierta){categoriaAbierta=c;pintarPaleta();}};
   document.querySelectorAll("[data-spacing]").forEach(b=>b.onclick=()=>{
     if(!PARCEL.includes(tool)){render("Distancia: elige primero Café, Plátano o Café+Plátano.");return;}
     const r=setSpacing(g,tool,b.dataset.spacing);render(r.msg);
@@ -1151,7 +1188,7 @@ if(typeof document!=="undefined"){
   const btnTilt=$("btn-tilt"); if(btnTilt)btnTilt.onclick=()=>applyCamera(tiltCamera(cam,cam.targetTilt>0.62?-0.22:0.14));
   const btnLocal=$("btn-local"); if(btnLocal)btnLocal.onclick=()=>{const p=localAutonomyPlan(g,uiState());render("📴 100 % autónomo local: sin conexión ni servidor externo. Respaldo local "+p.payload.checksum+".");};
   const panelDatos=$("datos-libros");
-  if(panelDatos)panelDatos.innerHTML="<strong>📚 Datos de tus libros (v0.6.0)</strong><br>"+DATOS.parametros.map(p=>
+  if(panelDatos)panelDatos.innerHTML="<strong>📚 Datos de tus libros (v0.6.1)</strong><br>"+DATOS.parametros.map(p=>
     "• <b>"+p.id+"</b>: "+p.valor+" "+p.unidad+" <i>["+p.etiqueta+"]</i><br><small>"+p.fuente+" — "+p.uso_en_juego+"</small>").join("<br>");
   const btnDatos=$("btn-datos"); if(btnDatos)btnDatos.onclick=()=>togglePanelDatos();
   $("btn-loan").onclick=()=>act(()=>loan(g));
@@ -1242,7 +1279,8 @@ if(typeof document!=="undefined"){
     advanceMonth:nextMonth,buyHectare:()=>act(()=>buyHectare(g)),buyLand:(x,y)=>act(()=>buyLand(g,x,y)),loan:()=>act(()=>loan(g)),render,tools:TOOLS,setSpeed:applySpeed,setSpacing:(crop,id)=>act(()=>setSpacing(g,crop,id)),cycleSpacing:(crop)=>act(()=>cycleSpacing(g,crop)),spacing:SPACING,creditInfo:()=>creditInfo(g),guidedMissions:()=>guidedMissions(g),inspectTile:(x,y)=>inspectTile(g,x,y),padAction,save,uiState,serialize:()=>serializeGame(g,uiState()),togglePanelDatos,setLayer:(l)=>setLayer(l)};
   if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
   if(panelDatosAbierto){const d=$("panel-datos");if(d)d.hidden=false;}
-  render("🏠 v0.6.0 props Text3D (casa, beneficiadero, tanque, cerca, vivero) sobre el render cartográfico: arrastra para explorar, rueda/LT-RT zoom, [ ] inclinación. Mando Xbox listo: A construye, B demuele/cierra, X mes, Y capa, LB/RB herramienta, LT/RT zoom, L3 hectárea, R3 distancia, Menu velocidad, Guide/LB+RB datos. Guardado local v"+SAVE_VERSION+".");
+  render("🌱 v0.6.1 menú por categorías: Sembrar, Construir, Manejo, Sanidad y Tierra. Empieza sembrando café o café+plátano, luego avanza el mes (X/Espacio). Mando: A construye, B demuele, X mes, Y capa, LB/RB herramienta, LT/RT zoom. Guardado local v"+SAVE_VERSION+".");
+  if(false)render("🏠 v0.6.0 props Text3D (casa, beneficiadero, tanque, cerca, vivero) sobre el render cartográfico: arrastra para explorar, rueda/LT-RT zoom, [ ] inclinación. Mando Xbox listo: A construye, B demuele/cierra, X mes, Y capa, LB/RB herramienta, LT/RT zoom, L3 hectárea, R3 distancia, Menu velocidad, Guide/LB+RB datos. Guardado local v"+SAVE_VERSION+".");
   if(g.speed!=="pausa")applySpeed(g.speed);
   let lastFrame=performance.now();
   function animateCamera(now){const dt=now-lastFrame;lastFrame=now;const before=cam;cam=stepCamera(cam,dt);zoom=cam.zoom;

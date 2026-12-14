@@ -19,7 +19,7 @@
        font-size:clamp(14px,1.7vw,21px);margin-bottom:6px;line-height:1.35}
   #statusbar{background:#0d1f0c;border:2px solid #c9a227;border-radius:10px;padding:6px 12px;
        font-size:clamp(14px,1.6vw,20px);margin-bottom:6px}
-  .layout{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:10px;align-items:start} aside{max-height:82vh;overflow:auto;padding-right:2px} #palette{display:flex!important;overflow-x:auto;padding-bottom:4px} #palette button{min-width:118px}
+  .layout{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:10px;align-items:start} aside{max-height:82vh;overflow:auto;padding-right:2px} .categorias{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0}.categorias button{font-size:16px;padding:9px 12px}.categoria-ayuda{font-size:15px;opacity:.92;margin:2px 0 6px}.herramientas-categoria{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:6px}.herramientas-categoria button{min-width:0}
   @media(max-width:900px){.layout{grid-template-columns:1fr}}
   canvas{width:100%;height:auto;max-height:68vh;object-fit:contain;background:#7fae56;border:3px solid #57a773;border-radius:12px;touch-action:manipulation}
   #palette{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:6px;margin:6px 0}
@@ -53,7 +53,7 @@
 </head>
 <body>
 <h1>🌿 Simulación de Cultivos</h1>
-<div class="autor">Un Cities: Skylines de agronomía cafetera · Autor: <strong>Lucas Mateo Tabares Franco</strong> · v0.6.0 props Text3D: casa, beneficiadero, tanque, cerca y vivero en geometría paramétrica propia (MIT) sobre el render cartográfico continuo · 100 % autónomo, sin conexión ni servidor externo</div>
+<div class="autor">Un Cities: Skylines de agronomía cafetera · Autor: <strong>Lucas Mateo Tabares Franco</strong> · v0.6.1 menú de herramientas por categorías · Autoría y datos de los libros de Lucas · 100 % autónomo, sin conexión ni servidor externo</div>
 <div id="hud" aria-live="polite"></div>
 <div id="save-warning" role="alert" aria-live="assertive" hidden></div>
 <div id="statusbar" aria-live="polite">🧰 Herramienta · 🗺️ Capa · 📐 Distancia · ⏱️ Velocidad</div>
@@ -65,7 +65,8 @@
       <div id="map-inspector" class="map-overlay" aria-live="polite">🎯 Inspector contextual</div>
       <div id="layer-legend" class="map-overlay" aria-live="polite">🗺️ Leyenda de capa</div>
     </div>
-    <div id="palette" aria-label="Herramientas de construcción"></div>
+    <details class="panel" open><summary>👋 Empieza aquí (3 pasos)</summary>1) En <strong>🌱 Sembrar</strong> elige Café o Café+Plátano. 2) Toca una parcela propia vacía del mapa (o muévete con cruceta/flechas y pulsa A/Enter). 3) Avanza el mes con <strong>X</strong> o Espacio y sigue las misiones de la derecha. Las demás herramientas están agrupadas: Construir, Manejo, Sanidad y Tierra.</details>
+    <div id="palette" aria-label="Menú de herramientas por categorías"></div>
     <div class="panel"><div id="spacinginfo"><strong>📐 Distancia de siembra:</strong> elige Café, Plátano o Café+Plátano.</div>
       <div class="acciones" aria-label="Distancia de siembra">
         <button data-spacing="amplia">📐 Amplia</button>

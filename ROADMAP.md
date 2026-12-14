@@ -125,6 +125,12 @@ extrapolado / balance de juego) en `datos-libros.json`.
   agua y camino; 64 parámetros etiquetados.
 - Autonomía total local: sin conexión, endpoints ni servidor externo.
 
+## v0.6.1 — Menú por categorías y claridad (hecha, 2026-12-14)
+
+- [x] 23 herramientas agrupadas en Sembrar, Construir, Manejo de parcela, Sanidad y Tierra; solo se despliega una categoría.
+- [x] Descripción y costo visibles en cada botón (sin depender de tooltip), ayuda por categoría y «Empieza aquí» en 3 pasos.
+- [x] Al cambiar de herramienta con LB/RB o Q/E se abre sola su categoría.
+
 ## v0.6.0 — Props Text3D (hecha, 2026-12-14)
 
 - Casa, bodega, beneficiadero, vivero, tanque y cerca como geometría
@@ -221,7 +227,7 @@ extrapolado / balance de juego) en `datos-libros.json`.
 ## Paso A — Endurecimiento plataforma/guardado/Xbox (hecho, 2026-12-13)
 
 - [x] SW `activate` purga cachés de versiones anteriores.
-- [x] MSIX `0.6.0.0`, Identity/Publisher/URL intactos como placeholders.
+- [x] MSIX `0.6.1.0`, Identity/Publisher/URL intactos como placeholders.
 - [x] Fallo de `localStorage` visible (`save-warning`), estado/migración intactos.
 - [x] Pruebas purga, error guardado, coherencia versión y mando sin huérfanas.
 - [ ] Prueba real en Xbox Dev Mode por Lucas (12 meses mando, cerrar/reabrir,

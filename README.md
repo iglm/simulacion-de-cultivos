@@ -5,7 +5,7 @@ de una vereda y construyes caminos, casas, bodega, beneficio, vivero, tanque de 
 plátano y asocio café+plátano, sombra y riego; aplicas ácidos húmicos y fertilización;
 controlas broca y roya; y sobrevives al clima, al precio del café y al crédito.
 
-**Autor: Lucas Mateo Tabares Franco** · v0.6.0 props Text3D: edificios en geometría paramétrica propia sobre el render cartográfico continuo · 100 % autónomo local (2026-12-14) · Licencia MIT
+**Autor: Lucas Mateo Tabares Franco** · v0.6.1 menú de herramientas por categorías (Sembrar, Construir, Manejo, Sanidad, Tierra) con ayuda visible y «Empieza aquí» en 3 pasos, sobre los props Text3D v0.6.0 · 100 % autónomo local (2026-12-14) · Licencia MIT
 
 📄 **Descripción completa v0.3.0 (PDF, 21 páginas, con capturas):**
 [`Simulacion-de-Cultivos-descripcion-completa-v0.3.0.pdf`](Simulacion-de-Cultivos-descripcion-completa-v0.3.0.pdf)
@@ -387,7 +387,7 @@ Sin datos personales, sin claves, sin red: todo corre local en el equipo del jug
 
 ## Estado y privacidad
 
-- **Estado:** v0.6.0 jugable en navegador/PWA; siguiente paso según
+- **Estado:** v0.6.1 jugable en navegador/PWA; siguiente paso según
   [`ROADMAP.md`](ROADMAP.md). Aún no ejecutado dentro de la Xbox ni publicado
   en Partner Center.
 - **Privacidad:** sin cuentas, sin claves, sin datos personales y sin red
