@@ -146,7 +146,18 @@ extrapolado / balance de juego) en `datos-libros.json`.
   proyección acotada y ordenada, construir/demoler, efectos tanque/cerca
   con clima igualado, offline sin red), captura Paso 10, CI verde.
 
-## v0.7.0 — Economía y mercado
+## v0.7.0 — Conceptos Informáticos gamificados (hecha, 2026-12-14)
+
+- [x] 13 retos del podcast Conceptos Informáticos con Ejemplos de Finca
+  dentro del juego: se desbloquean con acciones reales (sembrar, meses,
+  labores, tanque, comprar tierra) y se resuelven decidiendo, con feedback
+  inmediato y analogía de finca. XP, 5 niveles e insignias; teclas 7/8/9.
+- [x] Ideas cosechadas de HKUDS/Game-Anything (MIT, fork en observación) con
+  código propio; sin dependencia ni red, autónomo offline; guardado migra.
+- Aceptación: bloque de pruebas v0.7.0 (desbloqueos, XP sin doble cobro,
+  niveles/insignias, migración de partida vieja), CI verde.
+
+## v0.8.0 — Economía y mercado
 
 - Precio de carga con serie histórica y eventos de mercado (helada en Brasil,
   dólar, prima de calidad); venta en pergamino o cereza con factor real.
@@ -157,7 +168,7 @@ extrapolado / balance de juego) en `datos-libros.json`.
   asocio, plátano primero) que terminan en victoria o derrota explicable;
   ningún precio/costo sin fuente o etiqueta de balance; CI verde.
 
-## v0.7.0 — Clima y plagas vivas
+## v0.8.0 — Clima y plagas vivas
 
 - Clima por meses con sequía/lluvia extrema y pronóstico de 3 meses.
 - Broca, roya, sigatoka, moko y picudo con dinámica poblacional, umbrales de

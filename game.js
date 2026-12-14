@@ -5,7 +5,7 @@ const W = 14, H = 10;
 const DATOS = (typeof DATOS_LIBROS!=="undefined")?DATOS_LIBROS:require("./datos.js");
 const PROPS = (typeof PROPS_TEXT3D!=="undefined")?PROPS_TEXT3D:require("./props-text3d.js");
 const P = {}; DATOS.parametros.forEach(p=>P[p.id]=p.valor);
-/* v0.6.0 props Text3D: casa/bodega/beneficiadero/vivero/tanque/cerca son geometría paramétrica real de Text3D Engine (motor propio MIT), horneada en props-text3d.js, proyectada isométrico en canvas; tanque y cerca construibles con efecto de balance. v0.5.1 render cartográfico continuo: superficie interpolada hillshade/curvas/capas con leyenda/HUD flotante. v0.5.0 mapa continuo finca real: relieve/cámara suave/valor tierra/100 % autónomo local. v0.4.3 Paso 7 calidad/Xbox: HUD coherente (fuente única hudSummary), sin presiones en casillas sin lote, layout TV compacto. v0.4.2 Xbox/TV mando completo, guardado v2/migración y MSIX Dev Mode. v0.4.1 Paso 5: distancia de siembra, capital/crédito inicial y ritmo turbo. v0.4.0 salto escala: tierra/clima ENSO/altitud/vivero/3D. v0.3.3 Paso 3: manejo integrado sanitario sin soluciones mágicas. v0.3.2 Paso 2: balance café/plátano/asocio y flujo de caja transparente. v0.3.1 ritmo/misiones/mensajes; v0.3.0 terreno; v0.2.0 data-driven desde datos-libros.json (libros de Lucas). */
+/* v0.7.0 Conceptos Informáticos gamificados: 13 retos del podcast desbloqueados por acciones reales en la finca, XP/niveles/insignias, ideas de Game-Anything (MIT) con código propio. v0.6.1 menú por categorías. v0.6.0 props Text3D: casa/bodega/beneficiadero/vivero/tanque/cerca son geometría paramétrica real de Text3D Engine (motor propio MIT), horneada en props-text3d.js, proyectada isométrico en canvas; tanque y cerca construibles con efecto de balance. v0.5.1 render cartográfico continuo: superficie interpolada hillshade/curvas/capas con leyenda/HUD flotante. v0.5.0 mapa continuo finca real: relieve/cámara suave/valor tierra/100 % autónomo local. v0.4.3 Paso 7 calidad/Xbox: HUD coherente (fuente única hudSummary), sin presiones en casillas sin lote, layout TV compacto. v0.4.2 Xbox/TV mando completo, guardado v2/migración y MSIX Dev Mode. v0.4.1 Paso 5: distancia de siembra, capital/crédito inicial y ritmo turbo. v0.4.0 salto escala: tierra/clima ENSO/altitud/vivero/3D. v0.3.3 Paso 3: manejo integrado sanitario sin soluciones mágicas. v0.3.2 Paso 2: balance café/plátano/asocio y flujo de caja transparente. v0.3.1 ritmo/misiones/mensajes; v0.3.0 terreno; v0.2.0 data-driven desde datos-libros.json (libros de Lucas). */
 const TOOLS = {
   camino:{name:"Camino",cost:240,icon:"🛣️",color:"#b8a888",desc:"Conecta parcelas: +rendimiento y cosecha más barata."},
   casa:{name:"Casa",cost:2700,icon:"🏠",color:"#e8b04b",desc:"Vivienda: +4 trabajadores disponibles."},
@@ -105,6 +105,7 @@ function ensureProgress(g){
   g.stats=g.stats||{};
   for(const k of ["platanoBuilt","cafeBuilt","culturalActions","sombraProteccion"])g.stats[k]=g.stats[k]||0;
   g.missionsClaimed=Array.isArray(g.missionsClaimed)?g.missionsClaimed:[];
+  ensureConceptos(g); // v0.7.0 retos de conceptos (partidas viejas migran sin perder nada)
   // Paso 2: flujo de caja transparente (desglose mensual + acumulados)
   g.flujo=g.flujo||null;
   g.flujoAcum=g.flujoAcum||{ingresoCafe:0,ingresoPlatano:0,jornales:0,recoleccion:0,mantenimiento:0,labores:0,abonos:0,interes:0,abonoDeuda:0,construccion:0};
@@ -418,6 +419,158 @@ function claimMissions(g){
   }
   return done;
 }
+
+/* ---------- v0.7.0 Conceptos Informáticos gamificados (podcast en el juego) ----------
+   Ideas cosechadas de HKUDS/Game-Anything (MIT, fork iglm/Game-Anything en
+   observación): aprender decidiendo, retroalimentación inmediata, mejorar
+   rejugando y nada de quiz pasivo — el conocimiento va en las decisiones.
+   Código propio desde cero, sin dependencia ni red: cada reto se desbloquea
+   haciendo algo real en la finca y se resuelve con una decisión de manejo.
+   Los conceptos salen de Conceptos Informáticos con Ejemplos de Finca
+   (episodio 001 xarray y siguientes); la recompensa es XP e insignias,
+   sin tocar la economía de la simulación (balance de juego). */
+const CONCEPTOS=[
+ {id:"etiquetas-xarray",episodio:"001 · xarray",concepto:"Datos con etiquetas",icon:"🏷️",
+  analogia:"Como costales rotulados: cada dato lleva su fecha, su lote y su vereda escritos, no solo el número suelto.",
+  desbloqueo:"Disponible desde el arranque (episodio 001).",cuando:g=>true,
+  pregunta:"Tenés la lluvia de cada mes y la cosecha de cada lote. ¿Cómo los unís sin mezclarlos?",
+  opciones:["Por el orden en que quedaron escritos en el cuaderno","Por sus etiquetas: fecha y lote de cada dato","Sumando todo y dividiendo al final"],correcta:1,
+  explicacion:"Eso hace xarray: cada dato viaja con sus etiquetas (fecha, lote, altura) y la unión se hace por etiqueta, no por posición. Costal sin rótulo, dato perdido."},
+ {id:"variable",episodio:"Conceptos",concepto:"Variable",icon:"🪣",
+  analogia:"Como el balde de la cocina: tiene nombre («balde del agua») y adentro guarda un valor que cambia.",
+  desbloqueo:"Sembrá tu primera parcela (café, plátano o asocio).",cuando:g=>(g.stats.cafeBuilt+g.stats.platanoBuilt)>=1,
+  pregunta:"En el juego, la caja de plata sube y baja cada mes pero siempre se llama igual. ¿Qué es eso en programación?",
+  opciones:["Una variable: un nombre que guarda un valor cambiante","Una constante que nunca cambia","Un error del programa"],correcta:0,
+  explicacion:"Variable = nombre fijo, valor que cambia. Como el balde: hoy lleno, mañana medio, pero sigue siendo el balde del agua."},
+ {id:"alineacion-fechas",episodio:"001 · xarray",concepto:"Alineación por fecha",icon:"📅",
+  analogia:"Como cruzar el cuaderno de lluvias con el de cosechas: se empareja enero con enero, no enero con marzo.",
+  desbloqueo:"Avanzá 3 meses en la finca.",cuando:g=>g.month>=3,
+  pregunta:"La lluvia de abril debe compararse con la cosecha de abril. Si una tabla empieza en enero y la otra en marzo, ¿qué hace un buen programa?",
+  opciones:["Empareja fila 1 con fila 1 aunque sean meses distintos","Alinea por fecha y deja vacío donde no hay dato","Borra los meses que sobran sin avisar"],correcta:1,
+  explicacion:"Alinear por fecha es el corazón de xarray: empareja por la etiqueta de tiempo y marca el hueco, en vez de correr todo en silencio."},
+ {id:"condicional",episodio:"Conceptos",concepto:"Condicional (si… entonces…)",icon:"🚦",
+  analogia:"Como la decisión del mayordomo: si la broca pasa del 5 %, entonces repase; si no, a vigilar.",
+  desbloqueo:"Aplicá tu primera labor cultural (deshoje, poda, trampa o encalado).",cuando:g=>g.stats.culturalActions>=1,
+  pregunta:"«Si la roya pasa del 10 %, manejo; si no, solo vigilo». ¿Cómo se llama esa regla en programación?",
+  opciones:["Un bucle","Un condicional: si se cumple, entonces actúo","Una variable"],correcta:1,
+  explicacion:"Condicional = decisión con umbral, igual que en manejo integrado: primero se mide, luego se decide. Sin umbral, se gasta plata a ciegas."},
+ {id:"zona-horaria",episodio:"001 · xarray",concepto:"Zona horaria",icon:"🕐",
+  analogia:"Como la hora de la finca contra la de otro país: el mismo momento, dos relojes. Si se pierde el rótulo, la fecha vuelve corrida una hora.",
+  desbloqueo:"Avanzá 6 meses en la finca.",cuando:g=>g.month>=6,
+  pregunta:"Una fecha con zona horaria se guardó sin su zona y al volver aparece corrida una hora, sin error visible. ¿Cuál es el arreglo correcto?",
+  opciones:["Sumar una hora a mano cada vez","Conservar la zona horaria junto a la fecha, como parte del dato","Ignorarlo: una hora no importa"],correcta:1,
+  explicacion:"Ese fue el arreglo real fusionado en xarray: la zona horaria es parte del dato. Perderla en silencio corre la lluvia de hora y nadie se da cuenta."},
+ {id:"dato-faltante",episodio:"Conceptos",concepto:"Dato faltante (NaN)",icon:"🕳️",
+  analogia:"Como el día que el pluviómetro se cayó: no llovió cero, simplemente no se sabe. Anotar cero sería mentir.",
+  desbloqueo:"Avanzá 9 meses en la finca.",cuando:g=>g.month>=9,
+  pregunta:"Un mes no se midió la lluvia. ¿Qué debe guardar el programa?",
+  opciones:["Cero, para que la tabla quede completa","Un valor especial de «sin dato» (NaN), distinto de cero","El promedio de los vecinos sin marcarlo"],correcta:1,
+  explicacion:"NaN significa «no hay dato» y no contamina los promedios como un cero falso. En la finca y en el código: hueco marcado vale más que número inventado."},
+ {id:"bucle",episodio:"Conceptos",concepto:"Bucle (repetir)",icon:"🔁",
+  analogia:"Como pasar lote por lote cada mes haciendo la misma revisión: la misma labor, repetida con orden.",
+  desbloqueo:"Completá tu primer año (12 meses).",cuando:g=>g.month>=12,
+  pregunta:"Cada mes el juego revisa todas las parcelas y aplica clima, plagas y cosecha. ¿Qué estructura es esa?",
+  opciones:["Un bucle: repetir la misma tarea sobre cada parcela y cada mes","Una variable","Un condicional suelto"],correcta:0,
+  explicacion:"Bucle = la ronda mensual del mayordomo escrita una vez y ejecutada muchas: mismo paso, cada lote, cada mes."},
+ {id:"lista",episodio:"Conceptos",concepto:"Lista / arreglo",icon:"🧺",
+  analogia:"Como la canasta de racimos en orden: primero, segundo, tercero… cada uno en su puesto.",
+  desbloqueo:"Llegá a 5 parcelas sembradas.",cuando:g=>g.tiles.filter(c=>PARCEL.includes(c.type)).length>=5,
+  pregunta:"Las parcelas del mapa se guardan en orden y se recorren una por una. ¿Qué estructura guarda cosas en orden con posición?",
+  opciones:["Una lista (arreglo)","Una zona horaria","Un condicional"],correcta:0,
+  explicacion:"Lista = canasta ordenada: cada elemento tiene posición y se puede recorrer completa, como las parcelas del mapa."},
+ {id:"diccionario",episodio:"Conceptos",concepto:"Diccionario (clave → valor)",icon:"📖",
+  analogia:"Como el cuaderno de la tienda: buscás por nombre («don Pedro») y sale su cuenta, sin recorrer todas las páginas.",
+  desbloqueo:"Cumplí tu primera misión guiada.",cuando:g=>g.missionsClaimed.length>=1,
+  pregunta:"Para saber el precio de cada herramienta el juego busca por su nombre y obtiene el costo. ¿Qué estructura es?",
+  opciones:["Un bucle","Un diccionario: clave (nombre) → valor (precio)","Una lista sin orden"],correcta:1,
+  explicacion:"Diccionario = cuaderno por nombre: clave para buscar, valor guardado. Así TOOLS guarda nombre, costo y descripción de cada herramienta."},
+ {id:"cache",episodio:"Conceptos",concepto:"Caché (reserva cercana)",icon:"🛢️",
+  analogia:"Como el tanque de agua junto a la casa: no reemplaza la quebrada, pero evita ir lejos a cada rato.",
+  desbloqueo:"Construí un tanque de agua.",cuando:g=>count(g,"tanque")>=1,
+  pregunta:"Guardar cerca lo que se usa seguido para no ir a buscarlo lejos cada vez. ¿Cómo se llama eso?",
+  opciones:["Caché: una reserva cercana de lo frecuente","Respaldo","Depuración"],correcta:0,
+  explicacion:"Caché = tanque junto a la casa: lo frecuente a la mano, lo demás en la quebrada. Ahorra viajes, no reemplaza la fuente."},
+ {id:"funcion",episodio:"Conceptos",concepto:"Función",icon:"🏭",
+  analogia:"Como el beneficiadero: entra cereza por un lado, sale pergamino por el otro. Misma máquina, mismo proceso, cada cosecha.",
+  desbloqueo:"Construí un vivero o una segunda casa.",cuando:g=>count(g,"vivero")>=1||count(g,"casa")>=2,
+  pregunta:"«Entra cereza, sale pergamino» repetido igual cada vez que se invoca. En programación eso es…",
+  opciones:["Una función: proceso con entrada y salida, reutilizable","Una variable suelta","Un dato faltante"],correcta:0,
+  explicacion:"Función = beneficiadero del código: se define una vez, recibe entrada, devuelve salida y se usa en cada cosecha sin reescribirla."},
+ {id:"respaldo",episodio:"Conceptos",concepto:"Respaldo (backup)",icon:"💾",
+  analogia:"Como guardar semilla de la mejor cosecha en otra casa: si se pierde una, la otra salva la siembra.",
+  desbloqueo:"Comprá tierra nueva para expandir la finca.",cuando:g=>g.tierraCompradaHa>0,
+  pregunta:"La partida se guarda sola en este equipo. ¿Qué protege de verdad contra perderla?",
+  opciones:["Guardarla dos veces en el mismo sitio","Una copia en otro lugar (respaldo), verificada","Confiar en que nunca se daña"],correcta:1,
+  explicacion:"Respaldo = semilla en otra casa: copia separada y verificada. Dos copias en el mismo cajón se pierden juntas."},
+ {id:"depurar",episodio:"Conceptos",concepto:"Depurar (debug)",icon:"🔍",
+  analogia:"Como buscar por qué un lote rinde menos: revisar suelo, agua, sombra y plaga paso a paso hasta dar con la causa.",
+  desbloqueo:"Aplicá 3 labores culturales en total.",cuando:g=>g.stats.culturalActions>=3,
+  pregunta:"Algo sale mal y no sabés dónde. ¿Cuál es el método correcto?",
+  opciones:["Cambiar todo a la vez hasta que funcione","Revisar paso a paso, aislar la causa y corregir solo eso","Borrar y empezar de cero siempre"],correcta:1,
+  explicacion:"Depurar = diagnóstico de lote: medir, aislar la causa dominante y corregir eso. Cambiar todo a la vez esconde el error y crea otros."}
+];
+const NIVELES_CONCEPTOS=[
+ {xp:0,titulo:"🌱 Aprendiz de la vereda"},{xp:200,titulo:"🏷️ Rotulador de costales"},
+ {xp:500,titulo:"📅 Alineador de fechas"},{xp:800,titulo:"🧺 Mayordomo de datos"},
+ {xp:1100,titulo:"🎓 Agrónomo programador"}];
+function ensureConceptos(g){
+  g.conceptos=(g.conceptos&&typeof g.conceptos==="object")?g.conceptos:{};
+  const c=g.conceptos;
+  c.xp=Number.isFinite(c.xp)?c.xp:0;
+  c.resueltos=Array.isArray(c.resueltos)?c.resueltos.filter(id=>CONCEPTOS.some(k=>k.id===id)):[];
+  c.intentos=(c.intentos&&typeof c.intentos==="object")?c.intentos:{};
+  c.racha=Number.isFinite(c.racha)?c.racha:0;
+  c.mejorRacha=Number.isFinite(c.mejorRacha)?c.mejorRacha:0;
+  return c;
+}
+function nivelConceptos(xp){
+  let n=NIVELES_CONCEPTOS[0],i=0;
+  NIVELES_CONCEPTOS.forEach((nv,j)=>{if(xp>=nv.xp){n=nv;i=j;}});
+  const sig=NIVELES_CONCEPTOS[i+1]||null;
+  return{nivel:i+1,titulo:n.titulo,xp,siguiente:sig?sig.xp:null,faltan:sig?sig.xp-xp:0};
+}
+function insigniasConceptos(g){
+  const n=ensureConceptos(g).resueltos.length,out=[];
+  if(n>=3)out.push("🥉 3 conceptos");
+  if(n>=6)out.push("🥈 6 conceptos");
+  if(n>=9)out.push("🥇 9 conceptos");
+  if(n>=CONCEPTOS.length)out.push("🏆 Serie completa");
+  return out;
+}
+function conceptosEstado(g){
+  ensureProgress(g);const c=ensureConceptos(g);
+  return CONCEPTOS.map(k=>({id:k.id,episodio:k.episodio,concepto:k.concepto,icon:k.icon,
+    desbloqueado:!!k.cuando(g),resuelto:c.resueltos.includes(k.id),
+    intentos:c.intentos[k.id]||0,desbloqueo:k.desbloqueo}));
+}
+function conceptoActual(g){
+  ensureProgress(g);const c=ensureConceptos(g);
+  return CONCEPTOS.find(k=>k.cuando(g)&&!c.resueltos.includes(k.id))||null;
+}
+function responderConcepto(g,id,opcion){
+  ensureProgress(g);const c=ensureConceptos(g);
+  const k=CONCEPTOS.find(x=>x.id===id);
+  if(!k)return{ok:false,msg:"Reto desconocido."};
+  if(c.resueltos.includes(id))return{ok:false,yaResuelto:true,msg:"🏅 «"+k.concepto+"» ya está resuelto; el XP no se cobra dos veces."};
+  if(!k.cuando(g))return{ok:false,bloqueado:true,msg:"🔒 «"+k.concepto+"» aún no se desbloquea: "+k.desbloqueo};
+  c.intentos[id]=(c.intentos[id]||0)+1;
+  if(opcion!==k.correcta){
+    c.racha=0;
+    return{ok:true,correcto:false,intentos:c.intentos[id],
+      msg:"❌ Todavía no. "+k.analogia+" Pensalo con la finca y probá otra vez (el XP baja a la mitad tras el primer intento)."};
+  }
+  const base=c.intentos[id]===1?100:50;
+  const bono=Math.min(30,c.racha*10);
+  const ganado=base+bono;
+  c.xp+=ganado;c.racha++;c.mejorRacha=Math.max(c.mejorRacha,c.racha);
+  c.resueltos.push(id);
+  const nv=nivelConceptos(c.xp);
+  g.log.unshift("🎓 Concepto resuelto: "+k.concepto+" (+"+ganado+" XP, nivel "+nv.nivel+" "+nv.titulo+").");
+  return{ok:true,correcto:true,xpGanado:ganado,xp:c.xp,nivel:nv,insignias:insigniasConceptos(g),
+    msg:"✅ ¡Correcto! +"+ganado+" XP. "+k.explicacion+" Nivel "+nv.nivel+": "+nv.titulo+
+      (nv.siguiente?" (faltan "+nv.faltan+" XP para el siguiente).":" (nivel máximo).")};
+}
+
 function balanceEstrategias(){
   // Comparación legible para el jugador; cifras de los 46 parámetros, sin inventar datos nuevos.
   return [
@@ -544,7 +697,7 @@ function newGame(seed){
   }
   const g={money:CAPITAL_INICIAL,debt:0,month:0,year:1,price:Math.round(P.precio_carga_nov2025/1000),rain:120,workers:6,pop:6,
     cargasTotal:0,ingresosTotal:0,flujo:null,flujoAcum:{ingresoCafe:0,ingresoPlatano:0,jornales:0,recoleccion:0,mantenimiento:0,labores:0,abonos:0,interes:0,abonoDeuda:0,construccion:0},pendientes:{labores:0,abonos:0,construccion:0,abonoDeuda:0,creditoRecibido:0},tiles,log:["Bienvenido: capital inicial cómodo $50.000 y cupo de crédito $60.000 (1,5%/mes) desde el inicio; terreno 0,08 ha (~400 árboles) y vivero con 400 colinos. Compra tierra e infraestructura sin asfixia."],
-    over:null,seed:seed||20261213,harvests:0,clima:{fase:"neutro",meses:12,ciclo:0},climaActual:{fase:"neutro",lluvia:120,sol:"nublado",tempDelta:0},vivero:{cafe:400,platano:120,calidad:72},areaInicialHa:P.area_inicial_ha,tierraCompradaHa:0,spacing:defaultSpacing(),speed:"pausa",speedAccum:0,stats:{platanoBuilt:0,cafeBuilt:0,culturalActions:0,sombraProteccion:0},missionsClaimed:[]};
+    over:null,seed:seed||20261213,harvests:0,clima:{fase:"neutro",meses:12,ciclo:0},climaActual:{fase:"neutro",lluvia:120,sol:"nublado",tempDelta:0},vivero:{cafe:400,platano:120,calidad:72},areaInicialHa:P.area_inicial_ha,tierraCompradaHa:0,spacing:defaultSpacing(),speed:"pausa",speedAccum:0,stats:{platanoBuilt:0,cafeBuilt:0,culturalActions:0,sombraProteccion:0},missionsClaimed:[],conceptos:{xp:0,resueltos:[],intentos:{},racha:0,mejorRacha:0}};
   // arranque jugable: camino central + casa + bodega + 2 parcelas
   const put=(x,y,t,age)=>{const c=tileAt(g,x,y);c.type=t;c.age=age||12;};
   for(let x=2;x<12;x++)put(x,5,"camino");
@@ -872,7 +1025,7 @@ function objectives(g){
 }
 
 /* ---------- v0.4.2 Xbox/TV: mando, guardado y migración (lógica pura) ---------- */
-const APP_VERSION="0.6.1";
+const APP_VERSION="0.7.0";
 const SAVE_VERSION=2, SAVE_KEY="simulacion-de-cultivos", SAVE_KEY_VIEJA="vereda-viva";
 const PAD_MAP={0:"construir",1:"demoler-cerrar",2:"avanzar-mes",3:"capa",4:"herramienta-anterior",5:"herramienta-siguiente",
   6:"zoom-menos",7:"zoom-mas",8:"pausa",9:"velocidad",10:"comprar-hectarea",11:"distancia",
@@ -914,7 +1067,7 @@ function deserializeSave(raw){
   return{game:newGame(),ui:defaultUI(),migrated:false,error:"sin-partida"};
 }
 if(typeof module!=="undefined"&&module.exports){
-  module.exports={W,H,TOOLS,DATOS,P,LAYERS,newGame,normalizeGame,build,advanceMonth,loan,payDebt,objectives,avgSoil,count,capacity,laborNeeded,tileAt,aptitudeFor,layerValue,cycleLayer,SPEED_MODES,MONTH_MS,setSpeed,cycleSpeed,tickTime,guidedMissions,claimMissions,educationFor,inspectTile,ensureProgress,balanceEstrategias,flujoTexto,diagnosticoSanitario,alertasSanitarias,buyLand,buyHectare,landPrice,ownedAreaHa,treeCapacity,altitudeFactor,stageForAge,climateStep,nurseryConsume,SPACING,SPACING_IDS,SPEED_FACTOR,SPEED_LABEL,CAPITAL_INICIAL,CUPO_CREDITO,META_CAJA,spacingFor,setSpacing,cycleSpacing,tileSpacing,plantsOnTile,creditInfo,APP_VERSION,SAVE_VERSION,SAVE_KEY,SAVE_KEY_VIEJA,PAD_MAP,PAD_ACTIONS,padAction,padMapCoverage,saveToStorage,moveCursor,cycleTool,defaultUI,normalizeUI,serializeGame,deserializeSave,fmtHa,plantasSembradas,hudSummary,tileInfoText,rightStickAction,terrainZone,landValue,mapFeatures,defaultCamera,normalizeCamera,panCamera,zoomCamera,tiltCamera,stepCamera,projectTile,checksumTexto,checksumSave,backupPayload,localAutonomyPlan,LAYER_LEGENDS,layerLegend,thematicColor,elevationAt,elevationGradient,hillshadeAt,contourSegments,projectPoint,smoothPolyline,coverageVisual,tileRenderPlan,PROPS,PROP_FOR_TYPE,propForType,propPolygons,nearType,TOOL_CATEGORIES,categoryOfTool};
+  module.exports={W,H,TOOLS,DATOS,P,LAYERS,newGame,normalizeGame,build,advanceMonth,loan,payDebt,objectives,avgSoil,count,capacity,laborNeeded,tileAt,aptitudeFor,layerValue,cycleLayer,SPEED_MODES,MONTH_MS,setSpeed,cycleSpeed,tickTime,guidedMissions,claimMissions,educationFor,inspectTile,ensureProgress,balanceEstrategias,flujoTexto,diagnosticoSanitario,alertasSanitarias,buyLand,buyHectare,landPrice,ownedAreaHa,treeCapacity,altitudeFactor,stageForAge,climateStep,nurseryConsume,SPACING,SPACING_IDS,SPEED_FACTOR,SPEED_LABEL,CAPITAL_INICIAL,CUPO_CREDITO,META_CAJA,spacingFor,setSpacing,cycleSpacing,tileSpacing,plantsOnTile,creditInfo,APP_VERSION,SAVE_VERSION,SAVE_KEY,SAVE_KEY_VIEJA,PAD_MAP,PAD_ACTIONS,padAction,padMapCoverage,saveToStorage,moveCursor,cycleTool,defaultUI,normalizeUI,serializeGame,deserializeSave,fmtHa,plantasSembradas,hudSummary,tileInfoText,rightStickAction,terrainZone,landValue,mapFeatures,defaultCamera,normalizeCamera,panCamera,zoomCamera,tiltCamera,stepCamera,projectTile,checksumTexto,checksumSave,backupPayload,localAutonomyPlan,LAYER_LEGENDS,layerLegend,thematicColor,elevationAt,elevationGradient,hillshadeAt,contourSegments,projectPoint,smoothPolyline,coverageVisual,tileRenderPlan,PROPS,PROP_FOR_TYPE,propForType,propPolygons,nearType,TOOL_CATEGORIES,categoryOfTool,CONCEPTOS,NIVELES_CONCEPTOS,ensureConceptos,nivelConceptos,insigniasConceptos,conceptosEstado,conceptoActual,responderConcepto};
 }
 /* ---------- capa navegador / Xbox ---------- */
 if(typeof document!=="undefined"){
@@ -1133,6 +1286,35 @@ if(typeof document!=="undefined"){
       b.classList.toggle("sel",b.dataset.tool===tool);b.classList.toggle("pad-focus",b.dataset.tool===tool);
       b.setAttribute("aria-pressed",b.dataset.tool===tool?"true":"false");
     });
+    const conEl=$("conceptos");
+    if(conEl){const est=conceptosEstado(g),act=conceptoActual(g),nv=nivelConceptos(g.conceptos.xp);
+      const firma=(act?act.id:"fin")+"|"+g.conceptos.xp+"|"+g.conceptos.resueltos.length+"|"+(window.__conceptoFeedback||"")+"|"+est.filter(e=>e.desbloqueado).length;
+      if(conEl.dataset.firma!==firma){conEl.dataset.firma=firma;
+        let html="<strong>🎓 Conceptos Informáticos con Ejemplos de Finca</strong><br>"+
+          "Nivel "+nv.nivel+": "+nv.titulo+" · "+nv.xp+" XP"+(nv.siguiente?" (faltan "+nv.faltan+" para el siguiente nivel)":"")+
+          " · Resueltos "+g.conceptos.resueltos.length+"/"+CONCEPTOS.length+
+          (insigniasConceptos(g).length?" · "+insigniasConceptos(g).join(" "):"")+"<br>";
+        if(act){html+="<br>"+act.icon+" <b>Reto · "+act.concepto+"</b> <small>("+act.episodio+")</small><br>"+
+          "<i>"+act.analogia+"</i><br><b>"+act.pregunta+"</b>";
+          conEl.innerHTML=html;
+          act.opciones.forEach((op,i)=>{const b=document.createElement("button");b.type="button";
+            b.dataset.conceptoOpcion=i;b.style.display="block";b.style.width="100%";b.style.margin="5px 0";
+            b.innerHTML=(i+7)+") "+op;
+            b.onclick=()=>{const r=responderConcepto(g,act.id,i);window.__conceptoFeedback=r.msg;render(r.msg);};
+            conEl.appendChild(b);});
+          const fb=document.createElement("div");fb.innerHTML="<small>Teclas <b>7 / 8 / 9</b> o tocar una opción. Acertar a la primera da 100 XP; tras fallar, 50 XP.</small>"+
+            (window.__conceptoFeedback?"<br>"+window.__conceptoFeedback:"");
+          conEl.appendChild(fb);
+        }else{
+          const bloqueados=est.filter(e=>!e.desbloqueado&&!e.resuelto);
+          html+=g.conceptos.resueltos.length>=CONCEPTOS.length
+            ?"🏆 Serie completa: resolviste los "+CONCEPTOS.length+" conceptos. ¡A seguir con el podcast!"
+            :"<br>🔒 Siguiente reto: <b>"+bloqueados[0].icon+" "+bloqueados[0].concepto+"</b> — "+bloqueados[0].desbloqueo;
+          if(window.__conceptoFeedback)html+="<br>"+window.__conceptoFeedback;
+          conEl.innerHTML=html;
+        }
+      }
+    }
     const climaEl=$("clima-tierra"); if(climaEl){const mf=mapFeatures(g);
       climaEl.innerHTML="<strong>🌦️ Clima, geografía y tierra</strong><br>"+g.climaActual.fase+" · "+g.climaActual.sol+" · "+g.rain+" mm. "+
       "Mapa "+mf.altitudMin+"–"+mf.altitudMax+" m s. n. m.; precios $"+mf.precioMin+"–$"+mf.precioMax+" por 0,1 ha según valle/ladera, agua, camino y altitud.<br>"+
@@ -1188,7 +1370,7 @@ if(typeof document!=="undefined"){
   const btnTilt=$("btn-tilt"); if(btnTilt)btnTilt.onclick=()=>applyCamera(tiltCamera(cam,cam.targetTilt>0.62?-0.22:0.14));
   const btnLocal=$("btn-local"); if(btnLocal)btnLocal.onclick=()=>{const p=localAutonomyPlan(g,uiState());render("📴 100 % autónomo local: sin conexión ni servidor externo. Respaldo local "+p.payload.checksum+".");};
   const panelDatos=$("datos-libros");
-  if(panelDatos)panelDatos.innerHTML="<strong>📚 Datos de tus libros (v0.6.1)</strong><br>"+DATOS.parametros.map(p=>
+  if(panelDatos)panelDatos.innerHTML="<strong>📚 Datos de tus libros (v0.7.0)</strong><br>"+DATOS.parametros.map(p=>
     "• <b>"+p.id+"</b>: "+p.valor+" "+p.unidad+" <i>["+p.etiqueta+"]</i><br><small>"+p.fuente+" — "+p.uso_en_juego+"</small>").join("<br>");
   const btnDatos=$("btn-datos"); if(btnDatos)btnDatos.onclick=()=>togglePanelDatos();
   $("btn-loan").onclick=()=>act(()=>loan(g));
@@ -1229,6 +1411,9 @@ if(typeof document!=="undefined"){
     else if(k==="q"||k==="e"){let i=keys.indexOf(tool);i=(i+(k==="e"?1:-1)+keys.length)%keys.length;tool=keys[i];}
     else if(k==="c"){setLayer(cycleLayer(layer,e.shiftKey?-1:1));return;}
     else if(k==="h"){act(()=>buyHectare(g));return;}
+    else if(k==="7"||k==="8"||k==="9"){const act=conceptoActual(g);
+      if(act){const r=responderConcepto(g,act.id,Number(k)-7);window.__conceptoFeedback=r.msg;render(r.msg);}
+      else render("🎓 Sin reto de concepto activo: seguí trabajando la finca para desbloquear el siguiente.");return;}
     else if(k==="i"){togglePanelDatos();return;}
     else if(k==="escape"&&panelDatosAbierto){togglePanelDatos(false);return;}
     else if(k==="+"||k==="="){applyCamera(zoomCamera(cam,1.18));return;}
@@ -1276,10 +1461,10 @@ if(typeof document!=="undefined"){
     requestAnimationFrame(pollPad);
   }
   if(typeof window!=="undefined")window.__game={get state(){return g;},balanceEstrategias,flujoTexto:()=>flujoTexto(g.flujo),buildAt:(x,y,t)=>{cursor={x,y};tool=t;return buildHere();},
-    advanceMonth:nextMonth,buyHectare:()=>act(()=>buyHectare(g)),buyLand:(x,y)=>act(()=>buyLand(g,x,y)),loan:()=>act(()=>loan(g)),render,tools:TOOLS,setSpeed:applySpeed,setSpacing:(crop,id)=>act(()=>setSpacing(g,crop,id)),cycleSpacing:(crop)=>act(()=>cycleSpacing(g,crop)),spacing:SPACING,creditInfo:()=>creditInfo(g),guidedMissions:()=>guidedMissions(g),inspectTile:(x,y)=>inspectTile(g,x,y),padAction,save,uiState,serialize:()=>serializeGame(g,uiState()),togglePanelDatos,setLayer:(l)=>setLayer(l)};
+    advanceMonth:nextMonth,buyHectare:()=>act(()=>buyHectare(g)),buyLand:(x,y)=>act(()=>buyLand(g,x,y)),loan:()=>act(()=>loan(g)),render,tools:TOOLS,setSpeed:applySpeed,setSpacing:(crop,id)=>act(()=>setSpacing(g,crop,id)),cycleSpacing:(crop)=>act(()=>cycleSpacing(g,crop)),spacing:SPACING,creditInfo:()=>creditInfo(g),guidedMissions:()=>guidedMissions(g),conceptos:()=>conceptosEstado(g),conceptoActual:()=>conceptoActual(g),responderConcepto:(id,i)=>{const r=responderConcepto(g,id,i);window.__conceptoFeedback=r.msg;render(r.msg);return r;},inspectTile:(x,y)=>inspectTile(g,x,y),padAction,save,uiState,serialize:()=>serializeGame(g,uiState()),togglePanelDatos,setLayer:(l)=>setLayer(l)};
   if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
   if(panelDatosAbierto){const d=$("panel-datos");if(d)d.hidden=false;}
-  render("🌱 v0.6.1 menú por categorías: Sembrar, Construir, Manejo, Sanidad y Tierra. Empieza sembrando café o café+plátano, luego avanza el mes (X/Espacio). Mando: A construye, B demuele, X mes, Y capa, LB/RB herramienta, LT/RT zoom. Guardado local v"+SAVE_VERSION+".");
+  render("🎓 v0.7.0 Conceptos Informáticos en el juego: retos del podcast que se desbloquean trabajando la finca (panel 🎓, teclas 7/8/9). Menú por categorías: Sembrar, Construir, Manejo, Sanidad y Tierra. Mando: A construye, B demuele, X mes, Y capa, LB/RB herramienta, LT/RT zoom. Guardado local v"+SAVE_VERSION+".");
   if(false)render("🏠 v0.6.0 props Text3D (casa, beneficiadero, tanque, cerca, vivero) sobre el render cartográfico: arrastra para explorar, rueda/LT-RT zoom, [ ] inclinación. Mando Xbox listo: A construye, B demuele/cierra, X mes, Y capa, LB/RB herramienta, LT/RT zoom, L3 hectárea, R3 distancia, Menu velocidad, Guide/LB+RB datos. Guardado local v"+SAVE_VERSION+".");
   if(g.speed!=="pausa")applySpeed(g.speed);
   let lastFrame=performance.now();

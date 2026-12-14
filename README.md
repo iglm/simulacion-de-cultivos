@@ -5,7 +5,7 @@ de una vereda y construyes caminos, casas, bodega, beneficio, vivero, tanque de 
 plátano y asocio café+plátano, sombra y riego; aplicas ácidos húmicos y fertilización;
 controlas broca y roya; y sobrevives al clima, al precio del café y al crédito.
 
-**Autor: Lucas Mateo Tabares Franco** · v0.6.1 menú de herramientas por categorías (Sembrar, Construir, Manejo, Sanidad, Tierra) con ayuda visible y «Empieza aquí» en 3 pasos, sobre los props Text3D v0.6.0 · 100 % autónomo local (2026-12-14) · Licencia MIT
+**Autor: Lucas Mateo Tabares Franco** · v0.7.0 Conceptos Informáticos gamificados (13 retos del podcast desbloqueados trabajando la finca, XP/niveles/insignias), sobre el menú por categorías v0.6.1 y los props Text3D v0.6.0 · 100 % autónomo local (2026-12-14) · Licencia MIT
 
 📄 **Descripción completa v0.3.0 (PDF, 21 páginas, con capturas):**
 [`Simulacion-de-Cultivos-descripcion-completa-v0.3.0.pdf`](Simulacion-de-Cultivos-descripcion-completa-v0.3.0.pdf)
@@ -385,9 +385,33 @@ Simulacion-de-Cultivos-descripcion-completa-v0.3.0.pdf  descripción completa v0
 
 Sin datos personales, sin claves, sin red: todo corre local en el equipo del jugador.
 
+## 🎓 Conceptos Informáticos en el juego (v0.7.0)
+
+Los conceptos del podcast **Conceptos Informáticos con Ejemplos de Finca**
+viven dentro del juego como retos de decisión, no como quiz pasivo: cada reto
+se desbloquea haciendo algo real en la finca (sembrar, avanzar meses, aplicar
+labores, construir el tanque, comprar tierra…) y se resuelve eligiendo la
+decisión correcta de manejo, con retroalimentación inmediata que explica el
+concepto con la analogía de finca. Acertar a la primera da 100 XP (50 tras
+fallar, más bono por racha); hay 5 niveles (de 🌱 Aprendiz de la vereda a
+🎓 Agrónomo programador) e insignias a los 3/6/9/13 conceptos. Son 13 retos:
+datos con etiquetas y alineación por fecha y zona horaria (episodio 001
+xarray), variable, condicional, dato faltante (NaN), bucle, lista,
+diccionario, caché, función, respaldo y depurar. Se responde con las teclas
+**7/8/9** o tocando la opción; el avance se guarda en la partida local y las
+partidas viejas migran sin perder nada. La recompensa es XP: no toca la
+economía de la simulación.
+
+Ideas de gamificación cosechadas de
+[HKUDS/Game-Anything](https://github.com/HKUDS/Game-Anything) (licencia MIT;
+fork `iglm/Game-Anything` en observación): aprender decidiendo, feedback
+inmediato, mejorar rejugando y conocimiento incrustado en las reglas. El
+código de los retos es propio, sin dependencia ni red: el juego sigue
+100 % autónomo offline.
+
 ## Estado y privacidad
 
-- **Estado:** v0.6.1 jugable en navegador/PWA; siguiente paso según
+- **Estado:** v0.7.0 jugable en navegador/PWA; siguiente paso según
   [`ROADMAP.md`](ROADMAP.md). Aún no ejecutado dentro de la Xbox ni publicado
   en Partner Center.
 - **Privacidad:** sin cuentas, sin claves, sin datos personales y sin red

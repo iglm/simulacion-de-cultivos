@@ -651,7 +651,7 @@ assert.strictEqual(back7.game.clima.fase,"nino"); assert.strictEqual(back7.game.
 assert.strictEqual(back7.ui.layer,"sanidad");
 // layout TV compacto + tarjetas fusionadas + statusbar en index; clima-tierra se actualiza en render
 const html7=fs6.readFileSync(__dirname+"/index.html","utf8");
-for(const marca of ["statusbar","max-height:68vh","Misiones y objetivos","details","5vh 5vw","pad-focus","v0.6.1"])
+for(const marca of ["statusbar","max-height:68vh","Misiones y objetivos","details","5vh 5vw","pad-focus","v0.7.0"])
   assert.ok(html7.includes(marca),"index TV sin "+marca);
 assert.strictEqual((html7.match(/id="clima-tierra"/g)||[]).length,1);
 assert.strictEqual((html7.match(/id="credito-info"/g)||[]).length,1);
@@ -708,7 +708,7 @@ assert.ok(goff.month>0&&G.hudSummary(goff).areaPropiaHa>1,"simulación local com
 const fuente8=fs6.readFileSync(__dirname+"/game.js","utf8"), html8=fs6.readFileSync(__dirname+"/index.html","utf8");
 for(const marca of ["smoothPath","mapLabel","curvas de nivel","projectTile","animateCamera","pointermove","wheel","btn-local","localAutonomyPlan","100 % autónomo","roundRect"])
   assert.ok(fuente8.includes(marca)||html8.includes(marca),"mapa continuo sin "+marca);
-for(const marca of ["v0.6.1","max-height:68vh","btn-tilt","btn-local","arrastra para explorar","statusbar","5vh 5vw","pad-focus","sin conexión ni servidor externo"])
+for(const marca of ["v0.7.0","max-height:68vh","btn-tilt","btn-local","arrastra para explorar","statusbar","5vh 5vw","pad-focus","sin conexión ni servidor externo"])
   assert.ok(html8.includes(marca),"index v0.5 sin "+marca);
 assert.ok(!/hostinger|simulacion\.lucasmateo|SERVER_ENDPOINTS|syncServer|fetch\s*\(/i.test(fuente8+html8),"no debe depender de servidor externo");
 assert.ok(!fs6.existsSync(__dirname+"/server"),"no debe existir carpeta de servidor");
@@ -725,7 +725,7 @@ console.log("OK v0.5.0 mapa continuo | zonas",JSON.stringify(mf8.zonas),"| tierr
   assert.ok(swFuente.includes('addEventListener("activate"')&&swFuente.includes("caches.keys()")&&swFuente.includes("caches.delete"),"sw activate debe purgar cachés viejas");
   const handlersA={}; const borradasA=[]; let claimedA=false;
   const sandboxA={console,
-    caches:{keys:async()=>["simulacion-de-cultivos-v0.4.3","simulacion-de-cultivos-v0.5.1","simulacion-de-cultivos-v0.6.1","otra-cache-vieja"],
+    caches:{keys:async()=>["simulacion-de-cultivos-v0.4.3","simulacion-de-cultivos-v0.5.1","simulacion-de-cultivos-v0.6.1","simulacion-de-cultivos-v0.7.0","otra-cache-vieja"],
       delete:async k=>{borradasA.push(k);return true;},
       open:async()=>({addAll:async()=>{}}),match:async()=>null},
     clients:{claim:async()=>{claimedA=true;}},
@@ -735,7 +735,7 @@ console.log("OK v0.5.0 mapa continuo | zonas",JSON.stringify(mf8.zonas),"| tierr
   assert.strictEqual(typeof handlersA.activate,"function","sw sin handler activate");
   let promesaA=null; handlersA.activate({waitUntil:p=>{promesaA=p;}});
   await promesaA;
-  assert.deepStrictEqual(borradasA.sort(),["otra-cache-vieja","simulacion-de-cultivos-v0.4.3","simulacion-de-cultivos-v0.5.1"],"activate debe borrar solo cachés anteriores");
+  assert.deepStrictEqual(borradasA.sort(),["otra-cache-vieja","simulacion-de-cultivos-v0.4.3","simulacion-de-cultivos-v0.5.1","simulacion-de-cultivos-v0.6.1"],"activate debe borrar solo cachés anteriores");
   assert.strictEqual(claimedA,true,"activate debe reclamar clientes tras purgar");
   // Guardado: fallo de localStorage visible, estado y migración intactos
   let gA=G.newGame(1234); gA.money=77777; G.setSpeed(gA,"rapido");
@@ -758,8 +758,8 @@ console.log("OK v0.5.0 mapa continuo | zonas",JSON.stringify(mf8.zonas),"| tierr
   // Coherencia de versión v0.5.0 / manifest / MSIX / SW / index
   const pcA=JSON.parse(fs6.readFileSync(__dirname+"/msix/partner-center.json","utf8"));
   const manA=JSON.parse(fs6.readFileSync(__dirname+"/manifest.webmanifest","utf8"));
-  assert.strictEqual(G.APP_VERSION,"0.6.1");
-  assert.strictEqual(pcA.version,G.APP_VERSION+".0","MSIX debe ser 0.6.1.0");
+  assert.strictEqual(G.APP_VERSION,"0.7.0");
+  assert.strictEqual(pcA.version,G.APP_VERSION+".0","MSIX debe ser 0.7.0.0");
   assert.ok(pcA.packageIdentityName.startsWith("REPLACE_WITH_")&&pcA.publisher.startsWith("REPLACE_WITH_")&&pcA.pwaUrl.startsWith("REPLACE_WITH_"),"identidad/publisher/URL no se tocan en Paso A");
   assert.ok(swFuente.includes("simulacion-de-cultivos-v"+G.APP_VERSION),"cache SW debe llevar v0.6.0");
   assert.ok(htmlA.includes("v"+G.APP_VERSION),"index debe mostrar v0.6.0");
@@ -776,9 +776,9 @@ console.log("OK v0.5.0 mapa continuo | zonas",JSON.stringify(mf8.zonas),"| tierr
     assert.ok(fuenteA.includes("b["+i+"]"),"botón mando "+i+" sin handler");
   // Checklist Xbox Dev Mode completo
   const checklistA=fs6.readFileSync(__dirname+"/docs/XBOX-DEV-MODE-MSIX.md","utf8");
-  for(const marca of ["PWABuilder","Package for Stores","Product identity","0.6.1.0","11443","12 meses","Cerrar y reabrir","offline","TV safe area","sin publicar","save-warning","cachés"])
+  for(const marca of ["PWABuilder","Package for Stores","Product identity","0.7.0.0","11443","12 meses","Cerrar y reabrir","offline","TV safe area","sin publicar","save-warning","cachés"])
     assert.ok(checklistA.includes(marca),"checklist Paso A sin "+marca);
-  console.log("OK Paso A v0.5.0 endurecimiento | SW purga cachés viejas, guardado visible sin mutar estado, versión 0.6.1/0.6.1.0 coherente, mando 18 botones/17 acciones sin huérfanas, checklist Dev Mode");
+  console.log("OK Paso A v0.5.0 endurecimiento | SW purga cachés viejas, guardado visible sin mutar estado, versión 0.7.0/0.7.0.0 coherente, mando 18 botones/17 acciones sin huérfanas, checklist Dev Mode");
 })().catch(e=>{console.error(e);process.exit(1);});
 
 
@@ -842,7 +842,7 @@ console.log("OK v0.5.0 mapa continuo | zonas",JSON.stringify(mf8.zonas),"| tierr
   const platJoven=Object.assign({},joven,{type:"platano",age:4}),platAdulto=Object.assign({},platJoven,{age:14});
   assert.ok(G.coverageVisual(platAdulto,1).alturaPlatano>G.coverageVisual(platJoven,1).alturaPlatano);
   // HUD flotante mínimo + inspector + leyenda sobre el mapa
-  for(const marca of ["map-shell","map-overlay","map-inspector","layer-legend","legend-gradient","v0.6.1"])
+  for(const marca of ["map-shell","map-overlay","map-inspector","layer-legend","legend-gradient","v0.7.0"])
     assert.ok(htmlC.includes(marca),"HUD flotante sin "+marca);
   for(const marca of ["drawSurface","hillshadeAt","contourSegments","smoothPolyline","thematicColor","updateLegend","map-inspector","layer-legend","coverageVisual","projectPoint"])
     assert.ok(fuenteC.includes(marca),"render cartográfico sin "+marca);
@@ -946,4 +946,65 @@ console.log("OK v0.5.0 mapa continuo | zonas",JSON.stringify(mf8.zonas),"| tierr
   for(const marca of ["pintarPaleta","aria-expanded","categoria-ayuda","__abrirCategoriaDeHerramienta"])
     assert.ok(juegoC.includes(marca),"game menú: "+marca);
   console.log("OK v0.6.1 menú por categorías | 5 categorías, 23 herramientas sin duplicar, ayuda visible y Empieza aquí");
+}
+
+// ---- v0.7.0 Conceptos Informáticos gamificados (podcast en el juego) ----
+{
+  const fsK=require("fs");
+  assert.strictEqual(G.CONCEPTOS.length,13,"13 retos de conceptos");
+  assert.strictEqual(new Set(G.CONCEPTOS.map(k=>k.id)).size,13,"ids únicos");
+  for(const k of G.CONCEPTOS){
+    assert.strictEqual(k.opciones.length,3,k.id+" con 3 opciones");
+    assert.ok(k.correcta>=0&&k.correcta<3,k.id+" correcta válida");
+    assert.ok(k.analogia.length>20&&k.explicacion.length>20&&k.desbloqueo.length>10,k.id+" con analogía/explicación/desbloqueo");
+    assert.strictEqual(typeof k.cuando,"function",k.id+" desbloqueo por acción real");
+  }
+  // arranque: solo el episodio 001 desbloqueado; fallar no da XP, acertar tras fallar da 50
+  let g=G.newGame();
+  assert.strictEqual(G.conceptoActual(g).id,"etiquetas-xarray");
+  assert.deepStrictEqual(G.conceptosEstado(g).filter(e=>e.desbloqueado).map(e=>e.id),["etiquetas-xarray"]);
+  let r=G.responderConcepto(g,"cache",0);
+  assert.ok(r.bloqueado&&g.conceptos.xp===0,"bloqueado no cobra ni da XP");
+  r=G.responderConcepto(g,"etiquetas-xarray",0);
+  assert.ok(r.correcto===false&&g.conceptos.xp===0&&r.msg.includes("costales"),"fallo: feedback inmediato sin XP");
+  r=G.responderConcepto(g,"etiquetas-xarray",1);
+  assert.ok(r.correcto&&r.xpGanado===50&&g.conceptos.xp===50,"acierto tras fallo = 50 XP");
+  r=G.responderConcepto(g,"etiquetas-xarray",1);
+  assert.ok(r.yaResuelto&&g.conceptos.xp===50,"sin doble cobro de XP");
+  // desbloqueo por acción real: sembrar abre variable; acertar a la primera da 100 + bono racha
+  const vacia=g.tiles.find(c=>c.type==="vacio"&&c.owned&&c.terrain==="normal");
+  assert.ok(G.build(g,vacia.x,vacia.y,"cafe").ok,"sembrar café");
+  assert.ok(G.conceptosEstado(g).find(e=>e.id==="variable").desbloqueado,"sembrar desbloquea variable");
+  r=G.responderConcepto(g,"variable",0);
+  assert.ok(r.correcto&&r.xpGanado===110,"primera + racha: 100+10=110, fue "+r.xpGanado);
+  // meses desbloquean alineación/zona horaria/NaN/bucle
+  g.month=12;
+  const desb=G.conceptosEstado(g).filter(e=>e.desbloqueado).map(e=>e.id);
+  for(const id of ["alineacion-fechas","zona-horaria","dato-faltante","bucle"])assert.ok(desb.includes(id),"mes 12 desbloquea "+id);
+  // niveles e insignias
+  assert.strictEqual(G.nivelConceptos(0).nivel,1);
+  assert.strictEqual(G.nivelConceptos(200).nivel,2);
+  assert.strictEqual(G.nivelConceptos(9999).nivel,5);
+  assert.strictEqual(G.nivelConceptos(9999).siguiente,null);
+  g.conceptos.resueltos=G.CONCEPTOS.slice(0,6).map(k=>k.id);
+  assert.deepStrictEqual(G.insigniasConceptos(g),["🥉 3 conceptos","🥈 6 conceptos"]);
+  // guardado persiste y partida vieja sin conceptos migra
+  const ser=G.serializeGame(g,G.defaultUI());
+  const rec=G.deserializeSave(ser).game;
+  assert.strictEqual(rec.conceptos.xp,g.conceptos.xp,"XP persiste en guardado");
+  assert.strictEqual(rec.conceptos.resueltos.length,6,"resueltos persisten");
+  const vieja=JSON.parse(ser); delete vieja.game.conceptos;
+  const mig=G.deserializeSave(JSON.stringify(vieja)).game;
+  assert.deepStrictEqual(mig.conceptos.resueltos,[],"partida vieja migra con conceptos vacíos");
+  assert.strictEqual(G.conceptoActual(mig).id,"etiquetas-xarray","migración no rompe retos");
+  // UI + offline: panel presente, teclas 7/8/9, sin red en el bloque de conceptos
+  const htmlK=fsK.readFileSync(__dirname+"/index.html","utf8");
+  const juegoK=fsK.readFileSync(__dirname+"/game.js","utf8");
+  for(const marca of ["Conceptos Informáticos (retos del podcast)",'id="conceptos"',"7/8/9"])
+    assert.ok(htmlK.includes(marca),"index conceptos: "+marca);
+  for(const marca of ["responderConcepto","conceptoActual","Game-Anything","conceptoOpcion"])
+    assert.ok(juegoK.includes(marca),"game conceptos: "+marca);
+  const bloque=juegoK.slice(juegoK.indexOf("v0.7.0 Conceptos"),juegoK.indexOf("function balanceEstrategias"));
+  assert.ok(!/https?:\/\/|fetch\s*\(/i.test(bloque.replace("HKUDS/Game-Anything","")),"conceptos sin red");
+  console.log("OK v0.7.0 conceptos gamificados | 13 retos desbloqueados por acciones, XP 100/50+bono racha sin doble cobro, 5 niveles e insignias, guardado migra, offline");
 }

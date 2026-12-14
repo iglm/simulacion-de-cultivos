@@ -1,6 +1,6 @@
 # Simulación de Cultivos — Xbox Dev Mode y MSIX (checklist)
 
-Autor: **Lucas Mateo Tabares Franco** · v0.6.1 · Licencia MIT.
+Autor: **Lucas Mateo Tabares Franco** · v0.7.0 · Licencia MIT.
 Objetivo: probar el juego en la Xbox de Lucas en **Dev Mode**, sin publicar
 nada en Partner Center. La publicación es decisión posterior de Lucas.
 
@@ -24,7 +24,7 @@ nada en Partner Center. La publicación es decisión posterior de Lucas.
 2. *Package for Stores → Windows* (MSIX).
 3. En opciones del paquete escribe **exactos** el `Package/Identity/Name` y
    el `Publisher` de Partner Center (los de `msix/partner-center.json`), nombre
-   visible «Simulación de Cultivos» y versión `0.6.1.0` (coherente con v0.6.1; `msix/partner-center.json`).
+   visible «Simulación de Cultivos» y versión `0.7.0.0` (coherente con v0.7.0; `msix/partner-center.json`).
 4. Genera y descarga el paquete (`.msix` / `.msixbundle` y certificado de
    prueba si PWABuilder lo incluye para sideload).
 

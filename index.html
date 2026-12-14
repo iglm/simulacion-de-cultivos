@@ -53,7 +53,7 @@
 </head>
 <body>
 <h1>🌿 Simulación de Cultivos</h1>
-<div class="autor">Un Cities: Skylines de agronomía cafetera · Autor: <strong>Lucas Mateo Tabares Franco</strong> · v0.6.1 menú de herramientas por categorías · Autoría y datos de los libros de Lucas · 100 % autónomo, sin conexión ni servidor externo</div>
+<div class="autor">Un Cities: Skylines de agronomía cafetera · Autor: <strong>Lucas Mateo Tabares Franco</strong> · v0.7.0 Conceptos Informáticos gamificados + menú por categorías · Autoría y datos de los libros de Lucas · 100 % autónomo, sin conexión ni servidor externo</div>
 <div id="hud" aria-live="polite"></div>
 <div id="save-warning" role="alert" aria-live="assertive" hidden></div>
 <div id="statusbar" aria-live="polite">🧰 Herramienta · 🗺️ Capa · 📐 Distancia · ⏱️ Velocidad</div>
@@ -85,11 +85,12 @@
       <button id="btn-reset">🔄 Partida nueva</button>
     </div>
     <details class="panel ayuda"><summary>🎮 Controles mando Xbox / teclado</summary><strong>Mando Xbox:</strong> cruceta/stick mueve el cursor · <strong>A</strong> construye/aplica · <strong>B</strong> demuele · <strong>X</strong> avanza mes · <strong>Menu</strong> pausa/normal/rápido/turbo · <strong>View</strong> pausa · <strong>Y</strong> cambia capa · <strong>LT/RT</strong> zoom · <strong>LB/RB</strong> cambia herramienta · <strong>R3</strong> distancia de siembra · <strong>stick derecho ↔</strong> distancia · <strong>stick derecho ↕</strong> cámara · <strong>L3</strong> comprar hectárea · <strong>Guide/Share o LB+RB</strong> panel de datos (B cierra).
-    <strong>Teclado:</strong> flechas/WASD, Enter construye, Espacio mes, P pausa, 1 normal, 2 rápido, 3 turbo, F distancia, Q/E herramienta, C capa, H hectárea, I panel datos, Esc cierra panel, +/- zoom. <strong>Ratón/táctil:</strong> arrastra para explorar, rueda para zoom, toca una parcela para construir. <strong>[ ]</strong> inclinación.</details>
+    <strong>Teclado:</strong> flechas/WASD, Enter construye, Espacio mes, <strong>7/8/9</strong> responde el reto de concepto, P pausa, 1 normal, 2 rápido, 3 turbo, F distancia, Q/E herramienta, C capa, H hectárea, I panel datos, Esc cierra panel, +/- zoom. <strong>Ratón/táctil:</strong> arrastra para explorar, rueda para zoom, toca una parcela para construir. <strong>[ ]</strong> inclinación.</details>
   </main>
   <aside>
     <div class="panel"><div id="msg"></div><div id="edu"></div><div id="tileinfo"></div><div id="sanidad">🩺 Sanidad: mueve el cursor a una parcela.</div></div>
     <div class="panel"><h2>🧭 Minimapa y capa</h2><canvas id="minimap" width="280" height="200" aria-label="Minimapa"></canvas><div id="layerinfo"></div></div>
+    <details class="panel" open><summary>🎓 Conceptos Informáticos (retos del podcast)</summary><div id="conceptos">Cargando retos…</div></details>
     <details class="panel"><summary>🏅 Misiones y objetivos</summary><div id="missions"></div><hr><div id="objectives"></div></details>
     <div class="panel"><div id="clima-tierra"></div></div>
     <div class="panel"><div id="credito-info"></div><hr><div id="flujo">💸 Flujo de caja: avanza un mes para ver el desglose.</div>
