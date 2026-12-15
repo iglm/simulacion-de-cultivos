@@ -5,7 +5,7 @@ de una vereda y construyes caminos, casas, bodega, beneficio, vivero, tanque de 
 plátano y asocio café+plátano, sombra y riego; aplicas ácidos húmicos y fertilización;
 controlas broca y roya; y sobrevives al clima, al precio del café y al crédito.
 
-**Autor: Lucas Mateo Tabares Franco** · v0.7.0 Conceptos Informáticos gamificados (13 retos del podcast desbloqueados trabajando la finca, XP/niveles/insignias), sobre el menú por categorías v0.6.1 y los props Text3D v0.6.0 · 100 % autónomo local (2026-12-14) · Licencia MIT
+**Autor: Lucas Mateo Tabares Franco** · v0.7.1 mapa jugable en celular (inspector y leyenda fuera del mapa, mapa fijo al bajar a las herramientas, toque sin mover la página; TV/mando intactos), sobre Conceptos Informáticos gamificados v0.7.0 y el menú por categorías v0.6.1 y los props Text3D v0.6.0 · 100 % autónomo local (2026-12-14) · Licencia MIT
 
 📄 **Descripción completa v0.3.0 (PDF, 21 páginas, con capturas):**
 [`Simulacion-de-Cultivos-descripcion-completa-v0.3.0.pdf`](Simulacion-de-Cultivos-descripcion-completa-v0.3.0.pdf)
@@ -411,7 +411,7 @@ código de los retos es propio, sin dependencia ni red: el juego sigue
 
 ## Estado y privacidad
 
-- **Estado:** v0.7.0 jugable en navegador/PWA; siguiente paso según
+- **Estado:** v0.7.1 jugable en navegador/PWA; siguiente paso según
   [`ROADMAP.md`](ROADMAP.md). Aún no ejecutado dentro de la Xbox ni publicado
   en Partner Center.
 - **Privacidad:** sin cuentas, sin claves, sin datos personales y sin red

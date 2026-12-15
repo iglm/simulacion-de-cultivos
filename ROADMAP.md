@@ -146,6 +146,17 @@ extrapolado / balance de juego) en `datos-libros.json`.
   proyección acotada y ordenada, construir/demoler, efectos tanque/cerca
   con clima igualado, offline sin red), captura Paso 10, CI verde.
 
+## v0.7.1 — Mapa jugable en celular (hecha, 2026-12-14)
+
+- En pantalla pequeña (≤900 px) inspector y leyenda ya no flotan sobre el
+  mapa: el inspector va como barra compacta debajo y la leyenda se oculta
+  (vive en el panel Minimapa y capa). El mapa queda fijo arriba mientras se
+  baja a las herramientas, tocarlo no mueve la página, HUD/estado compactos,
+  acciones en fila deslizable, Avanzar mes grande y guía/conceptos cerrados
+  al arranque. TV/mando (>900 px) sin cambios; simulación intacta.
+- Aceptación: bloque de pruebas v0.7.1 (CSS móvil sin overlay sobre el mapa,
+  mapa sticky, touch-action, orden mapa→herramientas→mes, versión coherente).
+
 ## v0.7.0 — Conceptos Informáticos gamificados (hecha, 2026-12-14)
 
 - [x] 13 retos del podcast Conceptos Informáticos con Ejemplos de Finca

@@ -20,7 +20,6 @@
   #statusbar{background:#0d1f0c;border:2px solid #c9a227;border-radius:10px;padding:6px 12px;
        font-size:clamp(14px,1.6vw,20px);margin-bottom:6px}
   .layout{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:10px;align-items:start} aside{max-height:82vh;overflow:auto;padding-right:2px} .categorias{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0}.categorias button{font-size:16px;padding:9px 12px}.categoria-ayuda{font-size:15px;opacity:.92;margin:2px 0 6px}.herramientas-categoria{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:6px}.herramientas-categoria button{min-width:0}
-  @media(max-width:900px){.layout{grid-template-columns:1fr}}
   canvas{width:100%;height:auto;max-height:68vh;object-fit:contain;background:#7fae56;border:3px solid #57a773;border-radius:12px;touch-action:manipulation}
   #palette{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:6px;margin:6px 0}
   button{background:#234d20;color:#fff;border:2px solid #57a773;border-radius:9px;
@@ -48,26 +47,61 @@
   #layer-legend{right:12px;bottom:12px;width:min(320px,42%);font-size:14px;line-height:1.3}
   .legend-gradient{height:14px;border:1px solid #fff;border-radius:7px;margin:5px 0 3px}
   .legend-labels{display:flex;justify-content:space-between;gap:8px;font-size:12px}
-  @media(max-width:900px){#map-inspector{max-width:58%}#layer-legend{width:52%}}
+  /* v0.7.1 móvil: el mapa manda. Nada flota sobre el mapa en pantalla pequeña:
+     inspector y leyenda salen del lienzo (inspector como barra compacta debajo,
+     leyenda oculta porque ya vive en el panel Minimapa y capa), el mapa queda
+     fijo arriba mientras se baja a las herramientas y se toca sin que la
+     página se mueva (touch-action:none). TV/mando (>900px) intactos. */
+  @media(max-width:900px){
+    body{padding:8px}
+    h1{font-size:20px}
+    .autor{font-size:11px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+    #hud{font-size:13px;padding:6px 8px;line-height:1.4}
+    #statusbar{font-size:13px;padding:6px 8px;white-space:nowrap;overflow-x:auto}
+    .layout{grid-template-columns:1fr}
+    main{display:flex;flex-direction:column}
+    .map-shell{order:1;position:sticky;top:6px;z-index:5;background:#10240f;padding-bottom:6px}
+    .acciones-mapa{order:2;flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px}
+    .acciones-mapa button{flex:0 0 auto;font-size:14px;padding:8px 10px}
+    #btn-local{display:none}
+    #palette{order:3}
+    .acciones-juego{order:4}
+    .acciones-juego button{flex:1 1 42%;font-size:15px;padding:10px}
+    #btn-month{flex:1 1 100%;font-size:17px;font-weight:800;background:#2e6b34}
+    .guia{order:5}
+    .panel-distancia{order:6}
+    .controles{order:7}
+    canvas#map{height:46dvh;max-height:none;object-fit:fill;touch-action:none}
+    .map-overlay{position:static;pointer-events:auto;backdrop-filter:none;box-shadow:none}
+    #map-inspector{max-width:none;margin-top:6px;font-size:13px;line-height:1.35;padding:6px 9px}
+    #map-inspector small{display:none}
+    #layer-legend{display:none}
+    .categorias{flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px}
+    .categorias button{flex:0 0 auto}
+    .herramientas-categoria{grid-template-columns:1fr 1fr}
+    aside{max-height:none;overflow:visible}
+    #minimap{width:100%;height:auto}
+    .panel{font-size:14px}
+  }
 </style>
 </head>
 <body>
 <h1>🌿 Simulación de Cultivos</h1>
-<div class="autor">Un Cities: Skylines de agronomía cafetera · Autor: <strong>Lucas Mateo Tabares Franco</strong> · v0.7.0 Conceptos Informáticos gamificados + menú por categorías · Autoría y datos de los libros de Lucas · 100 % autónomo, sin conexión ni servidor externo</div>
+<div class="autor">Un Cities: Skylines de agronomía cafetera · Autor: <strong>Lucas Mateo Tabares Franco</strong> · v0.7.1 mapa jugable en celular (sin paneles encima) + Conceptos Informáticos gamificados · Autoría y datos de los libros de Lucas · 100 % autónomo, sin conexión ni servidor externo</div>
 <div id="hud" aria-live="polite"></div>
 <div id="save-warning" role="alert" aria-live="assertive" hidden></div>
 <div id="statusbar" aria-live="polite">🧰 Herramienta · 🗺️ Capa · 📐 Distancia · ⏱️ Velocidad</div>
 <div class="layout">
   <main>
-    <div class="acciones"><button id="btn-layer">🗺️ Capa: Normal (C / Y)</button><button id="btn-zoom-out">➖ Zoom</button><button id="btn-zoom-in">➕ Zoom</button><button id="btn-tilt">⛰️ Inclinación / relieve</button><button id="btn-local">📴 100 % local</button></div>
+    <div class="acciones acciones-mapa"><button id="btn-layer">🗺️ Capa: Normal (C / Y)</button><button id="btn-zoom-out">➖ Zoom</button><button id="btn-zoom-in">➕ Zoom</button><button id="btn-tilt">⛰️ Inclinación / relieve</button><button id="btn-local">📴 100 % local</button></div>
     <div class="map-shell">
       <canvas id="map" width="1120" height="800" tabindex="0" aria-label="Mapa cartográfico continuo de la finca con superficie interpolada, hillshade, curvas de nivel, quebrada y camino; arrastra para explorar"></canvas>
       <div id="map-inspector" class="map-overlay" aria-live="polite">🎯 Inspector contextual</div>
       <div id="layer-legend" class="map-overlay" aria-live="polite">🗺️ Leyenda de capa</div>
     </div>
-    <details class="panel" open><summary>👋 Empieza aquí (3 pasos)</summary>1) En <strong>🌱 Sembrar</strong> elige Café o Café+Plátano. 2) Toca una parcela propia vacía del mapa (o muévete con cruceta/flechas y pulsa A/Enter). 3) Avanza el mes con <strong>X</strong> o Espacio y sigue las misiones de la derecha. Las demás herramientas están agrupadas: Construir, Manejo, Sanidad y Tierra.</details>
+    <details class="panel guia" open><summary>👋 Empieza aquí (3 pasos)</summary>1) En <strong>🌱 Sembrar</strong> elige Café o Café+Plátano. 2) Toca una parcela propia vacía del mapa (o muévete con cruceta/flechas y pulsa A/Enter). 3) Avanza el mes con <strong>X</strong> o Espacio y sigue las misiones de la derecha. Las demás herramientas están agrupadas: Construir, Manejo, Sanidad y Tierra.</details>
     <div id="palette" aria-label="Menú de herramientas por categorías"></div>
-    <div class="panel"><div id="spacinginfo"><strong>📐 Distancia de siembra:</strong> elige Café, Plátano o Café+Plátano.</div>
+    <div class="panel panel-distancia"><div id="spacinginfo"><strong>📐 Distancia de siembra:</strong> elige Café, Plátano o Café+Plátano.</div>
       <div class="acciones" aria-label="Distancia de siembra">
         <button data-spacing="amplia">📐 Amplia</button>
         <button data-spacing="estandar">📐 Estándar</button>
@@ -75,7 +109,7 @@
       </div>
       <small>La distancia cambia plantas/casilla, costo inicial, rendimiento, jornales, competencia y presión sanitaria. Tecla <strong>F</strong> o stick derecho del mando alterna.</small>
     </div>
-    <div class="acciones">
+    <div class="acciones acciones-juego">
       <button id="btn-month">📅 Avanzar mes (X / Espacio)</button>
       <button data-speed="pausa">⏸ Pausa (P)</button><button data-speed="normal">▶ Normal (1)</button><button data-speed="rapido">⏩ Rápido (2)</button><button data-speed="turbo">🚀 Turbo (3)</button>
       <button id="btn-hectarea">🧭 Comprar hectárea</button>
@@ -84,13 +118,13 @@
       <button id="btn-datos">📚 Datos de tus libros</button>
       <button id="btn-reset">🔄 Partida nueva</button>
     </div>
-    <details class="panel ayuda"><summary>🎮 Controles mando Xbox / teclado</summary><strong>Mando Xbox:</strong> cruceta/stick mueve el cursor · <strong>A</strong> construye/aplica · <strong>B</strong> demuele · <strong>X</strong> avanza mes · <strong>Menu</strong> pausa/normal/rápido/turbo · <strong>View</strong> pausa · <strong>Y</strong> cambia capa · <strong>LT/RT</strong> zoom · <strong>LB/RB</strong> cambia herramienta · <strong>R3</strong> distancia de siembra · <strong>stick derecho ↔</strong> distancia · <strong>stick derecho ↕</strong> cámara · <strong>L3</strong> comprar hectárea · <strong>Guide/Share o LB+RB</strong> panel de datos (B cierra).
+    <details class="panel ayuda controles"><summary>🎮 Controles mando Xbox / teclado</summary><strong>Mando Xbox:</strong> cruceta/stick mueve el cursor · <strong>A</strong> construye/aplica · <strong>B</strong> demuele · <strong>X</strong> avanza mes · <strong>Menu</strong> pausa/normal/rápido/turbo · <strong>View</strong> pausa · <strong>Y</strong> cambia capa · <strong>LT/RT</strong> zoom · <strong>LB/RB</strong> cambia herramienta · <strong>R3</strong> distancia de siembra · <strong>stick derecho ↔</strong> distancia · <strong>stick derecho ↕</strong> cámara · <strong>L3</strong> comprar hectárea · <strong>Guide/Share o LB+RB</strong> panel de datos (B cierra).
     <strong>Teclado:</strong> flechas/WASD, Enter construye, Espacio mes, <strong>7/8/9</strong> responde el reto de concepto, P pausa, 1 normal, 2 rápido, 3 turbo, F distancia, Q/E herramienta, C capa, H hectárea, I panel datos, Esc cierra panel, +/- zoom. <strong>Ratón/táctil:</strong> arrastra para explorar, rueda para zoom, toca una parcela para construir. <strong>[ ]</strong> inclinación.</details>
   </main>
   <aside>
     <div class="panel"><div id="msg"></div><div id="edu"></div><div id="tileinfo"></div><div id="sanidad">🩺 Sanidad: mueve el cursor a una parcela.</div></div>
     <div class="panel"><h2>🧭 Minimapa y capa</h2><canvas id="minimap" width="280" height="200" aria-label="Minimapa"></canvas><div id="layerinfo"></div></div>
-    <details class="panel" open><summary>🎓 Conceptos Informáticos (retos del podcast)</summary><div id="conceptos">Cargando retos…</div></details>
+    <details class="panel conceptos-panel" open><summary>🎓 Conceptos Informáticos (retos del podcast)</summary><div id="conceptos">Cargando retos…</div></details>
     <details class="panel"><summary>🏅 Misiones y objetivos</summary><div id="missions"></div><hr><div id="objectives"></div></details>
     <div class="panel"><div id="clima-tierra"></div></div>
     <div class="panel"><div id="credito-info"></div><hr><div id="flujo">💸 Flujo de caja: avanza un mes para ver el desglose.</div>

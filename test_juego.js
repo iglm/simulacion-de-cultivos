@@ -651,7 +651,7 @@ assert.strictEqual(back7.game.clima.fase,"nino"); assert.strictEqual(back7.game.
 assert.strictEqual(back7.ui.layer,"sanidad");
 // layout TV compacto + tarjetas fusionadas + statusbar en index; clima-tierra se actualiza en render
 const html7=fs6.readFileSync(__dirname+"/index.html","utf8");
-for(const marca of ["statusbar","max-height:68vh","Misiones y objetivos","details","5vh 5vw","pad-focus","v0.7.0"])
+for(const marca of ["statusbar","max-height:68vh","Misiones y objetivos","details","5vh 5vw","pad-focus","v0.7.1"])
   assert.ok(html7.includes(marca),"index TV sin "+marca);
 assert.strictEqual((html7.match(/id="clima-tierra"/g)||[]).length,1);
 assert.strictEqual((html7.match(/id="credito-info"/g)||[]).length,1);
@@ -708,7 +708,7 @@ assert.ok(goff.month>0&&G.hudSummary(goff).areaPropiaHa>1,"simulación local com
 const fuente8=fs6.readFileSync(__dirname+"/game.js","utf8"), html8=fs6.readFileSync(__dirname+"/index.html","utf8");
 for(const marca of ["smoothPath","mapLabel","curvas de nivel","projectTile","animateCamera","pointermove","wheel","btn-local","localAutonomyPlan","100 % autónomo","roundRect"])
   assert.ok(fuente8.includes(marca)||html8.includes(marca),"mapa continuo sin "+marca);
-for(const marca of ["v0.7.0","max-height:68vh","btn-tilt","btn-local","arrastra para explorar","statusbar","5vh 5vw","pad-focus","sin conexión ni servidor externo"])
+for(const marca of ["v0.7.1","max-height:68vh","btn-tilt","btn-local","arrastra para explorar","statusbar","5vh 5vw","pad-focus","sin conexión ni servidor externo"])
   assert.ok(html8.includes(marca),"index v0.5 sin "+marca);
 assert.ok(!/hostinger|simulacion\.lucasmateo|SERVER_ENDPOINTS|syncServer|fetch\s*\(/i.test(fuente8+html8),"no debe depender de servidor externo");
 assert.ok(!fs6.existsSync(__dirname+"/server"),"no debe existir carpeta de servidor");
@@ -725,7 +725,7 @@ console.log("OK v0.5.0 mapa continuo | zonas",JSON.stringify(mf8.zonas),"| tierr
   assert.ok(swFuente.includes('addEventListener("activate"')&&swFuente.includes("caches.keys()")&&swFuente.includes("caches.delete"),"sw activate debe purgar cachés viejas");
   const handlersA={}; const borradasA=[]; let claimedA=false;
   const sandboxA={console,
-    caches:{keys:async()=>["simulacion-de-cultivos-v0.4.3","simulacion-de-cultivos-v0.5.1","simulacion-de-cultivos-v0.6.1","simulacion-de-cultivos-v0.7.0","otra-cache-vieja"],
+    caches:{keys:async()=>["simulacion-de-cultivos-v0.4.3","simulacion-de-cultivos-v0.5.1","simulacion-de-cultivos-v0.6.1","simulacion-de-cultivos-v0.7.0","simulacion-de-cultivos-v0.7.1","otra-cache-vieja"],
       delete:async k=>{borradasA.push(k);return true;},
       open:async()=>({addAll:async()=>{}}),match:async()=>null},
     clients:{claim:async()=>{claimedA=true;}},
@@ -735,7 +735,7 @@ console.log("OK v0.5.0 mapa continuo | zonas",JSON.stringify(mf8.zonas),"| tierr
   assert.strictEqual(typeof handlersA.activate,"function","sw sin handler activate");
   let promesaA=null; handlersA.activate({waitUntil:p=>{promesaA=p;}});
   await promesaA;
-  assert.deepStrictEqual(borradasA.sort(),["otra-cache-vieja","simulacion-de-cultivos-v0.4.3","simulacion-de-cultivos-v0.5.1","simulacion-de-cultivos-v0.6.1"],"activate debe borrar solo cachés anteriores");
+  assert.deepStrictEqual(borradasA.sort(),["otra-cache-vieja","simulacion-de-cultivos-v0.4.3","simulacion-de-cultivos-v0.5.1","simulacion-de-cultivos-v0.6.1","simulacion-de-cultivos-v0.7.0"],"activate debe borrar solo cachés anteriores");
   assert.strictEqual(claimedA,true,"activate debe reclamar clientes tras purgar");
   // Guardado: fallo de localStorage visible, estado y migración intactos
   let gA=G.newGame(1234); gA.money=77777; G.setSpeed(gA,"rapido");
@@ -758,8 +758,8 @@ console.log("OK v0.5.0 mapa continuo | zonas",JSON.stringify(mf8.zonas),"| tierr
   // Coherencia de versión v0.5.0 / manifest / MSIX / SW / index
   const pcA=JSON.parse(fs6.readFileSync(__dirname+"/msix/partner-center.json","utf8"));
   const manA=JSON.parse(fs6.readFileSync(__dirname+"/manifest.webmanifest","utf8"));
-  assert.strictEqual(G.APP_VERSION,"0.7.0");
-  assert.strictEqual(pcA.version,G.APP_VERSION+".0","MSIX debe ser 0.7.0.0");
+  assert.strictEqual(G.APP_VERSION,"0.7.1");
+  assert.strictEqual(pcA.version,G.APP_VERSION+".0","MSIX debe ser 0.7.1.0");
   assert.ok(pcA.packageIdentityName.startsWith("REPLACE_WITH_")&&pcA.publisher.startsWith("REPLACE_WITH_")&&pcA.pwaUrl.startsWith("REPLACE_WITH_"),"identidad/publisher/URL no se tocan en Paso A");
   assert.ok(swFuente.includes("simulacion-de-cultivos-v"+G.APP_VERSION),"cache SW debe llevar v0.6.0");
   assert.ok(htmlA.includes("v"+G.APP_VERSION),"index debe mostrar v0.6.0");
@@ -776,9 +776,9 @@ console.log("OK v0.5.0 mapa continuo | zonas",JSON.stringify(mf8.zonas),"| tierr
     assert.ok(fuenteA.includes("b["+i+"]"),"botón mando "+i+" sin handler");
   // Checklist Xbox Dev Mode completo
   const checklistA=fs6.readFileSync(__dirname+"/docs/XBOX-DEV-MODE-MSIX.md","utf8");
-  for(const marca of ["PWABuilder","Package for Stores","Product identity","0.7.0.0","11443","12 meses","Cerrar y reabrir","offline","TV safe area","sin publicar","save-warning","cachés"])
+  for(const marca of ["PWABuilder","Package for Stores","Product identity","0.7.1.0","11443","12 meses","Cerrar y reabrir","offline","TV safe area","sin publicar","save-warning","cachés"])
     assert.ok(checklistA.includes(marca),"checklist Paso A sin "+marca);
-  console.log("OK Paso A v0.5.0 endurecimiento | SW purga cachés viejas, guardado visible sin mutar estado, versión 0.7.0/0.7.0.0 coherente, mando 18 botones/17 acciones sin huérfanas, checklist Dev Mode");
+  console.log("OK Paso A v0.5.0 endurecimiento | SW purga cachés viejas, guardado visible sin mutar estado, versión 0.7.1/0.7.1.0 coherente, mando 18 botones/17 acciones sin huérfanas, checklist Dev Mode");
 })().catch(e=>{console.error(e);process.exit(1);});
 
 
@@ -842,7 +842,7 @@ console.log("OK v0.5.0 mapa continuo | zonas",JSON.stringify(mf8.zonas),"| tierr
   const platJoven=Object.assign({},joven,{type:"platano",age:4}),platAdulto=Object.assign({},platJoven,{age:14});
   assert.ok(G.coverageVisual(platAdulto,1).alturaPlatano>G.coverageVisual(platJoven,1).alturaPlatano);
   // HUD flotante mínimo + inspector + leyenda sobre el mapa
-  for(const marca of ["map-shell","map-overlay","map-inspector","layer-legend","legend-gradient","v0.7.0"])
+  for(const marca of ["map-shell","map-overlay","map-inspector","layer-legend","legend-gradient","v0.7.1"])
     assert.ok(htmlC.includes(marca),"HUD flotante sin "+marca);
   for(const marca of ["drawSurface","hillshadeAt","contourSegments","smoothPolyline","thematicColor","updateLegend","map-inspector","layer-legend","coverageVisual","projectPoint"])
     assert.ok(fuenteC.includes(marca),"render cartográfico sin "+marca);
@@ -1007,4 +1007,39 @@ console.log("OK v0.5.0 mapa continuo | zonas",JSON.stringify(mf8.zonas),"| tierr
   const bloque=juegoK.slice(juegoK.indexOf("v0.7.0 Conceptos"),juegoK.indexOf("function balanceEstrategias"));
   assert.ok(!/https?:\/\/|fetch\s*\(/i.test(bloque.replace("HKUDS/Game-Anything","")),"conceptos sin red");
   console.log("OK v0.7.0 conceptos gamificados | 13 retos desbloqueados por acciones, XP 100/50+bono racha sin doble cobro, 5 niveles e insignias, guardado migra, offline");
+}
+
+
+// ---- v0.7.1 mapa jugable en celular (sin paneles encima del mapa) ----
+{
+  const fsM=require("fs");
+  const htmlM=fsM.readFileSync(__dirname+"/index.html","utf8");
+  const juegoM=fsM.readFileSync(__dirname+"/game.js","utf8");
+  const movil=htmlM.slice(htmlM.indexOf("@media(max-width:900px)"));
+  assert.ok(movil.length>500,"bloque CSS móvil presente");
+  // nada flota sobre el mapa en pantalla pequeña
+  assert.ok(movil.includes(".map-overlay{position:static"),"overlay fuera del mapa en móvil");
+  assert.ok(movil.includes("#layer-legend{display:none}"),"leyenda oculta en móvil (vive en panel Minimapa)");
+  assert.ok(movil.includes("#map-inspector{max-width:none"),"inspector barra compacta bajo el mapa");
+  assert.ok(!movil.includes("max-width:58%")&&!movil.includes("width:52%"),"sin overlays porcentuales viejos tapando el mapa");
+  // mapa visible y jugable: fijo arriba, alto real, toque sin mover la página
+  assert.ok(movil.includes(".map-shell{order:1;position:sticky"),"mapa primero y fijo al bajar");
+  assert.ok(movil.includes("canvas#map{height:46dvh"),"mapa con alto jugable en celular");
+  assert.ok(movil.includes("touch-action:none"),"tocar/arrastrar el mapa no mueve la página");
+  assert.ok(movil.includes("body{padding:8px}"),"sin safe-area de TV en celular");
+  assert.ok(movil.includes("#btn-month{flex:1 1 100%"),"Avanzar mes grande y alcanzable");
+  assert.ok(movil.includes(".acciones-mapa{order:2;flex-wrap:nowrap;overflow-x:auto"),"acciones del mapa en fila deslizable");
+  // orden móvil mapa -> acciones -> herramientas -> mes -> guía
+  const orden=[".map-shell{order:1",".acciones-mapa{order:2","#palette{order:3",".acciones-juego{order:4",".guia{order:5"];
+  for(let i=1;i<orden.length;i++)assert.ok(movil.indexOf(orden[i-1])<movil.indexOf(orden[i]),"orden móvil "+orden[i]);
+  for(const marca of ["acciones-mapa","acciones-juego","panel-distancia","conceptos-panel"])
+    assert.ok(htmlM.includes(marca),"clase móvil "+marca);
+  assert.ok(juegoM.includes('matchMedia("(max-width:900px)")'),"guía/conceptos cerrados al arranque en móvil");
+  // TV/mando intactos: safe area y overlay flotante siguen fuera del bloque móvil
+  const escritorio=htmlM.slice(0,htmlM.indexOf("@media(max-width:900px)"));
+  assert.ok(escritorio.includes("padding:5vh 5vw"),"TV safe area intacta");
+  assert.ok(escritorio.includes(".map-overlay{position:absolute"),"overlay flotante intacto en TV");
+  assert.ok(escritorio.includes("max-height:68vh"),"alto de mapa TV intacto");
+  assert.strictEqual(G.APP_VERSION,"0.7.1");
+  console.log("OK v0.7.1 móvil | mapa sin paneles encima, fijo y tocable sin mover la página, mes grande, TV/mando intactos");
 }

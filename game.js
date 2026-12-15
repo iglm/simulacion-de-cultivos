@@ -5,7 +5,7 @@ const W = 14, H = 10;
 const DATOS = (typeof DATOS_LIBROS!=="undefined")?DATOS_LIBROS:require("./datos.js");
 const PROPS = (typeof PROPS_TEXT3D!=="undefined")?PROPS_TEXT3D:require("./props-text3d.js");
 const P = {}; DATOS.parametros.forEach(p=>P[p.id]=p.valor);
-/* v0.7.0 Conceptos Informáticos gamificados: 13 retos del podcast desbloqueados por acciones reales en la finca, XP/niveles/insignias, ideas de Game-Anything (MIT) con código propio. v0.6.1 menú por categorías. v0.6.0 props Text3D: casa/bodega/beneficiadero/vivero/tanque/cerca son geometría paramétrica real de Text3D Engine (motor propio MIT), horneada en props-text3d.js, proyectada isométrico en canvas; tanque y cerca construibles con efecto de balance. v0.5.1 render cartográfico continuo: superficie interpolada hillshade/curvas/capas con leyenda/HUD flotante. v0.5.0 mapa continuo finca real: relieve/cámara suave/valor tierra/100 % autónomo local. v0.4.3 Paso 7 calidad/Xbox: HUD coherente (fuente única hudSummary), sin presiones en casillas sin lote, layout TV compacto. v0.4.2 Xbox/TV mando completo, guardado v2/migración y MSIX Dev Mode. v0.4.1 Paso 5: distancia de siembra, capital/crédito inicial y ritmo turbo. v0.4.0 salto escala: tierra/clima ENSO/altitud/vivero/3D. v0.3.3 Paso 3: manejo integrado sanitario sin soluciones mágicas. v0.3.2 Paso 2: balance café/plátano/asocio y flujo de caja transparente. v0.3.1 ritmo/misiones/mensajes; v0.3.0 terreno; v0.2.0 data-driven desde datos-libros.json (libros de Lucas). */
+/* v0.7.1 móvil: mapa sin paneles encima en pantalla pequeña, mapa fijo al bajar a herramientas, toque sin mover la página; TV/mando intactos. v0.7.0 Conceptos Informáticos gamificados: 13 retos del podcast desbloqueados por acciones reales en la finca, XP/niveles/insignias, ideas de Game-Anything (MIT) con código propio. v0.6.1 menú por categorías. v0.6.0 props Text3D: casa/bodega/beneficiadero/vivero/tanque/cerca son geometría paramétrica real de Text3D Engine (motor propio MIT), horneada en props-text3d.js, proyectada isométrico en canvas; tanque y cerca construibles con efecto de balance. v0.5.1 render cartográfico continuo: superficie interpolada hillshade/curvas/capas con leyenda/HUD flotante. v0.5.0 mapa continuo finca real: relieve/cámara suave/valor tierra/100 % autónomo local. v0.4.3 Paso 7 calidad/Xbox: HUD coherente (fuente única hudSummary), sin presiones en casillas sin lote, layout TV compacto. v0.4.2 Xbox/TV mando completo, guardado v2/migración y MSIX Dev Mode. v0.4.1 Paso 5: distancia de siembra, capital/crédito inicial y ritmo turbo. v0.4.0 salto escala: tierra/clima ENSO/altitud/vivero/3D. v0.3.3 Paso 3: manejo integrado sanitario sin soluciones mágicas. v0.3.2 Paso 2: balance café/plátano/asocio y flujo de caja transparente. v0.3.1 ritmo/misiones/mensajes; v0.3.0 terreno; v0.2.0 data-driven desde datos-libros.json (libros de Lucas). */
 const TOOLS = {
   camino:{name:"Camino",cost:240,icon:"🛣️",color:"#b8a888",desc:"Conecta parcelas: +rendimiento y cosecha más barata."},
   casa:{name:"Casa",cost:2700,icon:"🏠",color:"#e8b04b",desc:"Vivienda: +4 trabajadores disponibles."},
@@ -1025,7 +1025,7 @@ function objectives(g){
 }
 
 /* ---------- v0.4.2 Xbox/TV: mando, guardado y migración (lógica pura) ---------- */
-const APP_VERSION="0.7.0";
+const APP_VERSION="0.7.1";
 const SAVE_VERSION=2, SAVE_KEY="simulacion-de-cultivos", SAVE_KEY_VIEJA="vereda-viva";
 const PAD_MAP={0:"construir",1:"demoler-cerrar",2:"avanzar-mes",3:"capa",4:"herramienta-anterior",5:"herramienta-siguiente",
   6:"zoom-menos",7:"zoom-mas",8:"pausa",9:"velocidad",10:"comprar-hectarea",11:"distancia",
@@ -1079,6 +1079,9 @@ if(typeof document!=="undefined"){
   let tool=ui0.tool,cursor=ui0.cursor,timer=null,layer=ui0.layer,cam=normalizeCamera(ui0.cam),zoom=cam.zoom,panelDatosAbierto=ui0.panelDatos,lastTick=0;
   const $=id=>document.getElementById(id);
   const canvas=$("map"),ctx=canvas.getContext("2d");
+  if(window.matchMedia&&window.matchMedia("(max-width:900px)").matches){
+    document.querySelectorAll("details.guia,details.conceptos-panel").forEach(d=>d.removeAttribute("open"));
+  }
   function uiState(){cam=normalizeCamera(cam);zoom=cam.zoom;return{cursor,tool,layer,zoom,cam,panelDatos:panelDatosAbierto};}
   function save(){const r=saveToStorage(localStorage,g,uiState());
     const aviso=$("save-warning");
@@ -1370,7 +1373,7 @@ if(typeof document!=="undefined"){
   const btnTilt=$("btn-tilt"); if(btnTilt)btnTilt.onclick=()=>applyCamera(tiltCamera(cam,cam.targetTilt>0.62?-0.22:0.14));
   const btnLocal=$("btn-local"); if(btnLocal)btnLocal.onclick=()=>{const p=localAutonomyPlan(g,uiState());render("📴 100 % autónomo local: sin conexión ni servidor externo. Respaldo local "+p.payload.checksum+".");};
   const panelDatos=$("datos-libros");
-  if(panelDatos)panelDatos.innerHTML="<strong>📚 Datos de tus libros (v0.7.0)</strong><br>"+DATOS.parametros.map(p=>
+  if(panelDatos)panelDatos.innerHTML="<strong>📚 Datos de tus libros (v0.7.1)</strong><br>"+DATOS.parametros.map(p=>
     "• <b>"+p.id+"</b>: "+p.valor+" "+p.unidad+" <i>["+p.etiqueta+"]</i><br><small>"+p.fuente+" — "+p.uso_en_juego+"</small>").join("<br>");
   const btnDatos=$("btn-datos"); if(btnDatos)btnDatos.onclick=()=>togglePanelDatos();
   $("btn-loan").onclick=()=>act(()=>loan(g));
@@ -1464,7 +1467,7 @@ if(typeof document!=="undefined"){
     advanceMonth:nextMonth,buyHectare:()=>act(()=>buyHectare(g)),buyLand:(x,y)=>act(()=>buyLand(g,x,y)),loan:()=>act(()=>loan(g)),render,tools:TOOLS,setSpeed:applySpeed,setSpacing:(crop,id)=>act(()=>setSpacing(g,crop,id)),cycleSpacing:(crop)=>act(()=>cycleSpacing(g,crop)),spacing:SPACING,creditInfo:()=>creditInfo(g),guidedMissions:()=>guidedMissions(g),conceptos:()=>conceptosEstado(g),conceptoActual:()=>conceptoActual(g),responderConcepto:(id,i)=>{const r=responderConcepto(g,id,i);window.__conceptoFeedback=r.msg;render(r.msg);return r;},inspectTile:(x,y)=>inspectTile(g,x,y),padAction,save,uiState,serialize:()=>serializeGame(g,uiState()),togglePanelDatos,setLayer:(l)=>setLayer(l)};
   if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
   if(panelDatosAbierto){const d=$("panel-datos");if(d)d.hidden=false;}
-  render("🎓 v0.7.0 Conceptos Informáticos en el juego: retos del podcast que se desbloquean trabajando la finca (panel 🎓, teclas 7/8/9). Menú por categorías: Sembrar, Construir, Manejo, Sanidad y Tierra. Mando: A construye, B demuele, X mes, Y capa, LB/RB herramienta, LT/RT zoom. Guardado local v"+SAVE_VERSION+".");
+  render("🎓 v0.7.1 Conceptos Informáticos en el juego: retos del podcast que se desbloquean trabajando la finca (panel 🎓, teclas 7/8/9). Menú por categorías: Sembrar, Construir, Manejo, Sanidad y Tierra. Mando: A construye, B demuele, X mes, Y capa, LB/RB herramienta, LT/RT zoom. Guardado local v"+SAVE_VERSION+".");
   if(false)render("🏠 v0.6.0 props Text3D (casa, beneficiadero, tanque, cerca, vivero) sobre el render cartográfico: arrastra para explorar, rueda/LT-RT zoom, [ ] inclinación. Mando Xbox listo: A construye, B demuele/cierra, X mes, Y capa, LB/RB herramienta, LT/RT zoom, L3 hectárea, R3 distancia, Menu velocidad, Guide/LB+RB datos. Guardado local v"+SAVE_VERSION+".");
   if(g.speed!=="pausa")applySpeed(g.speed);
   let lastFrame=performance.now();
