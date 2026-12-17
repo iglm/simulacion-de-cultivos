@@ -1,3 +1,5 @@
+🌐 [Español](README.md) · [English](README.en.md) · [中文简体](README.zh-CN.md) · [Português](README.pt.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Русский](README.ru.md) · [हिन्दी](README.hi.md)
+
 # Simulación de Cultivos
 
 Un juego tipo *Cities: Skylines* pero de **agronomía cafetera**: eres el alcalde agrónomo
