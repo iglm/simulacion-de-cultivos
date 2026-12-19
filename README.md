@@ -355,7 +355,7 @@ flujo transparente que suma por rubros con interés 1,5 %/mes, labores/abonos/
 construcción/abono a deuda registrados y explicación cuando la caja baja;
 deshoje baja sigatoka (picudo/moko no, desde v0.3.3) y moko se explica como erradicación; 46 parámetros
 intactos. Captura Paso 2: `captura-paso2.png`.
-Resultado v0.3.1: `node test_juego.js` verifica flujo completo, 46 parámetros con fuente/etiqueta, terreno protegido, efecto/costo de labores, capas, migración de guardado viejo y el Paso 1: pausa avanza 0 meses, 1x avanza 1 y 2x avanza 2 por intervalo; misiones de plátano temprano, manejo cultural y proteger agua se cumplen con bono único; mensajes de húmicos/sigatoka, deshoje 8–9 hojas, zoqueo y quebrada presentes y breves. Capturas por capa: `captura-capa-normal.png`, `captura-capa-suelo.png`, `captura-capa-sanidad.png`, `captura-capa-humedad.png`, `captura-capa-aptitud.png`; captura Paso 1: `captura-paso1.png`.
+Resultado v0.3.1: `node test_juego.js` verifica flujo completo, 46 parámetros con fuente/etiqueta, terreno protegido, efecto/costo de labores, capas, migración de guardado viejo y el Paso 1: pausa avanza 0 meses, 1x avanza 1 y 2x avanza 2 por intervalo; misiones de plátano temprano, manejo cultural y proteger agua se cumplen con bono único; mensajes de húmicos/sigatoka, deshoje 8–9 hojas, zoqueo y quebrada presentes y breves. Capturas por capa: `captura-mapa.png`, `captura-capa-suelo.png`, `captura-capa-sanidad.png`, `captura-capa-humedad.png`, `captura-capa-aptitud.png`; captura Paso 1: `captura-paso1.png`.
 Esta VM no tiene navegador gráfico; la captura es render PIL del estado real del juego.
 
 ## Estructura
