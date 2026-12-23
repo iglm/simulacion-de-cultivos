@@ -222,6 +222,64 @@ Simulacion-de-Cultivos-descripcion-completa-v0.3.0.pdf  descripción completa v0
 
 > 歴史：旧内部名「Vereda Viva」（初期プロトタイプ v0.1.0–v0.2.0）；2026-12-13から見える公式名は **Simulación de Cultivos** です。
 
+
+---
+
+<!-- m374-mapa-visual -->
+## 🗺️ リポジトリのビジュアルマップ
+
+[![Last commit](https://img.shields.io/github/last-commit/iglm/simulacion-de-cultivos?style=flat-square)](https://github.com/iglm/simulacion-de-cultivos/commits) [![Repo size](https://img.shields.io/github/repo-size/iglm/simulacion-de-cultivos?style=flat-square)](https://github.com/iglm/simulacion-de-cultivos) [![Top language](https://img.shields.io/github/languages/top/iglm/simulacion-de-cultivos?style=flat-square)](https://github.com/iglm/simulacion-de-cultivos) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg?style=flat-square)](LICENSE) [![CI](https://github.com/iglm/simulacion-de-cultivos/actions/workflows/ci.yml/badge.svg)](https://github.com/iglm/simulacion-de-cultivos/actions/workflows/ci.yml)
+
+このマップは、リポジトリが今日実際に含むものだけをまとめます：ツリー内の 59 ファイル、主言語 JavaScript、ライセンス MIT。上のバッジはGitHubの動的バッジ（最終コミット、サイズ、言語）で、手書きの数字ではありません。リポジトリが変わればバッジも自動で変わります。
+
+### アーキテクチャと流れの概要
+
+```mermaid
+flowchart LR
+  U["ユーザー"]
+  G["ブラウザゲーム（PWA）"]
+  MA["地図と作物のレイヤー"]
+  SI["書籍データによるシミュレーション"]
+  B["DOI付き書籍"]
+  U --> G
+  G --> MA
+  MA --> SI
+  B --> SI
+```
+
+| 探しているもの | どこにあるか | 使い方／入り方 |
+|---|---|---|
+| `ROADMAP.md` | [`ROADMAP.md`](ROADMAP.md) | リンク先のフォルダやファイルを開き、そのREADMEやガイドに従ってください。 |
+| `Simulacion-de-Cultivos-descripcion-completa-v0.3.0.pdf` | [`Simulacion-de-Cultivos-descripcion-completa-v0.3.0.pdf`](Simulacion-de-Cultivos-descripcion-completa-v0.3.0.pdf) | リンク先のフォルダやファイルを開き、そのREADMEやガイドに従ってください。 |
+| `captura-capa-aptitud.png` | [`captura-capa-aptitud.png`](captura-capa-aptitud.png) | リンク先のフォルダやファイルを開き、そのREADMEやガイドに従ってください。 |
+| `captura-capa-humedad.png` | [`captura-capa-humedad.png`](captura-capa-humedad.png) | リンク先のフォルダやファイルを開き、そのREADMEやガイドに従ってください。 |
+| `captura-capa-sanidad.png` | [`captura-capa-sanidad.png`](captura-capa-sanidad.png) | リンク先のフォルダやファイルを開き、そのREADMEやガイドに従ってください。 |
+| `captura-capa-suelo.png` | [`captura-capa-suelo.png`](captura-capa-suelo.png) | リンク先のフォルダやファイルを開き、そのREADMEやガイドに従ってください。 |
+| `captura-mapa.png` | [`captura-mapa.png`](captura-mapa.png) | リンク先のフォルダやファイルを開き、そのREADMEやガイドに従ってください。 |
+| `captura-paso1.png` | [`captura-paso1.png`](captura-paso1.png) | リンク先のフォルダやファイルを開き、そのREADMEやガイドに従ってください。 |
+| `captura-paso10.png` | [`captura-paso10.png`](captura-paso10.png) | リンク先のフォルダやファイルを開き、そのREADMEやガイドに従ってください。 |
+| `captura-paso2.png` | [`captura-paso2.png`](captura-paso2.png) | リンク先のフォルダやファイルを開き、そのREADMEやガイドに従ってください。 |
+| `captura-paso3.png` | [`captura-paso3.png`](captura-paso3.png) | リンク先のフォルダやファイルを開き、そのREADMEやガイドに従ってください。 |
+| `captura-paso4.png` | [`captura-paso4.png`](captura-paso4.png) | リンク先のフォルダやファイルを開き、そのREADMEやガイドに従ってください。 |
+| `captura-paso5.png` | [`captura-paso5.png`](captura-paso5.png) | リンク先のフォルダやファイルを開き、そのREADMEやガイドに従ってください。 |
+| `captura-paso6.png` | [`captura-paso6.png`](captura-paso6.png) | リンク先のフォルダやファイルを開き、そのREADMEやガイドに従ってください。 |
+| `captura-paso7.png` | [`captura-paso7.png`](captura-paso7.png) | リンク先のフォルダやファイルを開き、そのREADMEやガイドに従ってください。 |
+| `captura-paso8.png` | [`captura-paso8.png`](captura-paso8.png) | リンク先のフォルダやファイルを開き、そのREADMEやガイドに従ってください。 |
+| `captura-paso9.png` | [`captura-paso9.png`](captura-paso9.png) | リンク先のフォルダやファイルを開き、そのREADMEやガイドに従ってください。 |
+| `datos-libros.json` | [`datos-libros.json`](datos-libros.json) | リンク先のフォルダやファイルを開き、そのREADMEやガイドに従ってください。 |
+| `datos.js` | [`datos.js`](datos.js) | リンク先のフォルダやファイルを開き、そのREADMEやガイドに従ってください。 |
+| ドキュメント（docs/） | [`docs/`](docs/) | リンク先のフォルダやファイルを開き、そのREADMEやガイドに従ってください。 |
+
+### 実際の形態・プラットフォーム・バージョン
+
+| 形態／プラットフォーム | どこにあるか | 正直な注記 |
+|---|---|---|
+| PWA / navegador | [index.html](index.html) | このREADMEの上のセクションに手順の詳細があります。 |
+| MSIX / Xbox | [msix/](msix/) | このREADMEの上のセクションに手順の詳細があります。 |
+| Capturas reales | [captura-mapa.png](captura-mapa.png) | このREADMEの上のセクションに手順の詳細があります。 |
+
+著者：**Lucas Mateo Tabares Franco** · ライセンス MIT · リポジトリ：[`iglm/simulacion-de-cultivos`](https://github.com/iglm/simulacion-de-cultivos)
+
 <!-- donaciones-lucas-mateo -->
 ## このプロジェクトを支援する
 

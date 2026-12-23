@@ -222,6 +222,64 @@ Simulacion-de-Cultivos-descripcion-completa-v0.3.0.pdf  descripción completa v0
 
 > इतिहास: पुराना आंतरिक नाम «Vereda Viva» (प्रारंभिक प्रोटोटाइप v0.1.0–v0.2.0); 2026-12-13 से दृश्य आधिकारिक नाम **Simulación de Cultivos** है।
 
+
+---
+
+<!-- m374-mapa-visual -->
+## 🗺️ रिपॉज़िटरी का दृश्य मानचित्र
+
+[![Last commit](https://img.shields.io/github/last-commit/iglm/simulacion-de-cultivos?style=flat-square)](https://github.com/iglm/simulacion-de-cultivos/commits) [![Repo size](https://img.shields.io/github/repo-size/iglm/simulacion-de-cultivos?style=flat-square)](https://github.com/iglm/simulacion-de-cultivos) [![Top language](https://img.shields.io/github/languages/top/iglm/simulacion-de-cultivos?style=flat-square)](https://github.com/iglm/simulacion-de-cultivos) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg?style=flat-square)](LICENSE) [![CI](https://github.com/iglm/simulacion-de-cultivos/actions/workflows/ci.yml/badge.svg)](https://github.com/iglm/simulacion-de-cultivos/actions/workflows/ci.yml)
+
+यह मानचित्र केवल वही सारांशित करता है जो रिपॉज़िटरी में आज सचमुच है: ट्री में 59 फ़ाइलें, मुख्य भाषा JavaScript और लाइसेंस MIT। ऊपर के बैज GitHub के गतिशील बैज हैं (अंतिम कमिट, आकार और भाषा), हाथ से लिखे आंकड़े नहीं; रिपॉज़िटरी बदले तो बैज अपने आप बदलता है।
+
+### एक नज़र में आर्किटेक्चर और प्रवाह
+
+```mermaid
+flowchart LR
+  U["उपयोगकर्ता"]
+  G["ब्राउज़र में खेल (PWA)"]
+  MA["मानचित्र और फ़सल परतें"]
+  SI["पुस्तकों के डेटा से सिमुलेशन"]
+  B["DOI वाली पुस्तकें"]
+  U --> G
+  G --> MA
+  MA --> SI
+  B --> SI
+```
+
+| आप क्या चाहते हैं | कहाँ है | कैसे उपयोग करें / प्रवेश करें |
+|---|---|---|
+| `ROADMAP.md` | [`ROADMAP.md`](ROADMAP.md) | लिंक किया फ़ोल्डर या फ़ाइल खोलें और उसके README या गाइड का पालन करें। |
+| `Simulacion-de-Cultivos-descripcion-completa-v0.3.0.pdf` | [`Simulacion-de-Cultivos-descripcion-completa-v0.3.0.pdf`](Simulacion-de-Cultivos-descripcion-completa-v0.3.0.pdf) | लिंक किया फ़ोल्डर या फ़ाइल खोलें और उसके README या गाइड का पालन करें। |
+| `captura-capa-aptitud.png` | [`captura-capa-aptitud.png`](captura-capa-aptitud.png) | लिंक किया फ़ोल्डर या फ़ाइल खोलें और उसके README या गाइड का पालन करें। |
+| `captura-capa-humedad.png` | [`captura-capa-humedad.png`](captura-capa-humedad.png) | लिंक किया फ़ोल्डर या फ़ाइल खोलें और उसके README या गाइड का पालन करें। |
+| `captura-capa-sanidad.png` | [`captura-capa-sanidad.png`](captura-capa-sanidad.png) | लिंक किया फ़ोल्डर या फ़ाइल खोलें और उसके README या गाइड का पालन करें। |
+| `captura-capa-suelo.png` | [`captura-capa-suelo.png`](captura-capa-suelo.png) | लिंक किया फ़ोल्डर या फ़ाइल खोलें और उसके README या गाइड का पालन करें। |
+| `captura-mapa.png` | [`captura-mapa.png`](captura-mapa.png) | लिंक किया फ़ोल्डर या फ़ाइल खोलें और उसके README या गाइड का पालन करें। |
+| `captura-paso1.png` | [`captura-paso1.png`](captura-paso1.png) | लिंक किया फ़ोल्डर या फ़ाइल खोलें और उसके README या गाइड का पालन करें। |
+| `captura-paso10.png` | [`captura-paso10.png`](captura-paso10.png) | लिंक किया फ़ोल्डर या फ़ाइल खोलें और उसके README या गाइड का पालन करें। |
+| `captura-paso2.png` | [`captura-paso2.png`](captura-paso2.png) | लिंक किया फ़ोल्डर या फ़ाइल खोलें और उसके README या गाइड का पालन करें। |
+| `captura-paso3.png` | [`captura-paso3.png`](captura-paso3.png) | लिंक किया फ़ोल्डर या फ़ाइल खोलें और उसके README या गाइड का पालन करें। |
+| `captura-paso4.png` | [`captura-paso4.png`](captura-paso4.png) | लिंक किया फ़ोल्डर या फ़ाइल खोलें और उसके README या गाइड का पालन करें। |
+| `captura-paso5.png` | [`captura-paso5.png`](captura-paso5.png) | लिंक किया फ़ोल्डर या फ़ाइल खोलें और उसके README या गाइड का पालन करें। |
+| `captura-paso6.png` | [`captura-paso6.png`](captura-paso6.png) | लिंक किया फ़ोल्डर या फ़ाइल खोलें और उसके README या गाइड का पालन करें। |
+| `captura-paso7.png` | [`captura-paso7.png`](captura-paso7.png) | लिंक किया फ़ोल्डर या फ़ाइल खोलें और उसके README या गाइड का पालन करें। |
+| `captura-paso8.png` | [`captura-paso8.png`](captura-paso8.png) | लिंक किया फ़ोल्डर या फ़ाइल खोलें और उसके README या गाइड का पालन करें। |
+| `captura-paso9.png` | [`captura-paso9.png`](captura-paso9.png) | लिंक किया फ़ोल्डर या फ़ाइल खोलें और उसके README या गाइड का पालन करें। |
+| `datos-libros.json` | [`datos-libros.json`](datos-libros.json) | लिंक किया फ़ोल्डर या फ़ाइल खोलें और उसके README या गाइड का पालन करें। |
+| `datos.js` | [`datos.js`](datos.js) | लिंक किया फ़ोल्डर या फ़ाइल खोलें और उसके README या गाइड का पालन करें। |
+| दस्तावेज़ (docs/) | [`docs/`](docs/) | लिंक किया फ़ोल्डर या फ़ाइल खोलें और उसके README या गाइड का पालन करें। |
+
+### वास्तविक रूप, प्लेटफ़ॉर्म और संस्करण
+
+| रूप / प्लेटफ़ॉर्म | कहाँ है | ईमानदार टिप्पणी |
+|---|---|---|
+| PWA / navegador | [index.html](index.html) | इस README के ऊपर के खंडों में चरण-दर-चरण विवरण है। |
+| MSIX / Xbox | [msix/](msix/) | इस README के ऊपर के खंडों में चरण-दर-चरण विवरण है। |
+| Capturas reales | [captura-mapa.png](captura-mapa.png) | इस README के ऊपर के खंडों में चरण-दर-चरण विवरण है। |
+
+लेखक: **Lucas Mateo Tabares Franco** · लाइसेंस MIT · रिपॉज़िटरी: [`iglm/simulacion-de-cultivos`](https://github.com/iglm/simulacion-de-cultivos)
+
 <!-- donaciones-lucas-mateo -->
 ## इस परियोजना का समर्थन करें
 

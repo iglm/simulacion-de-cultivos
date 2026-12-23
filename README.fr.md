@@ -222,6 +222,64 @@ Idées de gamification récoltées de [HKUDS/Game-Anything](https://github.com/H
 
 > Historique : ancien nom interne «Vereda Viva» (prototype initial v0.1.0–v0.2.0) ; le nom visible et officiel depuis le 2026-12-13 est **Simulación de Cultivos**.
 
+
+---
+
+<!-- m374-mapa-visual -->
+## 🗺️ Carte visuelle du dépôt
+
+[![Last commit](https://img.shields.io/github/last-commit/iglm/simulacion-de-cultivos?style=flat-square)](https://github.com/iglm/simulacion-de-cultivos/commits) [![Repo size](https://img.shields.io/github/repo-size/iglm/simulacion-de-cultivos?style=flat-square)](https://github.com/iglm/simulacion-de-cultivos) [![Top language](https://img.shields.io/github/languages/top/iglm/simulacion-de-cultivos?style=flat-square)](https://github.com/iglm/simulacion-de-cultivos) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg?style=flat-square)](LICENSE) [![CI](https://github.com/iglm/simulacion-de-cultivos/actions/workflows/ci.yml/badge.svg)](https://github.com/iglm/simulacion-de-cultivos/actions/workflows/ci.yml)
+
+Cette carte résume seulement ce que le dépôt contient vraiment aujourd'hui : 59 fichiers dans l'arbre, langage principal JavaScript et licence MIT. Les badges ci-dessus sont dynamiques (dernier commit, taille et langage), pas des chiffres écrits à la main ; si le dépôt change, le badge change tout seul.
+
+### Architecture et flux, en un coup d'œil
+
+```mermaid
+flowchart LR
+  U["Utilisateur"]
+  G["Jeu dans le navigateur (PWA)"]
+  MA["Carte et couches de culture"]
+  SI["Simulation avec les données des livres"]
+  B["Livres avec DOI"]
+  U --> G
+  G --> MA
+  MA --> SI
+  B --> SI
+```
+
+| Ce que vous cherchez | Où c'est | Comment l'utiliser / y entrer |
+|---|---|---|
+| `ROADMAP.md` | [`ROADMAP.md`](ROADMAP.md) | Ouvrez le dossier ou fichier lié et suivez son README ou guide. |
+| `Simulacion-de-Cultivos-descripcion-completa-v0.3.0.pdf` | [`Simulacion-de-Cultivos-descripcion-completa-v0.3.0.pdf`](Simulacion-de-Cultivos-descripcion-completa-v0.3.0.pdf) | Ouvrez le dossier ou fichier lié et suivez son README ou guide. |
+| `captura-capa-aptitud.png` | [`captura-capa-aptitud.png`](captura-capa-aptitud.png) | Ouvrez le dossier ou fichier lié et suivez son README ou guide. |
+| `captura-capa-humedad.png` | [`captura-capa-humedad.png`](captura-capa-humedad.png) | Ouvrez le dossier ou fichier lié et suivez son README ou guide. |
+| `captura-capa-sanidad.png` | [`captura-capa-sanidad.png`](captura-capa-sanidad.png) | Ouvrez le dossier ou fichier lié et suivez son README ou guide. |
+| `captura-capa-suelo.png` | [`captura-capa-suelo.png`](captura-capa-suelo.png) | Ouvrez le dossier ou fichier lié et suivez son README ou guide. |
+| `captura-mapa.png` | [`captura-mapa.png`](captura-mapa.png) | Ouvrez le dossier ou fichier lié et suivez son README ou guide. |
+| `captura-paso1.png` | [`captura-paso1.png`](captura-paso1.png) | Ouvrez le dossier ou fichier lié et suivez son README ou guide. |
+| `captura-paso10.png` | [`captura-paso10.png`](captura-paso10.png) | Ouvrez le dossier ou fichier lié et suivez son README ou guide. |
+| `captura-paso2.png` | [`captura-paso2.png`](captura-paso2.png) | Ouvrez le dossier ou fichier lié et suivez son README ou guide. |
+| `captura-paso3.png` | [`captura-paso3.png`](captura-paso3.png) | Ouvrez le dossier ou fichier lié et suivez son README ou guide. |
+| `captura-paso4.png` | [`captura-paso4.png`](captura-paso4.png) | Ouvrez le dossier ou fichier lié et suivez son README ou guide. |
+| `captura-paso5.png` | [`captura-paso5.png`](captura-paso5.png) | Ouvrez le dossier ou fichier lié et suivez son README ou guide. |
+| `captura-paso6.png` | [`captura-paso6.png`](captura-paso6.png) | Ouvrez le dossier ou fichier lié et suivez son README ou guide. |
+| `captura-paso7.png` | [`captura-paso7.png`](captura-paso7.png) | Ouvrez le dossier ou fichier lié et suivez son README ou guide. |
+| `captura-paso8.png` | [`captura-paso8.png`](captura-paso8.png) | Ouvrez le dossier ou fichier lié et suivez son README ou guide. |
+| `captura-paso9.png` | [`captura-paso9.png`](captura-paso9.png) | Ouvrez le dossier ou fichier lié et suivez son README ou guide. |
+| `datos-libros.json` | [`datos-libros.json`](datos-libros.json) | Ouvrez le dossier ou fichier lié et suivez son README ou guide. |
+| `datos.js` | [`datos.js`](datos.js) | Ouvrez le dossier ou fichier lié et suivez son README ou guide. |
+| Documentation (docs/) | [`docs/`](docs/) | Ouvrez le dossier ou fichier lié et suivez son README ou guide. |
+
+### Formes, plateformes et versions réelles
+
+| Forme / plateforme | Où c'est | Note honnête |
+|---|---|---|
+| PWA / navegador | [index.html](index.html) | Détail pas à pas dans les sections ci-dessus de ce README. |
+| MSIX / Xbox | [msix/](msix/) | Détail pas à pas dans les sections ci-dessus de ce README. |
+| Capturas reales | [captura-mapa.png](captura-mapa.png) | Détail pas à pas dans les sections ci-dessus de ce README. |
+
+Auteur : **Lucas Mateo Tabares Franco** · Licence MIT · Dépôt : [`iglm/simulacion-de-cultivos`](https://github.com/iglm/simulacion-de-cultivos)
+
 <!-- donaciones-lucas-mateo -->
 ## Soutenir ce projet
 

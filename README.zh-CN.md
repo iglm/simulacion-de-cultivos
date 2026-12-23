@@ -222,6 +222,64 @@ Simulacion-de-Cultivos-descripcion-completa-v0.3.0.pdf  descripción completa v0
 
 > 历史：旧内部名「Vereda Viva」（初始原型 v0.1.0–v0.2.0）；2026-12-13 起可见官方名为 **Simulación de Cultivos**。
 
+
+---
+
+<!-- m374-mapa-visual -->
+## 🗺️ 仓库可视化地图
+
+[![Last commit](https://img.shields.io/github/last-commit/iglm/simulacion-de-cultivos?style=flat-square)](https://github.com/iglm/simulacion-de-cultivos/commits) [![Repo size](https://img.shields.io/github/repo-size/iglm/simulacion-de-cultivos?style=flat-square)](https://github.com/iglm/simulacion-de-cultivos) [![Top language](https://img.shields.io/github/languages/top/iglm/simulacion-de-cultivos?style=flat-square)](https://github.com/iglm/simulacion-de-cultivos) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg?style=flat-square)](LICENSE) [![CI](https://github.com/iglm/simulacion-de-cultivos/actions/workflows/ci.yml/badge.svg)](https://github.com/iglm/simulacion-de-cultivos/actions/workflows/ci.yml)
+
+这张地图只总结仓库今天真实包含的内容：树中 59 个文件、主要语言 JavaScript、许可证 MIT。上方徽章是 GitHub 动态徽章（最后提交、大小和语言），不是手写数字；仓库变化时徽章会自动变化。
+
+### 架构与流程一览
+
+```mermaid
+flowchart LR
+  U["用户"]
+  G["浏览器游戏（PWA）"]
+  MA["地图与作物图层"]
+  SI["用书中数据模拟"]
+  B["带 DOI 的图书"]
+  U --> G
+  G --> MA
+  MA --> SI
+  B --> SI
+```
+
+| 你想找什么 | 在哪里 | 如何使用／进入 |
+|---|---|---|
+| `ROADMAP.md` | [`ROADMAP.md`](ROADMAP.md) | 打开链接的文件夹或文件，并按其 README 或指南操作。 |
+| `Simulacion-de-Cultivos-descripcion-completa-v0.3.0.pdf` | [`Simulacion-de-Cultivos-descripcion-completa-v0.3.0.pdf`](Simulacion-de-Cultivos-descripcion-completa-v0.3.0.pdf) | 打开链接的文件夹或文件，并按其 README 或指南操作。 |
+| `captura-capa-aptitud.png` | [`captura-capa-aptitud.png`](captura-capa-aptitud.png) | 打开链接的文件夹或文件，并按其 README 或指南操作。 |
+| `captura-capa-humedad.png` | [`captura-capa-humedad.png`](captura-capa-humedad.png) | 打开链接的文件夹或文件，并按其 README 或指南操作。 |
+| `captura-capa-sanidad.png` | [`captura-capa-sanidad.png`](captura-capa-sanidad.png) | 打开链接的文件夹或文件，并按其 README 或指南操作。 |
+| `captura-capa-suelo.png` | [`captura-capa-suelo.png`](captura-capa-suelo.png) | 打开链接的文件夹或文件，并按其 README 或指南操作。 |
+| `captura-mapa.png` | [`captura-mapa.png`](captura-mapa.png) | 打开链接的文件夹或文件，并按其 README 或指南操作。 |
+| `captura-paso1.png` | [`captura-paso1.png`](captura-paso1.png) | 打开链接的文件夹或文件，并按其 README 或指南操作。 |
+| `captura-paso10.png` | [`captura-paso10.png`](captura-paso10.png) | 打开链接的文件夹或文件，并按其 README 或指南操作。 |
+| `captura-paso2.png` | [`captura-paso2.png`](captura-paso2.png) | 打开链接的文件夹或文件，并按其 README 或指南操作。 |
+| `captura-paso3.png` | [`captura-paso3.png`](captura-paso3.png) | 打开链接的文件夹或文件，并按其 README 或指南操作。 |
+| `captura-paso4.png` | [`captura-paso4.png`](captura-paso4.png) | 打开链接的文件夹或文件，并按其 README 或指南操作。 |
+| `captura-paso5.png` | [`captura-paso5.png`](captura-paso5.png) | 打开链接的文件夹或文件，并按其 README 或指南操作。 |
+| `captura-paso6.png` | [`captura-paso6.png`](captura-paso6.png) | 打开链接的文件夹或文件，并按其 README 或指南操作。 |
+| `captura-paso7.png` | [`captura-paso7.png`](captura-paso7.png) | 打开链接的文件夹或文件，并按其 README 或指南操作。 |
+| `captura-paso8.png` | [`captura-paso8.png`](captura-paso8.png) | 打开链接的文件夹或文件，并按其 README 或指南操作。 |
+| `captura-paso9.png` | [`captura-paso9.png`](captura-paso9.png) | 打开链接的文件夹或文件，并按其 README 或指南操作。 |
+| `datos-libros.json` | [`datos-libros.json`](datos-libros.json) | 打开链接的文件夹或文件，并按其 README 或指南操作。 |
+| `datos.js` | [`datos.js`](datos.js) | 打开链接的文件夹或文件，并按其 README 或指南操作。 |
+| 文档（docs/） | [`docs/`](docs/) | 打开链接的文件夹或文件，并按其 README 或指南操作。 |
+
+### 真实的形态、平台与版本
+
+| 形态／平台 | 在哪里 | 诚实说明 |
+|---|---|---|
+| PWA / navegador | [index.html](index.html) | 本 README 上方章节有逐步详情。 |
+| MSIX / Xbox | [msix/](msix/) | 本 README 上方章节有逐步详情。 |
+| Capturas reales | [captura-mapa.png](captura-mapa.png) | 本 README 上方章节有逐步详情。 |
+
+作者：**Lucas Mateo Tabares Franco** · 许可证 MIT · 仓库：[`iglm/simulacion-de-cultivos`](https://github.com/iglm/simulacion-de-cultivos)
+
 <!-- donaciones-lucas-mateo -->
 ## 支持本项目
 

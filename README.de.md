@@ -222,6 +222,64 @@ Gamification-Ideen, geerntet von [HKUDS/Game-Anything](https://github.com/HKUDS/
 
 > Geschichte: früherer interner Name «Vereda Viva» (Anfangsprototyp v0.1.0–v0.2.0); der sichtbare, offizielle Name seit 2026-12-13 ist **Simulación de Cultivos**.
 
+
+---
+
+<!-- m374-mapa-visual -->
+## 🗺️ Visuelle Karte des Repositorys
+
+[![Last commit](https://img.shields.io/github/last-commit/iglm/simulacion-de-cultivos?style=flat-square)](https://github.com/iglm/simulacion-de-cultivos/commits) [![Repo size](https://img.shields.io/github/repo-size/iglm/simulacion-de-cultivos?style=flat-square)](https://github.com/iglm/simulacion-de-cultivos) [![Top language](https://img.shields.io/github/languages/top/iglm/simulacion-de-cultivos?style=flat-square)](https://github.com/iglm/simulacion-de-cultivos) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg?style=flat-square)](LICENSE) [![CI](https://github.com/iglm/simulacion-de-cultivos/actions/workflows/ci.yml/badge.svg)](https://github.com/iglm/simulacion-de-cultivos/actions/workflows/ci.yml)
+
+Diese Karte fasst nur zusammen, was das Repository heute wirklich enthält: 59 Dateien im Baum, Hauptsprache JavaScript und Lizenz MIT. Die Badges oben sind dynamische GitHub-Badges (letzter Commit, Größe und Sprache), keine handgeschriebenen Zahlen; ändert sich das Repo, ändert sich das Badge von selbst.
+
+### Architektur und Ablauf auf einen Blick
+
+```mermaid
+flowchart LR
+  U["Benutzer"]
+  G["Spiel im Browser (PWA)"]
+  MA["Karte und Anbauebenen"]
+  SI["Simulation mit Buchdaten"]
+  B["Bücher mit DOI"]
+  U --> G
+  G --> MA
+  MA --> SI
+  B --> SI
+```
+
+| Was du suchst | Wo es ist | Wie man es nutzt / hineinkommt |
+|---|---|---|
+| `ROADMAP.md` | [`ROADMAP.md`](ROADMAP.md) | Öffne den verlinkten Ordner oder die Datei und folge der eigenen README oder Anleitung. |
+| `Simulacion-de-Cultivos-descripcion-completa-v0.3.0.pdf` | [`Simulacion-de-Cultivos-descripcion-completa-v0.3.0.pdf`](Simulacion-de-Cultivos-descripcion-completa-v0.3.0.pdf) | Öffne den verlinkten Ordner oder die Datei und folge der eigenen README oder Anleitung. |
+| `captura-capa-aptitud.png` | [`captura-capa-aptitud.png`](captura-capa-aptitud.png) | Öffne den verlinkten Ordner oder die Datei und folge der eigenen README oder Anleitung. |
+| `captura-capa-humedad.png` | [`captura-capa-humedad.png`](captura-capa-humedad.png) | Öffne den verlinkten Ordner oder die Datei und folge der eigenen README oder Anleitung. |
+| `captura-capa-sanidad.png` | [`captura-capa-sanidad.png`](captura-capa-sanidad.png) | Öffne den verlinkten Ordner oder die Datei und folge der eigenen README oder Anleitung. |
+| `captura-capa-suelo.png` | [`captura-capa-suelo.png`](captura-capa-suelo.png) | Öffne den verlinkten Ordner oder die Datei und folge der eigenen README oder Anleitung. |
+| `captura-mapa.png` | [`captura-mapa.png`](captura-mapa.png) | Öffne den verlinkten Ordner oder die Datei und folge der eigenen README oder Anleitung. |
+| `captura-paso1.png` | [`captura-paso1.png`](captura-paso1.png) | Öffne den verlinkten Ordner oder die Datei und folge der eigenen README oder Anleitung. |
+| `captura-paso10.png` | [`captura-paso10.png`](captura-paso10.png) | Öffne den verlinkten Ordner oder die Datei und folge der eigenen README oder Anleitung. |
+| `captura-paso2.png` | [`captura-paso2.png`](captura-paso2.png) | Öffne den verlinkten Ordner oder die Datei und folge der eigenen README oder Anleitung. |
+| `captura-paso3.png` | [`captura-paso3.png`](captura-paso3.png) | Öffne den verlinkten Ordner oder die Datei und folge der eigenen README oder Anleitung. |
+| `captura-paso4.png` | [`captura-paso4.png`](captura-paso4.png) | Öffne den verlinkten Ordner oder die Datei und folge der eigenen README oder Anleitung. |
+| `captura-paso5.png` | [`captura-paso5.png`](captura-paso5.png) | Öffne den verlinkten Ordner oder die Datei und folge der eigenen README oder Anleitung. |
+| `captura-paso6.png` | [`captura-paso6.png`](captura-paso6.png) | Öffne den verlinkten Ordner oder die Datei und folge der eigenen README oder Anleitung. |
+| `captura-paso7.png` | [`captura-paso7.png`](captura-paso7.png) | Öffne den verlinkten Ordner oder die Datei und folge der eigenen README oder Anleitung. |
+| `captura-paso8.png` | [`captura-paso8.png`](captura-paso8.png) | Öffne den verlinkten Ordner oder die Datei und folge der eigenen README oder Anleitung. |
+| `captura-paso9.png` | [`captura-paso9.png`](captura-paso9.png) | Öffne den verlinkten Ordner oder die Datei und folge der eigenen README oder Anleitung. |
+| `datos-libros.json` | [`datos-libros.json`](datos-libros.json) | Öffne den verlinkten Ordner oder die Datei und folge der eigenen README oder Anleitung. |
+| `datos.js` | [`datos.js`](datos.js) | Öffne den verlinkten Ordner oder die Datei und folge der eigenen README oder Anleitung. |
+| Dokumentation (docs/) | [`docs/`](docs/) | Öffne den verlinkten Ordner oder die Datei und folge der eigenen README oder Anleitung. |
+
+### Echte Formen, Plattformen und Versionen
+
+| Form / Plattform | Wo es ist | Ehrliche Notiz |
+|---|---|---|
+| PWA / navegador | [index.html](index.html) | Schritt-für-Schritt-Details in den Abschnitten oben in dieser README. |
+| MSIX / Xbox | [msix/](msix/) | Schritt-für-Schritt-Details in den Abschnitten oben in dieser README. |
+| Capturas reales | [captura-mapa.png](captura-mapa.png) | Schritt-für-Schritt-Details in den Abschnitten oben in dieser README. |
+
+Autor: **Lucas Mateo Tabares Franco** · Lizenz MIT · Repository: [`iglm/simulacion-de-cultivos`](https://github.com/iglm/simulacion-de-cultivos)
+
 <!-- donaciones-lucas-mateo -->
 ## Dieses Projekt unterstützen
 

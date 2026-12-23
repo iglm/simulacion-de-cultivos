@@ -222,6 +222,64 @@ Ideias de gamificação colhidas de [HKUDS/Game-Anything](https://github.com/HKU
 
 > Histórico: nome interno anterior «Vereda Viva» (protótipo inicial v0.1.0–v0.2.0); o nome visível e oficial desde 2026-12-13 é **Simulación de Cultivos**.
 
+
+---
+
+<!-- m374-mapa-visual -->
+## 🗺️ Mapa visual do repositório
+
+[![Last commit](https://img.shields.io/github/last-commit/iglm/simulacion-de-cultivos?style=flat-square)](https://github.com/iglm/simulacion-de-cultivos/commits) [![Repo size](https://img.shields.io/github/repo-size/iglm/simulacion-de-cultivos?style=flat-square)](https://github.com/iglm/simulacion-de-cultivos) [![Top language](https://img.shields.io/github/languages/top/iglm/simulacion-de-cultivos?style=flat-square)](https://github.com/iglm/simulacion-de-cultivos) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg?style=flat-square)](LICENSE) [![CI](https://github.com/iglm/simulacion-de-cultivos/actions/workflows/ci.yml/badge.svg)](https://github.com/iglm/simulacion-de-cultivos/actions/workflows/ci.yml)
+
+Este mapa resume só o que o repositório contém de verdade hoje: 59 arquivos na árvore, linguagem principal JavaScript e licença MIT. Os selos acima são dinâmicos do GitHub (último commit, tamanho e linguagem), não números escritos à mão; se o repo mudar, o selo muda sozinho.
+
+### Arquitetura e fluxo, num relance
+
+```mermaid
+flowchart LR
+  U["Usuário"]
+  G["Jogo no navegador (PWA)"]
+  MA["Mapa e camadas da cultura"]
+  SI["Simulação com dados dos livros"]
+  B["Livros com DOI"]
+  U --> G
+  G --> MA
+  MA --> SI
+  B --> SI
+```
+
+| O que você quer | Onde está | Como usar / entrar |
+|---|---|---|
+| `ROADMAP.md` | [`ROADMAP.md`](ROADMAP.md) | Abra a pasta ou arquivo ligado e siga o seu README ou guia. |
+| `Simulacion-de-Cultivos-descripcion-completa-v0.3.0.pdf` | [`Simulacion-de-Cultivos-descripcion-completa-v0.3.0.pdf`](Simulacion-de-Cultivos-descripcion-completa-v0.3.0.pdf) | Abra a pasta ou arquivo ligado e siga o seu README ou guia. |
+| `captura-capa-aptitud.png` | [`captura-capa-aptitud.png`](captura-capa-aptitud.png) | Abra a pasta ou arquivo ligado e siga o seu README ou guia. |
+| `captura-capa-humedad.png` | [`captura-capa-humedad.png`](captura-capa-humedad.png) | Abra a pasta ou arquivo ligado e siga o seu README ou guia. |
+| `captura-capa-sanidad.png` | [`captura-capa-sanidad.png`](captura-capa-sanidad.png) | Abra a pasta ou arquivo ligado e siga o seu README ou guia. |
+| `captura-capa-suelo.png` | [`captura-capa-suelo.png`](captura-capa-suelo.png) | Abra a pasta ou arquivo ligado e siga o seu README ou guia. |
+| `captura-mapa.png` | [`captura-mapa.png`](captura-mapa.png) | Abra a pasta ou arquivo ligado e siga o seu README ou guia. |
+| `captura-paso1.png` | [`captura-paso1.png`](captura-paso1.png) | Abra a pasta ou arquivo ligado e siga o seu README ou guia. |
+| `captura-paso10.png` | [`captura-paso10.png`](captura-paso10.png) | Abra a pasta ou arquivo ligado e siga o seu README ou guia. |
+| `captura-paso2.png` | [`captura-paso2.png`](captura-paso2.png) | Abra a pasta ou arquivo ligado e siga o seu README ou guia. |
+| `captura-paso3.png` | [`captura-paso3.png`](captura-paso3.png) | Abra a pasta ou arquivo ligado e siga o seu README ou guia. |
+| `captura-paso4.png` | [`captura-paso4.png`](captura-paso4.png) | Abra a pasta ou arquivo ligado e siga o seu README ou guia. |
+| `captura-paso5.png` | [`captura-paso5.png`](captura-paso5.png) | Abra a pasta ou arquivo ligado e siga o seu README ou guia. |
+| `captura-paso6.png` | [`captura-paso6.png`](captura-paso6.png) | Abra a pasta ou arquivo ligado e siga o seu README ou guia. |
+| `captura-paso7.png` | [`captura-paso7.png`](captura-paso7.png) | Abra a pasta ou arquivo ligado e siga o seu README ou guia. |
+| `captura-paso8.png` | [`captura-paso8.png`](captura-paso8.png) | Abra a pasta ou arquivo ligado e siga o seu README ou guia. |
+| `captura-paso9.png` | [`captura-paso9.png`](captura-paso9.png) | Abra a pasta ou arquivo ligado e siga o seu README ou guia. |
+| `datos-libros.json` | [`datos-libros.json`](datos-libros.json) | Abra a pasta ou arquivo ligado e siga o seu README ou guia. |
+| `datos.js` | [`datos.js`](datos.js) | Abra a pasta ou arquivo ligado e siga o seu README ou guia. |
+| Documentação (docs/) | [`docs/`](docs/) | Abra a pasta ou arquivo ligado e siga o seu README ou guia. |
+
+### Formas, plataformas e versões reais
+
+| Forma / plataforma | Onde está | Nota honesta |
+|---|---|---|
+| PWA / navegador | [index.html](index.html) | Detalhe passo a passo nas seções acima deste README. |
+| MSIX / Xbox | [msix/](msix/) | Detalhe passo a passo nas seções acima deste README. |
+| Capturas reales | [captura-mapa.png](captura-mapa.png) | Detalhe passo a passo nas seções acima deste README. |
+
+Autor: **Lucas Mateo Tabares Franco** · Licença MIT · Repositório: [`iglm/simulacion-de-cultivos`](https://github.com/iglm/simulacion-de-cultivos)
+
 <!-- donaciones-lucas-mateo -->
 ## Apoia este projeto
 

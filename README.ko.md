@@ -222,6 +222,64 @@ Simulacion-de-Cultivos-descripcion-completa-v0.3.0.pdf  descripción completa v0
 
 > 역사: 옛 내부 이름 «Vereda Viva»(초기 프로토타입 v0.1.0–v0.2.0); 2026-12-13부터 보이는 공식 이름은 **Simulación de Cultivos**입니다.
 
+
+---
+
+<!-- m374-mapa-visual -->
+## 🗺️ 저장소 비주얼 맵
+
+[![Last commit](https://img.shields.io/github/last-commit/iglm/simulacion-de-cultivos?style=flat-square)](https://github.com/iglm/simulacion-de-cultivos/commits) [![Repo size](https://img.shields.io/github/repo-size/iglm/simulacion-de-cultivos?style=flat-square)](https://github.com/iglm/simulacion-de-cultivos) [![Top language](https://img.shields.io/github/languages/top/iglm/simulacion-de-cultivos?style=flat-square)](https://github.com/iglm/simulacion-de-cultivos) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg?style=flat-square)](LICENSE) [![CI](https://github.com/iglm/simulacion-de-cultivos/actions/workflows/ci.yml/badge.svg)](https://github.com/iglm/simulacion-de-cultivos/actions/workflows/ci.yml)
+
+이 맵은 저장소가 오늘 실제로 담고 있는 것만 요약합니다: 트리의 파일 59개, 주 언어 JavaScript, 라이선스 MIT. 위 배지는 손으로 쓴 숫자가 아니라 GitHub 동적 배지(마지막 커밋, 크기, 언어)이며, 저장소가 바뀌면 배지도 자동으로 바뀝니다.
+
+### 아키텍처와 흐름 한눈에 보기
+
+```mermaid
+flowchart LR
+  U["사용자"]
+  G["브라우저 게임(PWA)"]
+  MA["지도와 작물 레이어"]
+  SI["책 데이터 시뮬레이션"]
+  B["DOI 도서"]
+  U --> G
+  G --> MA
+  MA --> SI
+  B --> SI
+```
+
+| 찾는 것 | 어디에 있는지 | 사용법/들어가는 법 |
+|---|---|---|
+| `ROADMAP.md` | [`ROADMAP.md`](ROADMAP.md) | 링크된 폴더나 파일을 열고 그 README나 가이드를 따르세요. |
+| `Simulacion-de-Cultivos-descripcion-completa-v0.3.0.pdf` | [`Simulacion-de-Cultivos-descripcion-completa-v0.3.0.pdf`](Simulacion-de-Cultivos-descripcion-completa-v0.3.0.pdf) | 링크된 폴더나 파일을 열고 그 README나 가이드를 따르세요. |
+| `captura-capa-aptitud.png` | [`captura-capa-aptitud.png`](captura-capa-aptitud.png) | 링크된 폴더나 파일을 열고 그 README나 가이드를 따르세요. |
+| `captura-capa-humedad.png` | [`captura-capa-humedad.png`](captura-capa-humedad.png) | 링크된 폴더나 파일을 열고 그 README나 가이드를 따르세요. |
+| `captura-capa-sanidad.png` | [`captura-capa-sanidad.png`](captura-capa-sanidad.png) | 링크된 폴더나 파일을 열고 그 README나 가이드를 따르세요. |
+| `captura-capa-suelo.png` | [`captura-capa-suelo.png`](captura-capa-suelo.png) | 링크된 폴더나 파일을 열고 그 README나 가이드를 따르세요. |
+| `captura-mapa.png` | [`captura-mapa.png`](captura-mapa.png) | 링크된 폴더나 파일을 열고 그 README나 가이드를 따르세요. |
+| `captura-paso1.png` | [`captura-paso1.png`](captura-paso1.png) | 링크된 폴더나 파일을 열고 그 README나 가이드를 따르세요. |
+| `captura-paso10.png` | [`captura-paso10.png`](captura-paso10.png) | 링크된 폴더나 파일을 열고 그 README나 가이드를 따르세요. |
+| `captura-paso2.png` | [`captura-paso2.png`](captura-paso2.png) | 링크된 폴더나 파일을 열고 그 README나 가이드를 따르세요. |
+| `captura-paso3.png` | [`captura-paso3.png`](captura-paso3.png) | 링크된 폴더나 파일을 열고 그 README나 가이드를 따르세요. |
+| `captura-paso4.png` | [`captura-paso4.png`](captura-paso4.png) | 링크된 폴더나 파일을 열고 그 README나 가이드를 따르세요. |
+| `captura-paso5.png` | [`captura-paso5.png`](captura-paso5.png) | 링크된 폴더나 파일을 열고 그 README나 가이드를 따르세요. |
+| `captura-paso6.png` | [`captura-paso6.png`](captura-paso6.png) | 링크된 폴더나 파일을 열고 그 README나 가이드를 따르세요. |
+| `captura-paso7.png` | [`captura-paso7.png`](captura-paso7.png) | 링크된 폴더나 파일을 열고 그 README나 가이드를 따르세요. |
+| `captura-paso8.png` | [`captura-paso8.png`](captura-paso8.png) | 링크된 폴더나 파일을 열고 그 README나 가이드를 따르세요. |
+| `captura-paso9.png` | [`captura-paso9.png`](captura-paso9.png) | 링크된 폴더나 파일을 열고 그 README나 가이드를 따르세요. |
+| `datos-libros.json` | [`datos-libros.json`](datos-libros.json) | 링크된 폴더나 파일을 열고 그 README나 가이드를 따르세요. |
+| `datos.js` | [`datos.js`](datos.js) | 링크된 폴더나 파일을 열고 그 README나 가이드를 따르세요. |
+| 문서(docs/) | [`docs/`](docs/) | 링크된 폴더나 파일을 열고 그 README나 가이드를 따르세요. |
+
+### 실제 형태, 플랫폼, 버전
+
+| 형태/플랫폼 | 어디에 있는지 | 솔직한 메모 |
+|---|---|---|
+| PWA / navegador | [index.html](index.html) | 이 README 위쪽 섹션에 단계별 설명이 있습니다. |
+| MSIX / Xbox | [msix/](msix/) | 이 README 위쪽 섹션에 단계별 설명이 있습니다. |
+| Capturas reales | [captura-mapa.png](captura-mapa.png) | 이 README 위쪽 섹션에 단계별 설명이 있습니다. |
+
+저자: **Lucas Mateo Tabares Franco** · 라이선스 MIT · 저장소: [`iglm/simulacion-de-cultivos`](https://github.com/iglm/simulacion-de-cultivos)
+
 <!-- donaciones-lucas-mateo -->
 ## 이 프로젝트 지원하기
 

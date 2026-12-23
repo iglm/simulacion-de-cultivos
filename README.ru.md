@@ -222,6 +222,64 @@ Simulacion-de-Cultivos-descripcion-completa-v0.3.0.pdf  descripción completa v0
 
 > История: прежнее внутреннее имя «Vereda Viva» (начальный прототип v0.1.0–v0.2.0); видимое официальное имя с 2026-12-13 — **Simulación de Cultivos**.
 
+
+---
+
+<!-- m374-mapa-visual -->
+## 🗺️ Визуальная карта репозитория
+
+[![Last commit](https://img.shields.io/github/last-commit/iglm/simulacion-de-cultivos?style=flat-square)](https://github.com/iglm/simulacion-de-cultivos/commits) [![Repo size](https://img.shields.io/github/repo-size/iglm/simulacion-de-cultivos?style=flat-square)](https://github.com/iglm/simulacion-de-cultivos) [![Top language](https://img.shields.io/github/languages/top/iglm/simulacion-de-cultivos?style=flat-square)](https://github.com/iglm/simulacion-de-cultivos) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg?style=flat-square)](LICENSE) [![CI](https://github.com/iglm/simulacion-de-cultivos/actions/workflows/ci.yml/badge.svg)](https://github.com/iglm/simulacion-de-cultivos/actions/workflows/ci.yml)
+
+Эта карта суммирует только то, что репозиторий действительно содержит сегодня: 59 файлов в дереве, основной язык JavaScript и лицензию MIT. Значки выше — динамические значки GitHub (последний коммит, размер и язык), а не цифры, написанные вручную; если репозиторий изменится, значок изменится сам.
+
+### Архитектура и поток одним взглядом
+
+```mermaid
+flowchart LR
+  U["Пользователь"]
+  G["Игра в браузере (PWA)"]
+  MA["Карта и слои культуры"]
+  SI["Симуляция на данных книг"]
+  B["Книги с DOI"]
+  U --> G
+  G --> MA
+  MA --> SI
+  B --> SI
+```
+
+| Что вы ищете | Где это | Как пользоваться / войти |
+|---|---|---|
+| `ROADMAP.md` | [`ROADMAP.md`](ROADMAP.md) | Откройте связанную папку или файл и следуйте его README или руководству. |
+| `Simulacion-de-Cultivos-descripcion-completa-v0.3.0.pdf` | [`Simulacion-de-Cultivos-descripcion-completa-v0.3.0.pdf`](Simulacion-de-Cultivos-descripcion-completa-v0.3.0.pdf) | Откройте связанную папку или файл и следуйте его README или руководству. |
+| `captura-capa-aptitud.png` | [`captura-capa-aptitud.png`](captura-capa-aptitud.png) | Откройте связанную папку или файл и следуйте его README или руководству. |
+| `captura-capa-humedad.png` | [`captura-capa-humedad.png`](captura-capa-humedad.png) | Откройте связанную папку или файл и следуйте его README или руководству. |
+| `captura-capa-sanidad.png` | [`captura-capa-sanidad.png`](captura-capa-sanidad.png) | Откройте связанную папку или файл и следуйте его README или руководству. |
+| `captura-capa-suelo.png` | [`captura-capa-suelo.png`](captura-capa-suelo.png) | Откройте связанную папку или файл и следуйте его README или руководству. |
+| `captura-mapa.png` | [`captura-mapa.png`](captura-mapa.png) | Откройте связанную папку или файл и следуйте его README или руководству. |
+| `captura-paso1.png` | [`captura-paso1.png`](captura-paso1.png) | Откройте связанную папку или файл и следуйте его README или руководству. |
+| `captura-paso10.png` | [`captura-paso10.png`](captura-paso10.png) | Откройте связанную папку или файл и следуйте его README или руководству. |
+| `captura-paso2.png` | [`captura-paso2.png`](captura-paso2.png) | Откройте связанную папку или файл и следуйте его README или руководству. |
+| `captura-paso3.png` | [`captura-paso3.png`](captura-paso3.png) | Откройте связанную папку или файл и следуйте его README или руководству. |
+| `captura-paso4.png` | [`captura-paso4.png`](captura-paso4.png) | Откройте связанную папку или файл и следуйте его README или руководству. |
+| `captura-paso5.png` | [`captura-paso5.png`](captura-paso5.png) | Откройте связанную папку или файл и следуйте его README или руководству. |
+| `captura-paso6.png` | [`captura-paso6.png`](captura-paso6.png) | Откройте связанную папку или файл и следуйте его README или руководству. |
+| `captura-paso7.png` | [`captura-paso7.png`](captura-paso7.png) | Откройте связанную папку или файл и следуйте его README или руководству. |
+| `captura-paso8.png` | [`captura-paso8.png`](captura-paso8.png) | Откройте связанную папку или файл и следуйте его README или руководству. |
+| `captura-paso9.png` | [`captura-paso9.png`](captura-paso9.png) | Откройте связанную папку или файл и следуйте его README или руководству. |
+| `datos-libros.json` | [`datos-libros.json`](datos-libros.json) | Откройте связанную папку или файл и следуйте его README или руководству. |
+| `datos.js` | [`datos.js`](datos.js) | Откройте связанную папку или файл и следуйте его README или руководству. |
+| Документация (docs/) | [`docs/`](docs/) | Откройте связанную папку или файл и следуйте его README или руководству. |
+
+### Реальные формы, платформы и версии
+
+| Форма / платформа | Где это | Честная заметка |
+|---|---|---|
+| PWA / navegador | [index.html](index.html) | Пошаговые подробности — в разделах выше этого README. |
+| MSIX / Xbox | [msix/](msix/) | Пошаговые подробности — в разделах выше этого README. |
+| Capturas reales | [captura-mapa.png](captura-mapa.png) | Пошаговые подробности — в разделах выше этого README. |
+
+Автор: **Lucas Mateo Tabares Franco** · Лицензия MIT · Репозиторий: [`iglm/simulacion-de-cultivos`](https://github.com/iglm/simulacion-de-cultivos)
+
 <!-- donaciones-lucas-mateo -->
 ## Поддержать этот проект
 
